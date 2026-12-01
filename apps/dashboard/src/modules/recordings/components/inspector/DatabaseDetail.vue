@@ -102,8 +102,8 @@ const tables = computed(() => {
     <p v-else-if="props.entry.kind === 'change'" class="text-muted-foreground text-pretty">
       {{ props.entry.type }} on
       <span class="text-foreground font-mono">{{ props.entry.table }}</span>
-      <template v-if="props.entry.rows !== null"> · {{ rowsLabel(props.entry.rows) }}</template
-      >. This engine reports which table changed, not the values.
+      <template v-if="props.entry.rows !== null"> · {{ rowsLabel(props.entry.rows) }}</template>.
+      This engine reports which table changed, not the values.
     </p>
 
     <template v-else-if="view === 'change'">

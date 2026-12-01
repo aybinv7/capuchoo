@@ -137,11 +137,10 @@ shipped before it can apply. Capuchoo decides on the server in single-digit mill
 what each device did, and changes behaviour without a release.
 
 On cost, Firebase Remote Config fetches move to pay-as-you-go from September 2026 (billing for
-existing projects starts December 2026): 100,000 a day free, then
-$0.06 per 10,000. If each of 3M
-daily checks were a Remote Config fetch that is about $17 a day,
-roughly $520 a month (_estimate_; it depends on how the old app fetched and cached). One Capuchoo
-process on a small server covers the average load with room to spare. Source:
+existing projects starts December 2026): 100,000 a day free, then $0.06 per 10,000. If each of 3M
+daily checks were a Remote Config fetch that is about $17 a day, roughly $520 a month (_estimate_;
+it depends on how the old app fetched and cached). One Capuchoo process on a small server covers the
+average load with room to spare. Source:
 [Firebase Remote Config pricing](https://firebase.google.com/docs/remote-config/pricing?hl=en).
 
 ## Reproducing

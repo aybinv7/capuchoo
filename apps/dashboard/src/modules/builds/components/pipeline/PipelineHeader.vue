@@ -52,9 +52,7 @@ const done = computed(() =>
           <div v-if="trigger" class="flex items-center gap-1.5">
             <dt class="sr-only">Trigger</dt>
             <Zap class="size-3.5" />
-            <dd>
-              {{ trigger }}<template v-if="actor"> by {{ actor }}</template>
-            </dd>
+            <dd>{{ trigger }}<template v-if="actor"> by {{ actor }}</template></dd>
           </div>
           <div v-if="refName" class="flex min-w-0 items-center gap-1.5">
             <dt class="sr-only">Ref</dt>

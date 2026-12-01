@@ -20,9 +20,7 @@ import CapabilityVisual from "./CapabilityVisual.vue";
             class="text-primary mt-1 size-5 shrink-0"
             aria-hidden="true"
           />
-          <span
-            >{{ capability.title }} <span class="accent">{{ capability.accent }}</span></span
-          >
+          <span>{{ capability.title }} <span class="accent">{{ capability.accent }}</span></span>
         </h3>
         <p class="text-muted-foreground text-sm leading-relaxed text-pretty">
           {{ capability.description }}

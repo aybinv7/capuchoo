@@ -42,9 +42,7 @@ const versionLabel = (version: string | null) =>
       role="status"
     >
       <CircleCheck class="size-6" />
-      <span
-        >Every device is on <span class="font-mono font-medium">{{ props.version }}</span></span
-      >
+      <span>Every device is on <span class="font-mono font-medium">{{ props.version }}</span></span>
     </div>
     <p
       v-else-if="props.total === 0"

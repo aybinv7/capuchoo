@@ -93,8 +93,8 @@ function submit() {
   <div class="space-y-3 text-sm">
     <p class="text-muted-foreground text-pretty">
       Capuchoo's workflow lives at
-      <code class="text-foreground font-mono text-xs">{{ props.setup.workflow.path }}</code
-      >. It publishes on push to your release branches and runs what you start from here.
+      <code class="text-foreground font-mono text-xs">{{ props.setup.workflow.path }}</code>. It
+      publishes on push to your release branches and runs what you start from here.
     </p>
 
     <div v-if="state.kind === 'pull-request'" class="flex flex-wrap items-center gap-2">

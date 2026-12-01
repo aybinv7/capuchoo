@@ -32,9 +32,8 @@ function apply() {
     </p>
     <p v-if="state.kind === 'set'" class="font-mono text-xs">{{ state.value }}</p>
     <p v-else-if="state.kind === 'wrong'" class="text-pretty">
-      It points at <code class="font-mono text-xs">{{ state.value }}</code
-      >; this server is <code class="font-mono text-xs">{{ state.expected }}</code
-      >.
+      It points at <code class="font-mono text-xs">{{ state.value }}</code>; this server is
+      <code class="font-mono text-xs">{{ state.expected }}</code>.
     </p>
     <Button
       v-if="state.kind !== 'set'"
