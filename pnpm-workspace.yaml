@@ -43,14 +43,14 @@ catalog:
   # Vite+ toolchain. `vite` is deliberately an alias: Vite+ ships its own Vite
   # core, and the `overrides` + `peerDependencyRules` blocks below stop every
   # package that peer-depends on upstream `vite` from pulling a second copy.
-  vite: npm:@voidzero-dev/vite-plus-core@0.2.9
-  vite-plus: 0.2.9
+  vite: npm:@voidzero-dev/vite-plus-core@1.6.0
+  vite-plus: 1.6.0
 
   # Capacitor runtime - the updater package, the plugin and the apps must agree
   # exactly, otherwise the native bridge ends up loading two copies.
   "@capacitor/android": ^8.0.0
   "@capacitor/app": ^8.0.0
-  "@capacitor/cli": ^8.0.0
+  "@capacitor/cli": ^8.6.3
   "@capacitor/core": ^8.0.0
   "@capacitor/device": ^8.0.0
   "@capacitor/file-transfer": ^2.0.5

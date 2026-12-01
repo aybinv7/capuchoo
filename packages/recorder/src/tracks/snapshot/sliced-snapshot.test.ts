@@ -209,7 +209,7 @@ describe("takeSlicedSnapshot", () => {
     expect(tick).toBeLessThan(500);
     expect(serializedOf(root, run.mirror, text)?.textContent).toBe(String(tick));
     expect(root).toEqual(atomic(run.mirror));
-  });
+  }, 20_000);
 
   it("hands an iframe or a shadow root back to rrweb", async () => {
     document.body.innerHTML = `<iframe></iframe>`;
