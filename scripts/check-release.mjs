@@ -48,7 +48,38 @@ function exportedNames(declaration) {
     }
   }
 
+  // Newer bundler output declares exports inline (`export declare function x`,
+  // `export interface Y`) instead of listing them in one trailing block. Both
+  // are the same public surface, so both must be read.
+  const inline =
+    /^export\s+(?:declare\s+)?(?:abstract\s+)?(?:const|let|var|function\*?|class|interface|type|enum|namespace)\s+([A-Za-z_$][\w$]*)/gm;
+  for (const match of declaration.matchAll(inline)) names.add(match[1]);
+
   return names;
+}
+
+/**
+ * A shared chunk's file name carries a content hash (`types-BxLYhDhR.d.ts`), so
+ * it differs between two builds of identical source. Keyed by the bare name, a
+ * chunk is compared with its predecessor instead of reported as one file
+ * removed and another added.
+ */
+function entryKey(path) {
+  return path.replace(/-[A-Za-z0-9_-]{8}\.d\.ts$/, ".d.ts");
+}
+
+/** Export names per entry, with every chunk of one entry merged under its bare name. */
+function namesByEntry(declarationsByPath) {
+  const merged = new Map();
+
+  for (const [path, declaration] of declarationsByPath) {
+    const key = entryKey(path);
+    const names = merged.get(key) ?? new Set();
+    for (const name of exportedNames(declaration)) names.add(name);
+    merged.set(key, names);
+  }
+
+  return merged;
 }
 
 /**
@@ -249,20 +280,22 @@ for (const pkg of publishablePackages()) {
   // Every entry point, not only index. A package with subpath exports has one
   // declaration per subpath, and a change in any of them is a change to what a
   // consumer can import.
-  const entryPoints = new Set([
-    ...local.keys(),
-    ...[...files.keys()]
-      .filter((path) => path.startsWith("package/dist/") && path.endsWith(".d.ts"))
-      .map((path) => path.slice("package/dist/".length)),
-  ]);
+  const publishedDeclarations = new Map(
+    [...files]
+      .filter(([path]) => path.startsWith("package/dist/") && path.endsWith(".d.ts"))
+      .map(([path, declaration]) => [path.slice("package/dist/".length), declaration]),
+  );
+  const publishedNames = namesByEntry(publishedDeclarations);
+  const localNames = namesByEntry(local);
+  const entryPoints = new Set([...localNames.keys(), ...publishedNames.keys()]);
 
   const added = [];
   const removed = [];
   const changedFiles = [];
 
   for (const entry of [...entryPoints].sort(byName)) {
-    const before = exportedNames(files.get(`package/dist/${entry}`) ?? "");
-    const after = exportedNames(local.get(entry) ?? "");
+    const before = publishedNames.get(entry) ?? new Set();
+    const after = localNames.get(entry) ?? new Set();
 
     for (const name of after) if (!before.has(name)) added.push(`${entry}:${name}`);
     for (const name of before) if (!after.has(name)) removed.push(`${entry}:${name}`);
