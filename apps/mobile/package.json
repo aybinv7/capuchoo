@@ -43,7 +43,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "catalog:",
-    "@intlify/unplugin-vue-i18n": "^11.2.5",
+    "@intlify/unplugin-vue-i18n": "^11.2.8",
     "@types/node": "catalog:",
     "@vitejs/plugin-vue": "^6.0.3",
     "sql.js": "1.13.0",
