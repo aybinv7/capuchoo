@@ -74,7 +74,7 @@ catalog:
   "@types/node": ^24.10.4
   axios: ^1.19.0
   typescript: ^5.9.3
-  vue: ^3.5.25
+  vue: ^3.5.46
   "@clack/prompts": ^1.7.0
   multer: ^2.2.0
   express-rate-limit: ^8.6.2
@@ -100,7 +100,7 @@ catalog:
   "@modelcontextprotocol/sdk": ^1.32.0
   "@rrweb/types": 2.1.7
   fflate: ^0.8.3
-  happy-dom: ^20.14.5
+  happy-dom: ^21.0.4
   ws: ^8.21.3
   "@types/ws": ^8.18.2
   vue-i18n: ^11.4.24
