@@ -320,8 +320,8 @@ catalogs:
       specifier: ^11.4.24
       version: 11.4.24
     ws:
-      specifier: ^8.21.3
-      version: 8.21.3
+      specifier: ^8.23.1
+      version: 8.23.1
     yaml:
       specifier: ^2.9.0
       version: 2.9.0
@@ -797,7 +797,7 @@ importers:
         version: 8.23.0
       ws:
         specifier: 'catalog:'
-        version: 8.21.3
+        version: 8.23.1
       yaml:
         specifier: 'catalog:'
         version: 2.9.0
@@ -4629,18 +4629,6 @@ packages:
 
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
-
-  ws@8.21.3:
-    resolution: {integrity: sha512-201TZ/kPWxoPr/OKWjquZR1SWKXcvxdH+e1xrx89b3YbmzLMFCLfnaG1HFIgWzJOEWZ7MvpK++odZufgYR50Rw==}
-    engines: {node: '>=10.0.0'}
-    peerDependencies:
-      bufferutil: ^4.0.1
-      utf-8-validate: '>=5.0.2'
-    peerDependenciesMeta:
-      bufferutil:
-        optional: true
-      utf-8-validate:
-        optional: true
 
   ws@8.23.1:
     resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
@@ -8739,8 +8727,6 @@ snapshots:
       strip-ansi: 6.0.1
 
   wrappy@1.0.2: {}
-
-  ws@8.21.3: {}
 
   ws@8.23.1: {}
 

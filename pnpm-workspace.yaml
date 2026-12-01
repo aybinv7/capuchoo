@@ -101,7 +101,7 @@ catalog:
   "@rrweb/types": 2.1.7
   fflate: ^0.8.3
   happy-dom: ^21.0.4
-  ws: ^8.21.3
+  ws: ^8.23.1
   "@types/ws": ^8.18.2
   vue-i18n: ^11.4.24
   "@hono/node-server": ^2.1.11
