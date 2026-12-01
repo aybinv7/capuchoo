@@ -18,17 +18,17 @@
   },
   "dependencies": {
     "@capuchoo/core": "workspace:^",
-    "@hono/node-server": "^2.1.3",
+    "@hono/node-server": "catalog:",
     "@jridgewell/trace-mapping": "catalog:",
     "@modelcontextprotocol/sdk": "catalog:",
     "aws4fetch": "^1.0.20",
     "busboy": "^1.6.0",
-    "hono": "^4.13.11",
+    "hono": "catalog:",
     "kysely": "^0.29.6",
     "pg": "^8.23.0",
     "ws": "catalog:",
     "yaml": "catalog:",
-    "zod": "^4.6.5"
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.8",
