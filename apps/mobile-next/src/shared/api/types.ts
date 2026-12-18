@@ -129,3 +129,19 @@ export interface PointRequest {
   rollback?: boolean;
   reason?: string;
 }
+
+export interface ServerNotification {
+  id: string;
+  app_id: string | null;
+  kind: string;
+  title: string;
+  body: string;
+  data: Record<string, unknown>;
+  created_at: string;
+  read_at: string | null;
+}
+
+export interface NotificationPreferences {
+  push_available: boolean;
+  kinds: Array<{ kind: string; min_role: string; push: boolean }>;
+}

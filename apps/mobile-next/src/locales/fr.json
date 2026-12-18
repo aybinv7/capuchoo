@@ -17,7 +17,8 @@
     "notificationsLess": "Réduire",
     "notificationsClear": "Tout effacer",
     "openMenu": "Ouvrir le menu",
-    "inbox": "Notifications"
+    "inbox": "Notifications",
+    "inboxUnread": "Notifications, {count} non lue | Notifications, {count} non lues"
   },
   "roles": {
     "viewer": "Lecteur",
@@ -238,9 +239,78 @@
   },
   "inbox": {
     "title": "Notifications",
+    "refresh": "Actualiser les notifications",
+    "loading": "Chargement des notifications",
+    "unread": "Non lue",
+    "markAllRead": "Tout marquer comme lu",
+    "today": "Aujourd'hui",
+    "yesterday": "Hier",
+    "retry": "Réessayer",
+    "gone": "Ce dont il s'agissait n'est plus disponible ici",
     "empty": {
-      "headline": "Rien de nouveau",
-      "text": "Nouveaux builds, livraisons, erreurs et signalements de vos applications arriveront ici."
+      "headline": "Tout est à jour",
+      "text": "Les nouveaux builds, distributions et changements de canal de vos apps arrivent ici."
+    },
+    "push": {
+      "enable": "Activer",
+      "promptTitle": "Recevez-les sur votre téléphone",
+      "promptText": "Les notifications push vous parviennent même app fermée.",
+      "deniedTitle": "Le push est désactivé pour cette app",
+      "deniedText": "Autorisez les notifications de Capuchoo dans les réglages Android pour les recevoir app fermée.",
+      "unconfiguredTitle": "Le push n'est pas configuré dans ce build",
+      "unconfiguredText": "Ce build n'a pas de configuration Firebase. La boîte se met quand même à jour app ouverte.",
+      "failedTitle": "Le push n'a pas pu s'enregistrer",
+      "failedText": "Firebase a refusé ce téléphone. La boîte se met quand même à jour app ouverte ; réessayez après avoir relancé l'app."
+    },
+    "kinds": {
+      "build": {
+        "title": "{app} {version} est prêt",
+        "body": "Un nouveau build a été envoyé",
+        "bodyChannel": "Nouveau build sur {channel}"
+      },
+      "delivery": {
+        "title": "{app} {version} sur {channel}",
+        "body": "Distribué"
+      },
+      "rollback": {
+        "title": "{channel} ramené à {version}"
+      },
+      "paused": {
+        "title": "{channel} est en pause"
+      },
+      "resumed": {
+        "title": "{channel} distribue à nouveau"
+      },
+      "by": "Par {actor}",
+      "other": "Notification"
+    },
+    "preferences": {
+      "title": "Réglages des notifications",
+      "explain": "Tout arrive quand même dans la boîte. Ces choix décident de ce qui fait aussi vibrer ce téléphone, pour ce serveur.",
+      "failed": "Les réglages n'ont pas pu être chargés",
+      "serverOff": "Ce serveur n'a pas encore de push configuré : rien n'est envoyé, quel que soit votre choix.",
+      "kinds": {
+        "build": {
+          "title": "Nouveaux builds",
+          "text": "Un build envoyé sans être distribué. Pour {role} et plus."
+        },
+        "delivery": {
+          "title": "Distributions",
+          "text": "Un build qui arrive sur un canal. Pour {role} et plus."
+        },
+        "rollback": {
+          "title": "Retours arrière",
+          "text": "Un canal ramené à un build antérieur. Pour {role} et plus."
+        },
+        "paused": {
+          "title": "Canaux en pause",
+          "text": "Un canal arrête de distribuer. Pour {role} et plus."
+        },
+        "resumed": {
+          "title": "Canaux repris",
+          "text": "Un canal en pause distribue à nouveau. Pour {role} et plus."
+        }
+      }
     }
   },
   "settings": {
@@ -298,6 +368,10 @@
       "title": "Stockage",
       "engine": "Moteur de base de données",
       "notDurable": "Le stockage n'est pas persistant"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "summary": "Ce qui arrive sur ce téléphone en push"
     }
   },
   "switcher": {
@@ -389,5 +463,8 @@
         "current": "Le sert déjà"
       }
     }
+  },
+  "push": {
+    "channel": "Versions et canaux"
   }
 }

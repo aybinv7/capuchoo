@@ -205,4 +205,26 @@ export const migrations: MigrationSet = {
         .execute();
     },
   },
+  "004_inbox": {
+    up: async (db) => {
+      await db.schema
+        .createTable("notification")
+        .addColumn("account_id", "text", (col) =>
+          col.notNull().references("account.id").onDelete("cascade"),
+        )
+        .addColumn("id", "text", (col) => col.notNull())
+        .addColumn("app_id", "text")
+        .addColumn("kind", "text", (col) => col.notNull())
+        .addColumn("data", "text", (col) => col.notNull().defaultTo("{}"))
+        .addColumn("created_at", "text", (col) => col.notNull())
+        .addColumn("read_at", "text")
+        .addPrimaryKeyConstraint("notification_pk", ["account_id", "id"])
+        .execute();
+      await db.schema
+        .createIndex("notification_by_account")
+        .on("notification")
+        .columns(["account_id", "created_at"])
+        .execute();
+    },
+  },
 };

@@ -11,7 +11,8 @@ export type HubEventType =
   | "recording_rule"
   | "recorder_health"
   | "assist"
-  | "live_watch";
+  | "live_watch"
+  | "notification";
 
 export interface HubEvent {
   type: HubEventType;

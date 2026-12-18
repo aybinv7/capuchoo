@@ -1,11 +1,8 @@
 import type { App } from "@/domains/accounts/accounts.repository";
 import { useSession } from "@/shared/session/useSession";
+import { scopeOf } from "@/shared/workspace/focusApp";
 import { useWorkspace, type WorkspaceApp } from "@/shared/workspace/useWorkspace";
 import { useContextApps, useOrganizationRows } from "./useContextQueries";
-
-export function scopeOf(accountId: string, organizationId: string): string {
-  return `${accountId}|${organizationId}`;
-}
 
 function toWorkspaceApp(app: App): WorkspaceApp {
   return {

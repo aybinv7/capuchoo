@@ -18,6 +18,7 @@
     "@capacitor/haptics": "^8.0.2",
     "@capacitor/keyboard": "^8.0.0",
     "@capacitor/preferences": "catalog:",
+    "@capacitor/push-notifications": "catalog:",
     "@capacitor/splash-screen": "^8.0.0",
     "@capacitor/status-bar": "^8.0.0",
     "@capuchoo/core": "workspace:*",

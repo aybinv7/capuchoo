@@ -1,10 +1,11 @@
 # Capuchoo mobile, rewritten (`apps/mobile-next`)
 
-Status: **Phases 0-1 on a device, Phase 2 in code.** Installed beside the old app on a Xiaomi (debug
-builds are `com.ayb.capuchoo.next`, "Capuchoo Next"), live-reloading; the shell, sign-in screen and
-bottom bar have been seen there, signing in against a real server has worked, and the Builds and
-Channels screens have not yet been seen with real data. This records the decisions and the plan the
-rewrite follows.
+Status: **Phases 0-1 on a device, Phases 2-4 in code.** Installed beside the old app on a Xiaomi
+(debug builds are `com.ayb.capuchoo.next`, "Capuchoo Next"), live-reloading; the shell, sign-in
+screen and bottom bar have been seen there, signing in against a real server has worked, and the
+Builds, Channels, Downloads and inbox screens have not yet been seen with real data. Push waits on a
+Firebase project: `android/app/google-services.json` (gitignored) and the server's
+`FCM_SERVICE_ACCOUNT`. This records the decisions and the plan the rewrite follows.
 
 ## Decisions
 
@@ -182,6 +183,15 @@ when the app died come back paused. Install only ever reads a finished, verified
 install never costs a second download. A build signed by another key, or a newer build already
 installed, is named as such with "uninstall first" before Android's vaguer refusal.
 
+As built in Phase 4: the server writes an inbox row per person per event and pushes through FCM's
+HTTP v1 API; the phone syncs the latest hundred rows into `notification`, which the bell's badge and
+the inbox read. Text is rebuilt on the phone from the payload, in the reader's language - the inbox
+from locale keys, a system notification from Android string resources named by the push. A tap
+switches to the account and organization that own the app before navigating, because which sections
+exist depends on the role there. Push permission is asked from the inbox, never at launch, and a
+build without `google-services.json` is detected natively before `register()`, which would otherwise
+crash the app.
+
 Icons are Material Symbols Rounded, not CapuBridge's Lucide: they are the M3 set the components are
 drawn around, they have outlined and filled pairs for the selected state, and the build fails on a
 wrong name.
@@ -193,8 +203,8 @@ wrong name.
 | 0   | Foundation (done)          | m3e-app generated, Bench tokens light + dark, fonts, shell, navigation skeleton |
 | 1   | Accounts, orgs (done)      | Two servers and several orgs switch without sign-out; override with marker      |
 | 2   | Builds, channels (in code) | App scope navigation; builds by flavour; deliver / rollback / pause             |
-| 3   | Downloads + install        | Library persists files; install and conflict reinstall never re-download        |
-| 4   | Inbox + FCM                | Server push endpoints and fan-out; system notifications deep-link               |
+| 3   | Downloads (in code)        | Library persists files; install and conflict reinstall never re-download        |
+| 4   | Inbox + FCM (in code)      | Server push endpoints and fan-out; system notifications deep-link               |
 | 5   | Stats, errors, sessions    | Replay plays a real session on a phone; reports listed with notes               |
 | 6   | Live watch + assist        | Watch a live device; assist with consent                                        |
 | 7   | Dogfooding                 | Capuchoo updates and records itself                                             |

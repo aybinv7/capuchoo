@@ -5,6 +5,8 @@ import {
   type Account,
   type Organization,
 } from "@/domains/accounts/accounts.repository";
+import { meApi } from "@/shared/api/me";
+import { pushToken } from "@/shared/push/pushToken";
 import { authApi } from "@/shared/api/auth";
 import { endpointHost } from "@/shared/api/endpoint";
 import { getDatabase, rdb, useReactiveQuery } from "@/shared/database";
@@ -82,6 +84,8 @@ export function useAccounts() {
     if (!confirmed) return;
 
     const credentials = credentialsOf(group.account.id);
+    const token = pushToken.current.value;
+    if (credentials && token) await meApi.unregisterPush(credentials, token).catch(() => undefined);
     if (credentials) await authApi.logout(credentials).catch(() => undefined);
     await deleteAccount(rdb, group.account.id);
     await session.forget(group.account.id);

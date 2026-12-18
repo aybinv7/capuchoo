@@ -190,6 +190,19 @@ public class CapuchooDevicePlugin extends Plugin {
         call.resolve(result);
     }
 
+    /**
+     * Whether this build carries a Firebase configuration. The google-services Gradle plugin writes
+     * google_app_id only when google-services.json is present, and registering for push without it
+     * throws inside Firebase on the plugin thread, which takes the whole app down.
+     */
+    @PluginMethod
+    public void pushConfigured(PluginCall call) {
+        int id = getContext().getResources().getIdentifier("google_app_id", "string", getContext().getPackageName());
+        JSObject result = new JSObject();
+        result.put("configured", id != 0);
+        call.resolve(result);
+    }
+
     @PluginMethod
     public void openInstallSettings(PluginCall call) {
         Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getContext().getPackageName()));

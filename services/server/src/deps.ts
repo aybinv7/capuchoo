@@ -3,11 +3,13 @@ import { createDatabase, createPostgresDialect, type Db } from "./db/database";
 import type { Deps } from "./http/context";
 import { BackgroundTasks } from "./lib/background";
 import { LoadGuard, deviceInflightCap } from "./lib/load-guard";
-import { createLogger } from "./lib/logger";
+import { createLogger, type Logger } from "./lib/logger";
 import { createAssistRegistry } from "./services/assist/create";
 import { WatchRegistry } from "./services/live/watch-registry";
 import { CiRuntime } from "./services/ci-runtime";
 import { EventHub } from "./services/event-hub";
+import { createFcmSender, parseServiceAccount } from "./services/notifications/fcm";
+import { disabledPush, type PushSender } from "./services/notifications/push";
 import { RequestCache } from "./services/request-cache";
 import type { StorageDriver } from "./storage/driver";
 import { createFsStorage } from "./storage/fs";
@@ -29,6 +31,12 @@ export function createStorage(config: Config, db: Db): StorageDriver {
     default:
       return createFsStorage(config.STORAGE_DIR);
   }
+}
+
+/** FCM when a service account is configured, otherwise the inbox alone. A bad account is loud. */
+function createPush(config: Config, logger: Logger): PushSender {
+  if (!config.FCM_SERVICE_ACCOUNT) return disabledPush;
+  return createFcmSender(parseServiceAccount(config.FCM_SERVICE_ACCOUNT), logger);
 }
 
 /** Production wiring: pooled PostgreSQL, the configured storage, JSON logs. */
@@ -53,6 +61,7 @@ export function createDeps(config: Config): Deps {
       invite: (appId, deviceId) =>
         hub.publish({ type: "live_watch", appId, data: { device_id: deviceId } }),
     }),
+    push: createPush(config, logger),
     now,
   };
 }

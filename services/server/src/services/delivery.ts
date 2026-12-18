@@ -7,6 +7,7 @@ import { badRequest, conflict, notFound } from "../lib/errors";
 import { findBundle, findNativeBuild } from "../repositories/artefacts";
 import { writeAudit } from "../repositories/audit";
 import { publishChannel } from "./live-events";
+import { notify } from "./notifications/notify";
 import {
   findChannel,
   recordChannelEvent,
@@ -205,6 +206,25 @@ export async function pointChannel(
   });
 
   publishChannel(deps, updated);
+  const lead = moves.find((move) => move.artefact.kind === "native") ?? moves[0];
+  if (lead)
+    notify(deps, {
+      appId: input.access.app.id,
+      kind: input.rollback ? "rollback" : "delivery",
+      actorUserId: input.principal.userId,
+      tag: `channel:${channel.id}`,
+      data: {
+        app_id: input.access.app.id,
+        app_name: input.access.app.name,
+        version: lead.artefact.row.version_name,
+        channel: channel.name,
+        channel_id: channel.id,
+        artefact_kind: lead.artefact.kind,
+        artefact_id: lead.artefact.row.id,
+        ...(lead.artefact.row.flavour ? { flavour: lead.artefact.row.flavour } : {}),
+        actor: input.principal.email,
+      },
+    });
   return updated;
 }
 
@@ -258,6 +278,19 @@ export async function setChannelPaused(
     return row;
   });
   publishChannel(deps, updated);
+  notify(deps, {
+    appId: input.access.app.id,
+    kind: input.paused ? "paused" : "resumed",
+    actorUserId: input.principal.userId,
+    tag: `channel:${updated.id}`,
+    data: {
+      app_id: input.access.app.id,
+      app_name: input.access.app.name,
+      channel: updated.name,
+      channel_id: updated.id,
+      actor: input.principal.email,
+    },
+  });
   return updated;
 }
 

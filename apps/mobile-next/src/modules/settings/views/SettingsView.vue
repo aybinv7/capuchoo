@@ -41,6 +41,15 @@
       </M3ListItem>
       <M3ListItem
         clickable
+        :headline="t('settings.notifications.title')"
+        :supporting="t('settings.notifications.summary')"
+        @click="f7router.navigate('/inbox/preferences/')"
+      >
+        <template #leading><i-ms-notifications-outline-rounded /></template>
+        <template #trailing><i-ms-chevron-right-rounded class="rtl:-scale-x-100" /></template>
+      </M3ListItem>
+      <M3ListItem
+        clickable
         :headline="t('settings.advanced.title')"
         :supporting="t('settings.advanced.summary')"
         @click="f7router.navigate('/settings/advanced/')"

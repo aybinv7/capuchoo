@@ -5,6 +5,7 @@ import type { Db } from "../db/database";
 import { unauthorized } from "../lib/errors";
 import type { Logger } from "../lib/logger";
 import type { EventHub } from "../services/event-hub";
+import type { PushSender } from "../services/notifications/push";
 import type { StorageDriver } from "../storage/driver";
 import type { RequestCache } from "../services/request-cache";
 import type { BackgroundTasks } from "../lib/background";
@@ -26,6 +27,7 @@ export interface Deps {
   ci: CiRuntime;
   assist: AssistRegistry;
   watch: WatchRegistry;
+  push: PushSender;
   now: () => Date;
 }
 

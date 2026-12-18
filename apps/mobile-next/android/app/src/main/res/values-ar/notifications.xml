@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notif_channel_name">الإصدارات والقنوات</string>
+    <string name="notif_build_title">%1$s %2$s جاهز</string>
+    <string name="notif_build_body">رُفع إصدار جديد</string>
+    <string name="notif_build_body_channel">إصدار جديد على %1$s</string>
+    <string name="notif_delivery_title">%1$s %2$s على %3$s</string>
+    <string name="notif_delivered">وُزّع</string>
+    <string name="notif_by">وزّعه %1$s</string>
+    <string name="notif_rollback_title">أُرجعت %1$s إلى %2$s</string>
+    <string name="notif_paused_title">%1$s متوقفة مؤقتًا</string>
+    <string name="notif_resumed_title">%1$s توزّع من جديد</string>
+    <string name="notif_app">%1$s</string>
+</resources>

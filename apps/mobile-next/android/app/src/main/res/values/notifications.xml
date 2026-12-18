@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keys named by the server's push payload (title_loc_key / body_loc_key), so a notification
+     shows in the phone's language even when the app is not running. -->
+<resources>
+    <string name="notif_channel_name">Releases and channels</string>
+    <string name="notif_build_title">%1$s %2$s is ready</string>
+    <string name="notif_build_body">A new build was uploaded</string>
+    <string name="notif_build_body_channel">New build on %1$s</string>
+    <string name="notif_delivery_title">%1$s %2$s on %3$s</string>
+    <string name="notif_delivered">Delivered</string>
+    <string name="notif_by">Delivered by %1$s</string>
+    <string name="notif_rollback_title">%1$s rolled back to %2$s</string>
+    <string name="notif_paused_title">%1$s is paused</string>
+    <string name="notif_resumed_title">%1$s delivers again</string>
+    <string name="notif_app">%1$s</string>
+</resources>

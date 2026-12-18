@@ -92,6 +92,7 @@ export async function markNeedsSignIn(db: Kysely<Database>, accountId: string): 
 export async function deleteAccount(db: Kysely<Database>, accountId: string): Promise<void> {
   await db.transaction().execute(async (trx) => {
     for (const table of [
+      "notification",
       "download",
       "channel_event",
       "app_stats",
@@ -140,4 +141,21 @@ export async function findApp(
     .where("id", "=", appId)
     .executeTakeFirst();
   return row ?? null;
+}
+
+/**
+ * The accounts that reach an app id, the preferred one first. A push names an app, not a server,
+ * and the same server signed in twice reaches the same app through two accounts.
+ */
+export function findAppAnywhere(
+  db: Kysely<Database>,
+  appId: string,
+  preferAccountId: string | null,
+): Promise<App[]> {
+  return db
+    .selectFrom("app")
+    .selectAll()
+    .where("id", "=", appId)
+    .orderBy((eb) => eb("account_id", "=", preferAccountId ?? ""), "desc")
+    .execute();
 }

@@ -18,6 +18,7 @@ import { writeAudit } from "../repositories/audit";
 import { findBuild } from "../repositories/builds";
 import { findChannelByName } from "../repositories/channels";
 import { pointChannel } from "./delivery";
+import { notify } from "./notifications/notify";
 
 const SHA256 = /^[0-9a-f]{64}$/;
 const PLATFORMS = new Set(["android", "ios", "web"]);
@@ -242,6 +243,23 @@ export async function uploadBundle(
         appId: app.id,
         data: { kind: "ota", id: row.id, version: row.version_name },
       });
+      if (!channel)
+        notify(deps, {
+          appId: app.id,
+          kind: "build",
+          actorUserId: principal.userId,
+          tag: `build:${app.id}:${row.flavour ?? "none"}`,
+          data: {
+            app_id: app.id,
+            app_name: app.name,
+            version: row.version_name,
+            channel: context.channel.name,
+            channel_id: context.channel.id,
+            artefact_kind: "ota",
+            artefact_id: row.id,
+            ...(row.flavour ? { flavour: row.flavour } : {}),
+          },
+        });
       return { bundle: row, channel };
     },
   });
@@ -358,6 +376,23 @@ export async function uploadNative(
         appId: app.id,
         data: { kind: "native", id: row.id, version: row.version_name },
       });
+      if (!channel)
+        notify(deps, {
+          appId: app.id,
+          kind: "build",
+          actorUserId: principal.userId,
+          tag: `build:${app.id}:${row.flavour ?? "none"}`,
+          data: {
+            app_id: app.id,
+            app_name: app.name,
+            version: row.version_name,
+            channel: context.channel.name,
+            channel_id: context.channel.id,
+            artefact_kind: "native",
+            artefact_id: row.id,
+            ...(row.flavour ? { flavour: row.flavour } : {}),
+          },
+        });
       return { native: row, channel };
     },
   });

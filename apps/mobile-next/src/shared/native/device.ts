@@ -55,6 +55,7 @@ interface CapuchooDevicePlugin {
   install(options: { key: string }): Promise<void>;
   uninstall(options: { packageName: string }): Promise<{ uninstalled: boolean }>;
   canInstall(): Promise<{ allowed: boolean }>;
+  pushConfigured(): Promise<{ configured: boolean }>;
   openInstallSettings(): Promise<void>;
   addListener(
     event: "downloadProgress",

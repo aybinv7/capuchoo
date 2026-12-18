@@ -506,6 +506,33 @@ export interface RecordingAssetsTable {
   created_at: CreatedAt;
 }
 
+export interface PushTokensTable {
+  token: string;
+  user_id: string;
+  platform: string;
+  label: string | null;
+  created_at: CreatedAt;
+  last_seen_at: Timestamp;
+}
+
+export interface NotificationsTable {
+  id: Generated<string>;
+  user_id: string;
+  app_id: string | null;
+  kind: string;
+  title: string;
+  body: string;
+  data: Json;
+  created_at: CreatedAt;
+  read_at: Timestamp | null;
+}
+
+export interface NotificationPreferencesTable {
+  user_id: string;
+  kind: string;
+  push: boolean;
+}
+
 export interface Database {
   users: UsersTable;
   sessions: SessionsTable;
@@ -520,6 +547,9 @@ export interface Database {
   bundles: BundlesTable;
   native_builds: NativeBuildsTable;
   channel_events: ChannelEventsTable;
+  push_tokens: PushTokensTable;
+  notifications: NotificationsTable;
+  notification_preferences: NotificationPreferencesTable;
   devices: DevicesTable;
   device_events: DeviceEventsTable;
   builds: BuildsTable;

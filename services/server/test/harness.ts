@@ -15,6 +15,7 @@ import { createAssistRegistry } from "../src/services/assist/create";
 import { WatchRegistry } from "../src/services/live/watch-registry";
 import { EventHub } from "../src/services/event-hub";
 import { RequestCache } from "../src/services/request-cache";
+import type { PushMessage, PushSender } from "../src/services/notifications/push";
 import { createPostgresStorage } from "../src/storage/postgres";
 import { createTestDatabase } from "./database";
 import type { AppRole } from "@capuchoo/core";
@@ -27,6 +28,9 @@ const refuseNetwork: typeof globalThis.fetch = async (input) => {
 
 export interface TestContext {
   deps: Deps;
+  /** Every push the server tried to send, in order; tokens in `deadTokens` answer unregistered. */
+  pushes: PushMessage[];
+  deadTokens: Set<string>;
   db: Db;
   app: ReturnType<typeof createApp>;
   request(path: string, init?: RequestInit & { token?: string; json?: unknown }): Promise<Response>;
@@ -55,6 +59,15 @@ export async function createTestContext(
   const hub = new EventHub();
   const tasks = new BackgroundTasks(silentLogger);
   const now = () => new Date(clock);
+  const pushes: PushMessage[] = [];
+  const deadTokens = new Set<string>();
+  const push: PushSender = {
+    enabled: true,
+    send: (message) => {
+      pushes.push(message);
+      return Promise.resolve(deadTokens.has(message.token) ? "unregistered" : "sent");
+    },
+  };
   const deps: Deps = {
     db,
     config,
@@ -70,12 +83,15 @@ export async function createTestContext(
       invite: (appId, deviceId) =>
         hub.publish({ type: "live_watch", appId, data: { device_id: deviceId } }),
     }),
+    push,
     now,
   };
   const app = createApp(deps);
 
   const context: TestContext = {
     deps,
+    pushes,
+    deadTokens,
     db,
     app,
     async request(path, init = {}) {

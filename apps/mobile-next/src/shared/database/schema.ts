@@ -165,6 +165,17 @@ export interface DownloadTable {
   updated_at: string;
 }
 
+/** One entry of an account's inbox, as the server keeps it; `data` is its JSON payload. */
+export interface NotificationTable {
+  account_id: string;
+  id: string;
+  app_id: string | null;
+  kind: string;
+  data: string;
+  created_at: string;
+  read_at: string | null;
+}
+
 export interface Database {
   account: AccountTable;
   organization: OrganizationTable;
@@ -175,4 +186,5 @@ export interface Database {
   app_stats: AppStatsTable;
   channel_event: ChannelEventTable;
   download: DownloadTable;
+  notification: NotificationTable;
 }

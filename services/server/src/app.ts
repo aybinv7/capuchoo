@@ -34,6 +34,7 @@ import { recordingStatsRoutes } from "./routes/recording-stats";
 import { mcpRoutes } from "./mcp/route";
 import { sourceMapRoutes } from "./routes/source-maps";
 import { systemRoutes } from "./routes/system";
+import { meRoutes } from "./routes/me";
 
 const SECURITY_HEADERS: Record<string, string> = {
   "x-content-type-options": "nosniff",
@@ -141,6 +142,7 @@ export function createApp(deps: Deps): Hono<AppEnv> {
   app.route("/api", deviceRoutes());
   app.route("/api", recordingDeviceRoutes());
   app.route("/api/auth", authRoutes());
+  app.route("/api/me", meRoutes());
   app.route("/api/api-keys", apiKeyRoutes());
   app.route("/api/organizations", organizationRoutes());
   app.route("/api/apps", appRoutes());

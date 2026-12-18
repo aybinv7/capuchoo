@@ -16,3 +16,6 @@ android/capacitor-cordova-android-plugins
 ios
 
 
+
+# Firebase project configuration: supplied per environment, never committed.
+android/app/google-services.json

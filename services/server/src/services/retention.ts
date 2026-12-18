@@ -1,3 +1,4 @@
+import { pruneNotifications } from "../repositories/notifications";
 import type { Deps } from "../http/context";
 import { expireStaleBuilds, expireStalePipelines } from "../repositories/builds";
 import { purgeDeviceEvents } from "../repositories/device-events";
@@ -34,22 +35,34 @@ export async function runRetention(deps: Deps): Promise<{
   builds: number;
   pipelines: number;
   recordings: number;
+  notifications: number;
 }> {
   const now = deps.now();
   const cutoff = new Date(now.getTime() - deps.config.DEVICE_EVENT_RETENTION_DAYS * 86_400_000);
   const recordingCutoff = new Date(
     now.getTime() - deps.config.RECORDING_RETENTION_DAYS * 86_400_000,
   );
-  const [sessions, events, builds, pipelines, recordings] = await Promise.all([
+  const notificationCutoff = new Date(
+    now.getTime() - deps.config.NOTIFICATION_RETENTION_DAYS * 86_400_000,
+  );
+  const [sessions, events, builds, pipelines, recordings, notifications] = await Promise.all([
     purgeExpiredSessions(deps.db, now),
     purgeDeviceEvents(deps.db, cutoff),
     expireStaleBuilds(deps.db, new Date(now.getTime() - STALE_BUILD_MS), now),
     expireStalePipelines(deps.db, new Date(now.getTime() - STALE_PIPELINE_MS), now),
     purgeRecordings(deps, recordingCutoff),
+    pruneNotifications(deps.db, notificationCutoff),
   ]);
-  if (sessions || events || builds || pipelines || recordings)
-    deps.logger.info("retention pass", { sessions, events, builds, pipelines, recordings });
-  return { sessions, events, builds, pipelines, recordings };
+  if (sessions || events || builds || pipelines || recordings || notifications)
+    deps.logger.info("retention pass", {
+      sessions,
+      events,
+      builds,
+      pipelines,
+      recordings,
+      notifications,
+    });
+  return { sessions, events, builds, pipelines, recordings, notifications };
 }
 
 /** Runs retention hourly; returns a stop function. */

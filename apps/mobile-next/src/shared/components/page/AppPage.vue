@@ -23,8 +23,15 @@
       <template #actions>
         <RoleMarker v-if="access.overridden.value" :role="access.role.value" @open="openAdvanced" />
         <slot name="actions" />
-        <M3IconButton v-if="!props.back" :label="t('shell.inbox')" @click="openInbox">
-          <i-ms-notifications-outline-rounded />
+        <M3IconButton
+          v-if="!props.back"
+          :label="unread > 0 ? t('shell.inboxUnread', { count: unread }, unread) : t('shell.inbox')"
+          @click="openInbox"
+        >
+          <M3Badge :count="unread" :max="99" :hidden="unread === 0">
+            <i-ms-notifications-unread-outline-rounded v-if="unread > 0" />
+            <i-ms-notifications-outline-rounded v-else />
+          </M3Badge>
         </M3IconButton>
       </template>
       <template v-if="$slots.bottom" #bottom><slot name="bottom" /></template>
@@ -44,6 +51,7 @@ import type { ComponentPublicInstance } from "vue";
 import { useHideOnScroll } from "@cavulsqa/m3e-vue";
 import { SCROLL_BEHAVIOR, type ScrollBehaviorConfig } from "@/app/scroll.config";
 import { useAccess } from "@/shared/access/useAccess";
+import { inboxBadge } from "@/shared/inbox/inboxBadge";
 
 /**
  * Every routed screen is an `AppPage`: the Framework7 page (lifecycle, transitions, the scroller)
@@ -67,6 +75,7 @@ const props = defineProps<{
 const { t } = useI18n();
 const drawer = useDrawer();
 const access = useAccess();
+const unread = inboxBadge.unread;
 const page = useTemplateRef<ComponentPublicInstance>("page");
 const pageElement = computed(() => (page.value?.$el as HTMLElement | undefined) ?? null);
 const router = useViewRouter(pageElement);

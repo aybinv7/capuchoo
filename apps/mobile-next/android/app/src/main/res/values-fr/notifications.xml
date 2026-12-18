@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notif_channel_name">Versions et canaux</string>
+    <string name="notif_build_title">%1$s %2$s est prêt</string>
+    <string name="notif_build_body">Un nouveau build a été envoyé</string>
+    <string name="notif_build_body_channel">Nouveau build sur %1$s</string>
+    <string name="notif_delivery_title">%1$s %2$s sur %3$s</string>
+    <string name="notif_delivered">Distribué</string>
+    <string name="notif_by">Distribué par %1$s</string>
+    <string name="notif_rollback_title">%1$s ramené à %2$s</string>
+    <string name="notif_paused_title">%1$s est en pause</string>
+    <string name="notif_resumed_title">%1$s distribue à nouveau</string>
+    <string name="notif_app">%1$s</string>
+</resources>

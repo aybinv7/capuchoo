@@ -3,7 +3,7 @@ import { endpointHost } from "@/shared/api/endpoint";
 import { useSession } from "@/shared/session/useSession";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
 import { useAccountRows, useContextApps, useOrganizationRows } from "./useContextQueries";
-import { scopeOf } from "./useWorkspaceResolver";
+import { scopeOf } from "@/shared/workspace/focusApp";
 
 export interface SwitcherAccount {
   account: Account;

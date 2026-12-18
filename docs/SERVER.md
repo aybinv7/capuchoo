@@ -110,6 +110,25 @@ boot unless `MIGRATE_ON_BOOT=false`. `GET /health` is liveness, `GET /ready` che
 Logs are JSON lines with a request id; passwords, tokens, keys and coordinates are redacted.
 `DEVICE_EVENT_RETENTION_DAYS` (default 90) bounds telemetry.
 
+## Notifications and push
+
+An upload that does not deliver (`build`), a channel move (`delivery`, `rollback`) and a pause or
+resume (`paused`, `resumed`) each write one inbox row per person on the app with at least the kind's
+role - `app_permissions` plus the organization's owners and admins - except whoever caused it. The
+fan-out runs as a background task after the response, so a notification can never fail or slow the
+change it reports. An upload that also delivers says so once, as a delivery.
+
+`/api/me` is the signed-in person's own: `POST`/`DELETE /push-tokens` (one row per phone),
+`GET /notifications?before=&limit=`, `GET /notifications/unread`, `POST /notifications/read`
+(`{ids}` or `{all: true}`, only the caller's rows), and `GET`/`PUT /notification-preferences/:kind`,
+which choose what is pushed - the inbox always gets everything.
+
+Push is FCM HTTP v1, signed with a service account (`FCM_SERVICE_ACCOUNT`: the JSON, or its base64),
+no SDK. Without one the inbox still fills and nothing is pushed. A push carries `title_loc_key` /
+`body_loc_key`, so the phone shows it in its own language from Android string resources, plus an
+English fallback; a token FCM reports unregistered is deleted. Inbox rows older than
+`NOTIFICATION_RETENTION_DAYS` (default 90) are pruned with the hourly retention pass.
+
 ## Live events behind a buffering proxy
 
 `GET /api/apps/:id/stream` is Server-Sent Events. Some paths hold a streamed response until it ends

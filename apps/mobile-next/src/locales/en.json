@@ -17,7 +17,8 @@
     "notificationsLess": "Show less",
     "notificationsClear": "Clear all",
     "openMenu": "Open menu",
-    "inbox": "Notifications"
+    "inbox": "Notifications",
+    "inboxUnread": "Notifications, {count} unread | Notifications, {count} unread"
   },
   "roles": {
     "viewer": "Viewer",
@@ -238,9 +239,78 @@
   },
   "inbox": {
     "title": "Notifications",
+    "refresh": "Refresh notifications",
+    "loading": "Loading notifications",
+    "unread": "Unread",
+    "markAllRead": "Mark all as read",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "retry": "Try again",
+    "gone": "What this was about is no longer available here",
     "empty": {
       "headline": "All caught up",
-      "text": "New builds, deliveries, errors and reports for your apps will land here."
+      "text": "New builds, deliveries and channel changes for your apps land here."
+    },
+    "push": {
+      "enable": "Turn on",
+      "promptTitle": "Get these on your phone",
+      "promptText": "Push notifications reach you even with the app closed.",
+      "deniedTitle": "Push is off for this app",
+      "deniedText": "Allow notifications for Capuchoo in Android settings to get them while the app is closed.",
+      "unconfiguredTitle": "Push is not set up in this build",
+      "unconfiguredText": "This build has no Firebase configuration. The inbox still updates while the app is open.",
+      "failedTitle": "Push could not register",
+      "failedText": "Firebase refused this phone. The inbox still updates while the app is open; try again after restarting the app."
+    },
+    "kinds": {
+      "build": {
+        "title": "{app} {version} is ready",
+        "body": "A new build was uploaded",
+        "bodyChannel": "New build on {channel}"
+      },
+      "delivery": {
+        "title": "{app} {version} on {channel}",
+        "body": "Delivered"
+      },
+      "rollback": {
+        "title": "{channel} rolled back to {version}"
+      },
+      "paused": {
+        "title": "{channel} is paused"
+      },
+      "resumed": {
+        "title": "{channel} delivers again"
+      },
+      "by": "By {actor}",
+      "other": "Notification"
+    },
+    "preferences": {
+      "title": "Notification settings",
+      "explain": "Everything still lands in the inbox. These choose what also buzzes this phone, for this server.",
+      "failed": "Settings could not load",
+      "serverOff": "This server has no push configured yet, so nothing is pushed whatever you choose.",
+      "kinds": {
+        "build": {
+          "title": "New builds",
+          "text": "A build uploaded without being delivered. For {role} and above."
+        },
+        "delivery": {
+          "title": "Deliveries",
+          "text": "A build reaching a channel. For {role} and above."
+        },
+        "rollback": {
+          "title": "Rollbacks",
+          "text": "A channel sent back to an earlier build. For {role} and above."
+        },
+        "paused": {
+          "title": "Paused channels",
+          "text": "A channel stops serving. For {role} and above."
+        },
+        "resumed": {
+          "title": "Resumed channels",
+          "text": "A paused channel serves again. For {role} and above."
+        }
+      }
     }
   },
   "settings": {
@@ -298,6 +368,10 @@
       "title": "Storage",
       "engine": "Database engine",
       "notDurable": "Storage is not persisted"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "summary": "What reaches this phone as a push"
     }
   },
   "switcher": {
@@ -389,5 +463,8 @@
         "current": "Already serving it"
       }
     }
+  },
+  "push": {
+    "channel": "Releases and channels"
   }
 }

@@ -60,6 +60,8 @@ const schema = z
     GITLAB_ALLOWED_HOSTS: z.string().default(""),
     DEMO_SEED: z.enum(["disabled", "enabled"]).default("disabled"),
     CI_REQUEST_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
+    FCM_SERVICE_ACCOUNT: z.string().optional(),
+    NOTIFICATION_RETENTION_DAYS: z.coerce.number().int().positive().default(90),
   })
   .superRefine((value, context) => {
     if (value.STORAGE_DRIVER === "s3") {
