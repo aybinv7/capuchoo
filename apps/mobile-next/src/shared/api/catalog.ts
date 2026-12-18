@@ -33,6 +33,14 @@ export const catalogApi = {
       reason ? { reason } : {},
     ),
 
+  /** A short-lived link to a native build's file; fetched right before each download attempt. */
+  nativeDownload: (credentials: Credentials, nativeId: string) =>
+    request<{ url: string; expires_in: number }>(
+      credentials,
+      "GET",
+      `/api/natives/${nativeId}/download`,
+    ),
+
   resume: (credentials: Credentials, channelId: string) =>
     request<ServerChannel>(credentials, "POST", `/api/channels/${channelId}/resume`, {}),
 };

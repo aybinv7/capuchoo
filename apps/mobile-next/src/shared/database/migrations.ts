@@ -173,4 +173,36 @@ export const migrations: MigrationSet = {
         .execute();
     },
   },
+  "003_downloads": {
+    up: async (db) => {
+      await db.schema
+        .createTable("download")
+        .addColumn("account_id", "text", (col) =>
+          col.notNull().references("account.id").onDelete("cascade"),
+        )
+        .addColumn("artefact_id", "text", (col) => col.notNull())
+        .addColumn("app_id", "text", (col) => col.notNull())
+        .addColumn("app_name", "text", (col) => col.notNull())
+        .addColumn("bundle_id", "text", (col) => col.notNull())
+        .addColumn("version_name", "text", (col) => col.notNull())
+        .addColumn("version_code", "integer", (col) => col.notNull())
+        .addColumn("flavour", "text")
+        .addColumn("expected_sha256", "text")
+        .addColumn("expected_bytes", "integer", (col) => col.notNull().defaultTo(0))
+        .addColumn("status", "text", (col) => col.notNull())
+        .addColumn("bytes", "integer", (col) => col.notNull().defaultTo(0))
+        .addColumn("error", "text")
+        .addColumn("package_name", "text")
+        .addColumn("signing_cert_sha256", "text")
+        .addColumn("created_at", "text", (col) => col.notNull())
+        .addColumn("updated_at", "text", (col) => col.notNull())
+        .addPrimaryKeyConstraint("download_pk", ["account_id", "artefact_id"])
+        .execute();
+      await db.schema
+        .createIndex("download_by_app")
+        .on("download")
+        .columns(["account_id", "app_id", "created_at"])
+        .execute();
+    },
+  },
 };

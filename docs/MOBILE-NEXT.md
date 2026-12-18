@@ -174,6 +174,14 @@ app's prod role and the one-flavour-per-channel rule before it asks the server, 
 explained rather than returned. One app sync (artefacts + stats) runs when the app in context
 changes and on return after thirty seconds; channel history loads when its page opens.
 
+As built in Phase 3: the `CapuchooDevice` plugin (ported from `apps/mobile`, now a persistent
+library in `getExternalFilesDir("apks")`) streams an APK into `<key>.apk.part` while hashing,
+resumes an interrupted one with a Range request after re-hashing the bytes on disk, and asks for a
+fresh link once when the old one expires. A `download` row is what screens read; downloads running
+when the app died come back paused. Install only ever reads a finished, verified file, so a refused
+install never costs a second download. A build signed by another key, or a newer build already
+installed, is named as such with "uninstall first" before Android's vaguer refusal.
+
 Icons are Material Symbols Rounded, not CapuBridge's Lucide: they are the M3 set the components are
 drawn around, they have outlined and filled pairs for the selected state, and the build fails on a
 wrong name.

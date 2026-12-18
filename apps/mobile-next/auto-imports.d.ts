@@ -187,6 +187,7 @@ declare global {
   const useBroadcastChannel: typeof import('@vueuse/core').useBroadcastChannel
   const useBrowserLocation: typeof import('@vueuse/core').useBrowserLocation
   const useBuildDetail: typeof import('./src/modules/releases/composables/useBuildDetail').useBuildDetail
+  const useBuildDownload: typeof import('./src/modules/releases/composables/useBuildDownload').useBuildDownload
   const useBuildList: typeof import('./src/modules/releases/composables/useBuildList').useBuildList
   const useCached: typeof import('@vueuse/core').useCached
   const useChannelDetail: typeof import('./src/modules/releases/composables/useChannelDetail').useChannelDetail
@@ -255,6 +256,7 @@ declare global {
   const useKeyboard: typeof import('./src/plugins/capacitor/useKeyboard').useKeyboard
   const useLanguagePicker: typeof import('./src/modules/settings/composables/useLanguagePicker').useLanguagePicker
   const useLastChanged: typeof import('@vueuse/core').useLastChanged
+  const useLibrary: typeof import('./src/modules/downloads/composables/useLibrary').useLibrary
   const useLocalStorage: typeof import('@vueuse/core').useLocalStorage
   const useMagicKeys: typeof import('@vueuse/core').useMagicKeys
   const useManualRefHistory: typeof import('@vueuse/core').useManualRefHistory
@@ -416,6 +418,9 @@ declare global {
   // @ts-ignore
   export type { SignInPrefill } from './src/modules/accounts/composables/useSignIn'
   import('./src/modules/accounts/composables/useSignIn')
+  // @ts-ignore
+  export type { LibraryItem, LibraryGroup } from './src/modules/downloads/composables/useLibrary'
+  import('./src/modules/downloads/composables/useLibrary')
   // @ts-ignore
   export type { BuildKind } from './src/modules/releases/composables/useBuildDetail'
   import('./src/modules/releases/composables/useBuildDetail')
@@ -620,6 +625,7 @@ declare module 'vue' {
     readonly useBroadcastChannel: UnwrapRef<typeof import('@vueuse/core')['useBroadcastChannel']>
     readonly useBrowserLocation: UnwrapRef<typeof import('@vueuse/core')['useBrowserLocation']>
     readonly useBuildDetail: UnwrapRef<typeof import('./src/modules/releases/composables/useBuildDetail')['useBuildDetail']>
+    readonly useBuildDownload: UnwrapRef<typeof import('./src/modules/releases/composables/useBuildDownload')['useBuildDownload']>
     readonly useBuildList: UnwrapRef<typeof import('./src/modules/releases/composables/useBuildList')['useBuildList']>
     readonly useCached: UnwrapRef<typeof import('@vueuse/core')['useCached']>
     readonly useChannelDetail: UnwrapRef<typeof import('./src/modules/releases/composables/useChannelDetail')['useChannelDetail']>
@@ -688,6 +694,7 @@ declare module 'vue' {
     readonly useKeyboard: UnwrapRef<typeof import('./src/plugins/capacitor/useKeyboard')['useKeyboard']>
     readonly useLanguagePicker: UnwrapRef<typeof import('./src/modules/settings/composables/useLanguagePicker')['useLanguagePicker']>
     readonly useLastChanged: UnwrapRef<typeof import('@vueuse/core')['useLastChanged']>
+    readonly useLibrary: UnwrapRef<typeof import('./src/modules/downloads/composables/useLibrary')['useLibrary']>
     readonly useLocalStorage: UnwrapRef<typeof import('@vueuse/core')['useLocalStorage']>
     readonly useMagicKeys: UnwrapRef<typeof import('@vueuse/core')['useMagicKeys']>
     readonly useManualRefHistory: UnwrapRef<typeof import('@vueuse/core')['useManualRefHistory']>

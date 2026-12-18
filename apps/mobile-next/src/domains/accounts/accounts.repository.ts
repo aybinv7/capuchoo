@@ -92,6 +92,7 @@ export async function markNeedsSignIn(db: Kysely<Database>, accountId: string): 
 export async function deleteAccount(db: Kysely<Database>, accountId: string): Promise<void> {
   await db.transaction().execute(async (trx) => {
     for (const table of [
+      "download",
       "channel_event",
       "app_stats",
       "bundle",

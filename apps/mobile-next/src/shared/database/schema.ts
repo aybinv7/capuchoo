@@ -137,6 +137,34 @@ export interface ChannelEventTable {
   created_at: string;
 }
 
+export type DownloadStatus = "queued" | "downloading" | "paused" | "ready" | "failed";
+
+/**
+ * One APK in the phone's library. The file itself is the plugin's, named by `artefact_id`; this
+ * row is what the screens read, so a library survives a restart and lists without touching disk.
+ */
+export interface DownloadTable {
+  account_id: string;
+  artefact_id: string;
+  app_id: string;
+  app_name: string;
+  bundle_id: string;
+  version_name: string;
+  version_code: number;
+  flavour: Environment | null;
+  /** What the server recorded; the plugin refuses a file that hashes differently. */
+  expected_sha256: string | null;
+  expected_bytes: number;
+  status: DownloadStatus;
+  bytes: number;
+  error: string | null;
+  /** From the finished file, read by Android - not the server's word for it. */
+  package_name: string | null;
+  signing_cert_sha256: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Database {
   account: AccountTable;
   organization: OrganizationTable;
@@ -146,4 +174,5 @@ export interface Database {
   bundle: BundleTable;
   app_stats: AppStatsTable;
   channel_event: ChannelEventTable;
+  download: DownloadTable;
 }

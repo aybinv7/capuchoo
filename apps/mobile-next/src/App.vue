@@ -70,6 +70,7 @@ import AppDrawer from "@/shell/components/AppDrawer.vue";
 import BottomBar from "@/shell/components/BottomBar.vue";
 import { useAccountSyncHandler } from "@/shell/composables/useAccountSyncHandler";
 import { useAppSyncHandler } from "@/shell/composables/useAppSyncHandler";
+import { useDownloadHandler } from "@/shell/composables/useDownloadHandler";
 import { useWorkspaceResolver } from "@/shell/composables/useWorkspaceResolver";
 
 const { t } = useI18n();
@@ -83,6 +84,7 @@ const visibleTabs = useVisibleTabs();
 useAccountSyncHandler();
 useWorkspaceResolver();
 useAppSyncHandler();
+useDownloadHandler();
 
 function notificationsMore(count: number) {
   return t("shell.notificationsMore", { count }, count);

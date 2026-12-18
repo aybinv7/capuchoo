@@ -30,6 +30,26 @@
         </div>
       </header>
 
+      <section
+        v-if="download.supported.value"
+        class="bevel flex flex-col gap-3 rounded-lg bg-surface-container-low p-4"
+      >
+        <span class="type-title-small text-on-surface">{{ t("downloads.onThisPhone") }}</span>
+        <DownloadAction
+          v-if="deviceReady"
+          :state="download.state.value"
+          :size="formatBytes(artefact.row.size_bytes, locale)"
+          :busy="controls.busy.value !== null"
+          @download="download.request.value && controls.download(download.request.value)"
+          @cancel="download.key.value && controls.cancel(download.key.value)"
+          @install="download.key.value && controls.install(download.key.value)"
+          @uninstall="controls.uninstall(download.packageName.value)"
+          @open="controls.open(download.packageName.value)"
+          @remove="download.key.value && controls.remove(download.key.value, version)"
+        />
+        <p v-else class="type-body-small text-on-surface-variant">{{ t("downloads.empty.web") }}</p>
+      </section>
+
       <div class="grid grid-cols-2 gap-2">
         <StatTile :label="t('builds.size')" :value="formatBytes(artefact.row.size_bytes, locale)" />
         <StatTile
@@ -131,9 +151,13 @@ import type { Channel } from "@/domains/catalog/catalog.repository";
 import { useAccess } from "@/shared/access/useAccess";
 import EnvironmentTag from "@/shared/components/catalog/EnvironmentTag.vue";
 import StatTile from "@/shared/components/catalog/StatTile.vue";
+import DownloadAction from "@/shared/components/downloads/DownloadAction.vue";
+import { useDownloadControls } from "@/shared/downloads/useDownloadControls";
+import { deviceAvailable } from "@/shared/native/device";
 import { formatBytes, formatRelative } from "@/shared/utils/format/format";
 import DeliverSheet, { type DeliverOption } from "../components/DeliverSheet.vue";
 import { isBuildKind, useBuildDetail } from "../composables/useBuildDetail";
+import { useBuildDownload } from "../composables/useBuildDownload";
 import { useDelivery } from "../composables/useDelivery";
 
 const props = defineProps<{ f7route: Router.Route }>();
@@ -146,6 +170,9 @@ const detail = useBuildDetail(kind, props.f7route.params.id ?? "");
 const app = detail.app;
 const artefact = detail.artefact;
 const sheetOpen = ref(false);
+const download = useBuildDownload(artefact);
+const controls = useDownloadControls();
+const deviceReady = deviceAvailable();
 
 const version = computed(() => {
   const current = artefact.value;

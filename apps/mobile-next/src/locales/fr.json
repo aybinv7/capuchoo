@@ -184,7 +184,56 @@
     "title": "Téléchargements",
     "empty": {
       "headline": "Aucun téléchargement",
-      "text": "Les builds téléchargés restent ici, vérifiés, jusqu'à leur installation ou leur suppression. Installer ne retélécharge jamais."
+      "text": "Les builds téléchargés restent ici, vérifiés, jusqu'à leur installation ou leur suppression. Installer ne retélécharge jamais.",
+      "web": "Télécharger et installer des builds demande l'application Android."
+    },
+    "onThisPhone": "Sur ce téléphone",
+    "download": "Télécharger · {size}",
+    "pause": "Pause",
+    "resume": "Reprendre",
+    "retry": "Réessayer",
+    "install": "Installer",
+    "update": "Mettre à jour",
+    "open": "Ouvrir",
+    "delete": "Supprimer le fichier",
+    "uninstallFirst": "Désinstaller l'application",
+    "dismiss": "Annuler",
+    "progress": "{percent} téléchargé",
+    "progressBytes": "{bytes} sur {size}",
+    "conflict": "L'application installée est signée avec une autre clé. Android ne la mettra pas à jour avant sa désinstallation, qui efface aussi ses données.",
+    "newerInstalled": "Un build plus récent est installé. Android n'installe pas un plus ancien par-dessus ; désinstallez d'abord, ce qui efface aussi ses données.",
+    "permission": "Autorisez Capuchoo à installer des applications, puis appuyez de nouveau sur Installer.",
+    "cannotOpen": "Android n'a pas d'écran à ouvrir pour cette application.",
+    "used": "{used} dans la bibliothèque",
+    "usedFree": "{used} dans la bibliothèque · {free} libres",
+    "failed": {
+      "checksum": "Le fichier ne correspondait pas à l'empreinte enregistrée par le serveur ; il a été supprimé.",
+      "missing": "Le fichier n'est plus sur le téléphone. Téléchargez-le de nouveau.",
+      "expired": "Le lien de téléchargement a expiré deux fois. Réessayez.",
+      "other": "Le téléchargement a échoué."
+    },
+    "status": {
+      "none": "Non téléchargé",
+      "downloading": "Téléchargement",
+      "paused": "En pause",
+      "failed": "Échec"
+    },
+    "relation": {
+      "absent": "Prêt à installer",
+      "this": "Installé",
+      "older": "Prêt pour la mise à jour",
+      "newer": "Un build plus récent est installé",
+      "conflict": "Signé avec une autre clé"
+    },
+    "uninstall": {
+      "headline": "Désinstaller l'application ?",
+      "text": "Android supprime {packageName} et ses données. Le fichier téléchargé reste dans la bibliothèque.",
+      "confirm": "Désinstaller"
+    },
+    "remove": {
+      "headline": "Supprimer {version} du téléphone ?",
+      "text": "Seul le fichier téléchargé est supprimé ; ce qui est installé reste.",
+      "confirm": "Supprimer"
     }
   },
   "inbox": {

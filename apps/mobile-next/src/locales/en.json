@@ -184,7 +184,56 @@
     "title": "Downloads",
     "empty": {
       "headline": "Nothing downloaded",
-      "text": "Builds you download stay here, verified, until you install them or let them go. Installing never downloads twice."
+      "text": "Builds you download stay here, verified, until you install them or let them go. Installing never downloads twice.",
+      "web": "Downloading and installing builds needs the Android app."
+    },
+    "onThisPhone": "On this phone",
+    "download": "Download · {size}",
+    "pause": "Pause",
+    "resume": "Resume",
+    "retry": "Try again",
+    "install": "Install",
+    "update": "Update",
+    "open": "Open",
+    "delete": "Delete the file",
+    "uninstallFirst": "Uninstall the installed app",
+    "dismiss": "Cancel",
+    "progress": "{percent} downloaded",
+    "progressBytes": "{bytes} of {size}",
+    "conflict": "The installed app is signed with another key. Android will not update it until it is uninstalled, which also removes its data.",
+    "newerInstalled": "A newer build is installed. Android does not install an older one over it; uninstall first, which also removes its data.",
+    "permission": "Allow Capuchoo to install apps, then press Install again.",
+    "cannotOpen": "Android has no screen to open for this app.",
+    "used": "{used} in the library",
+    "usedFree": "{used} in the library · {free} free",
+    "failed": {
+      "checksum": "The file did not match the checksum the server recorded, so it was deleted.",
+      "missing": "The file is gone from the phone. Download it again.",
+      "expired": "The download link expired twice. Try again.",
+      "other": "The download failed."
+    },
+    "status": {
+      "none": "Not downloaded",
+      "downloading": "Downloading",
+      "paused": "Paused",
+      "failed": "Failed"
+    },
+    "relation": {
+      "absent": "Ready to install",
+      "this": "Installed",
+      "older": "Ready to update",
+      "newer": "A newer build is installed",
+      "conflict": "Signed with another key"
+    },
+    "uninstall": {
+      "headline": "Uninstall the installed app?",
+      "text": "Android removes {packageName} and its data. The downloaded file stays in the library.",
+      "confirm": "Uninstall"
+    },
+    "remove": {
+      "headline": "Delete {version} from the phone?",
+      "text": "Only the downloaded file goes; anything installed stays.",
+      "confirm": "Delete"
     }
   },
   "inbox": {
