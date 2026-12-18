@@ -62,6 +62,7 @@ const issue = (id: string, status: "open" | "resolved" | "regressed", lastSeen =
 
 const recording = (id: string, extra: Record<string, unknown> = {}) => ({
   id,
+  device_uuid: "dev-uuid-1",
   device_id: "phone-1",
   platform: "android",
   version_name: "1.2.0",
@@ -167,6 +168,7 @@ describe("insights repository", () => {
   test("a blank note is not a report, and counts never go negative", () => {
     const [row] = toRecordings(ACCOUNT, APP, [[recording("r1", { note: "  ", error_count: -3 })]]);
     expect(row?.note).toBeNull();
+    expect(row?.device_uuid).toBe("dev-uuid-1");
     expect(row?.error_count).toBe(0);
   });
 });

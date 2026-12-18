@@ -1,5 +1,5 @@
 import { http } from "@/shared/api/http";
-import type { AssistStart } from "../types/assist.types";
+import type { AssistStart, WatchTicket } from "@capuchoo/replay";
 
 /** Opens an assist session for a device; the device is asked within a second if its app is open. */
 export const startAssist = (deviceUuid: string) =>
@@ -10,6 +10,4 @@ export const endAssist = (sessionId: string) =>
 
 /** A ticket to watch a live device over a socket; refused with 409 when it is not live. */
 export const startWatch = (deviceUuid: string) =>
-  http.post<{ room: string; ticket: string; socket_url: string }>(
-    `/devices/${encodeURIComponent(deviceUuid)}/watch`,
-  );
+  http.post<WatchTicket>(`/devices/${encodeURIComponent(deviceUuid)}/watch`);

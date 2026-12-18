@@ -317,4 +317,12 @@ export const migrations: MigrationSet = {
         .execute();
     },
   },
+  "006_recording_device": {
+    up: async (db) => {
+      await db.schema
+        .alterTable("recording")
+        .addColumn("device_uuid", "text", (col) => col.notNull().defaultTo(""))
+        .execute();
+    },
+  },
 };

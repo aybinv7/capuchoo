@@ -23,12 +23,16 @@ import PlayerToolbar from "../components/player/PlayerToolbar.vue";
 import { isInspectorTab, type InspectorTab } from "../components/inspector/tabs";
 import { useAssetMap } from "../composables/useAssetMap";
 import { useCollapsedSidebar } from "../composables/useCollapsedSidebar";
-import { useLiveReplayer, useLiveReplayerDisposal } from "../composables/useLiveReplayer";
-import { useLiveScreenFeed } from "../composables/useLiveScreenFeed";
 import { useRecording } from "../composables/useRecording";
 import { useRecordingEvents } from "../composables/useRecordingEvents";
 import { usePlayerShortcuts } from "../composables/usePlayerShortcuts";
-import { useReplayer, useReplayerDisposal } from "@capuchoo/replay";
+import {
+  useLiveReplayer,
+  useLiveReplayerDisposal,
+  useLiveScreenFeed,
+  useReplayer,
+  useReplayerDisposal,
+} from "@capuchoo/replay";
 import { useStageLayout } from "../composables/useStageLayout";
 import { bugReport, linkAt } from "../lib/bug-report";
 import { adjacentIssue, issuesOf } from "../lib/issues";
@@ -36,6 +40,7 @@ import { rageTaps, recentTaps, tapsOf } from "../lib/taps";
 import { sessionDeviceLabel } from "../lib/recording-columns";
 import { buildTimeline, sessionBounds, timelineMarkers } from "../lib/timeline";
 import { trackMarks } from "../lib/track-marks";
+import { startWatch } from "../services/assist.service";
 import { deleteRecording } from "../services/recordings.service";
 
 /** How far behind the newest data a followed live session plays, by where its screen comes from. */
@@ -83,6 +88,7 @@ const liveFeed = useLiveScreenFeed({
   assets: assetMap.map,
   assetsReady: assetMap.ready,
   safeArea,
+  startWatch,
   push: (replay) => player.push(replay),
   pushLive: (replay) => liveScreen.push(replay),
 });

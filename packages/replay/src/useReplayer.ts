@@ -1,6 +1,7 @@
 import { useResizeObserver } from "@vueuse/core";
 import { onScopeDispose, ref, shallowRef, type Ref } from "vue";
 import type { Replayer as ReplayerType } from "@rrweb/replay";
+import { loadReplay } from "./load-replay";
 import { REPLAY_STYLE_RULES } from "./replay-style";
 import { dominantSize, insertSize, sizeAt, sizeOf, type SizeAt } from "./viewport-sizes";
 import type { Lanes } from "./types";
@@ -11,15 +12,6 @@ const FULL_SNAPSHOT = 2;
 const META = 4;
 
 export type ReplayerState = "waiting" | "loading" | "ready" | "failed";
-
-let loader: Promise<typeof import("@rrweb/replay")> | null = null;
-
-function loadReplay() {
-  loader ??= Promise.all([import("@rrweb/replay"), import("@rrweb/replay/dist/style.css")]).then(
-    ([module]) => module,
-  );
-  return loader;
-}
 
 /** Within this of the screen recording's end, the player is held rather than started again. */
 const END_SLACK_MS = 50;

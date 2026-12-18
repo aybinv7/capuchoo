@@ -104,6 +104,7 @@ export function toRecordings(
         account_id: accountId,
         id: row.id,
         app_id: appId,
+        device_uuid: row.device_uuid ?? "",
         device_id: row.device_id,
         platform: row.platform,
         version_name: row.version_name ?? null,

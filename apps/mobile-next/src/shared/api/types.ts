@@ -190,6 +190,8 @@ export interface ServerIssue {
 
 export interface ServerRecording {
   id: string;
+  /** The device's server id, which live watch and assist take; `device_id` is what it reports. */
+  device_uuid: string;
   device_id: string;
   platform: string;
   version_name: string | null;
@@ -222,4 +224,18 @@ export interface RecordingDetailResponse {
   session: ServerRecording;
   segments: RecordingSegment[];
   assets: RecordingAsset[];
+}
+
+export interface WatchTicket {
+  room: string;
+  ticket: string;
+  socket_url: string;
+}
+
+export interface ServerRecordingRule {
+  id: string;
+  scope: string;
+  channel_id: string | null;
+  device_uuid: string | null;
+  live_until: string | null;
 }

@@ -1,7 +1,9 @@
 import type { SafeArea } from "@capuchoo/core";
 import { computed, ref, watch, type Ref } from "vue";
-import { keepReplayEvent, rewriteReplayEvent, type AssetMap } from "@capuchoo/replay";
-import type { Lanes } from "../types/recordings.types";
+import { rewriteReplayEvent, type AssetMap } from "./asset-rewrite";
+import type { StartWatch } from "./assist-types";
+import { keepReplayEvent } from "./replay-filter";
+import type { Lanes } from "./types";
 import { useLiveWatch } from "./useLiveWatch";
 
 type ReplayEvent = Lanes["replay"][number];
@@ -18,6 +20,7 @@ export function useLiveScreenFeed(input: {
   assets: Ref<AssetMap>;
   assetsReady: Ref<boolean>;
   safeArea: Ref<SafeArea | null>;
+  startWatch: StartWatch;
   push: (events: ReplayEvent[]) => void;
   /** The same events for the live renderer, which draws them as they arrive. */
   pushLive?: (events: ReplayEvent[]) => void;
@@ -32,6 +35,7 @@ export function useLiveScreenFeed(input: {
   const watcher = useLiveWatch({
     deviceUuid: input.deviceUuid,
     enabled: input.live,
+    startWatch: input.startWatch,
     onEvents: (raw) => accept(raw as ReplayEvent[]),
   });
   const insets = computed(() => watcher.safeArea.value ?? input.safeArea.value);

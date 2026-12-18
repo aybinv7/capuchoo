@@ -12,6 +12,16 @@ const sessionsRoutes: Router.RouteParameters[] = [
     path: "/sessions/:id/",
     async: lazyRoute(() => import("@/modules/sessions/views/SessionDetailView.vue")),
   },
+  {
+    name: "live",
+    path: "/live/:device/",
+    async: lazyRoute(() => import("@/modules/sessions/views/LiveView.vue")),
+  },
+  {
+    name: "assist",
+    path: "/assist/:device/",
+    async: lazyRoute(() => import("@/modules/sessions/views/AssistView.vue")),
+  },
 ];
 
 export default sessionsRoutes;

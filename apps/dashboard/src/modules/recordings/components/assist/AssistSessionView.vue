@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, useTemplateRef, watch } from "vue";
+import { useAssistSession, useLiveReplayer, useLiveReplayerDisposal } from "@capuchoo/replay";
 import { useAssetMap } from "../../composables/useAssetMap";
-import { useAssistSession } from "../../composables/useAssistSession";
 import { useCollapsedSidebar } from "../../composables/useCollapsedSidebar";
-import { useLiveReplayer, useLiveReplayerDisposal } from "../../composables/useLiveReplayer";
+import { endAssist, startAssist } from "../../services/assist.service";
 import AssistPanel from "./AssistPanel.vue";
 import AssistStage from "./AssistStage.vue";
 import AssistStatusCard from "./AssistStatusCard.vue";
@@ -20,10 +20,14 @@ const stageView = useTemplateRef<InstanceType<typeof AssistStage>>("stageView");
  * the replay would sit higher than the phone, and every point and tap would land too high.
  */
 let held: unknown[] = [];
-const session = useAssistSession(props.deviceId, (events) => {
-  if (canDraw.value) live.push(events);
-  else held.push(...events);
-});
+const session = useAssistSession(
+  props.deviceId,
+  (events) => {
+    if (canDraw.value) live.push(events);
+    else held.push(...events);
+  },
+  { start: startAssist, end: endAssist },
+);
 const assetMap = useAssetMap(
   computed(() => session.assets.value),
   computed(() => session.safeArea.value),

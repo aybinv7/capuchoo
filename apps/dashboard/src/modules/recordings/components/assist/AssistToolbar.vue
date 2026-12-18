@@ -7,7 +7,7 @@ import { RouterLink } from "vue-router";
 import { Button } from "@/components/ui/button";
 import { RouteName } from "@/shared/router/route-names";
 import { formatOffset } from "../../lib/activity";
-import type { AssistPhase } from "../../types/assist.types";
+import type { AssistPhase } from "@capuchoo/replay";
 
 const props = defineProps<{
   deviceId: string;

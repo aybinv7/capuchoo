@@ -596,5 +596,80 @@
     "device": "Appareil",
     "build": "Build",
     "recorded": "Enregistrée"
+  },
+  "live": {
+    "title": "En direct",
+    "watch": "Regarder en direct",
+    "assist": "Assister",
+    "state": {
+      "off": "Hors direct",
+      "connecting": "Connexion",
+      "waiting": "En attente de l'app",
+      "streaming": "Diffusion"
+    },
+    "rate": "{rate}/s",
+    "offHeadline": "Cet appareil ne diffuse pas",
+    "offText": "Un développeur peut le passer en direct quelques minutes. La diffusion démarre en une seconde si l'app est ouverte, sinon à sa prochaine ouverture.",
+    "offViewer": "Demandez à un développeur de passer cet appareil en direct.",
+    "waitingText": "L'app est fermée ou en arrière-plan. Son écran apparaît dès qu'elle passe au premier plan.",
+    "goLive": "Passer en direct pour",
+    "minutes": "{count} min",
+    "until": "En direct encore {time}",
+    "stop": "Arrêter la diffusion",
+    "noDevice": "Le serveur ne connaît pas l'appareil de cette session : impossible de le regarder."
+  },
+  "assist": {
+    "title": "Assistance",
+    "end": "Terminer la session",
+    "again": "Redemander",
+    "phase": {
+      "starting": "Demande à l'appareil",
+      "waiting": "En attente de l'accord de l'utilisateur",
+      "live": "Réception de l'écran",
+      "ended": "Session terminée"
+    },
+    "waitingText": "La demande s'affiche sur son téléphone si l'app est ouverte. Rien n'est partagé avant son accord.",
+    "lapses": "La demande expire dans {seconds} s",
+    "control": {
+      "none": "Demander le contrôle",
+      "asked": "Contrôle demandé",
+      "granted": "Rendre le contrôle",
+      "denied": "Redemander le contrôle"
+    },
+    "pointHint": "Touchez l'écran pour pointer : il voit votre doigt. Demandez le contrôle pour toucher et écrire à sa place.",
+    "controlHint": "Touchez pour toucher, glissez pour défiler, écrivez ci-dessous. Il voit chaque geste et peut reprendre la main.",
+    "type": "Écrire sur son téléphone",
+    "send": "Envoyer",
+    "keys": "Touches",
+    "key": {
+      "Enter": "Entrée",
+      "Backspace": "Effacer",
+      "Tab": "Tab",
+      "Escape": "Échap"
+    },
+    "ended": {
+      "agent": "Vous avez terminé la session.",
+      "user": "L'utilisateur a arrêté la session.",
+      "background": "L'utilisateur a quitté l'app, ce qui termine la session.",
+      "expired": "L'utilisateur n'a pas répondu à temps.",
+      "timeout": "La session a atteint son heure.",
+      "replaced": "Une autre session d'assistance pour cet appareil a pris le relais.",
+      "denied": "L'utilisateur a refusé.",
+      "error": "La connexion à l'appareil a été perdue.",
+      "failed": "La session n'a pas pu démarrer."
+    },
+    "endConfirm": "Terminer la session ? Son écran cesse d'être partagé.",
+    "refused": "Le serveur a refusé cette session ; redemandez.",
+    "notice": {
+      "accepted": "Accepté. Vous voyez son écran.",
+      "controlGranted": "Il vous a donné le contrôle.",
+      "controlDenied": "Il a gardé le contrôle.",
+      "controlReturned": "Le contrôle lui est revenu.",
+      "refused": "{action} refusé : {reason}",
+      "touchBlocked": "Il a essayé de toucher l'écran ; il reste à vous jusqu'à ce que vous le rendiez.",
+      "noControl": "Il n'a pas donné le contrôle.",
+      "rateLimited": "Ralentissez : trop de commandes."
+    },
+    "keep": "Continuer"
   }
 }

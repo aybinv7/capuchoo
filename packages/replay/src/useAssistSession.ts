@@ -9,14 +9,16 @@ import {
 } from "@capuchoo/core";
 import { useEventListener } from "@vueuse/core";
 import { onScopeDispose, ref, shallowRef } from "vue";
-import { endAssist, startAssist } from "../services/assist.service";
 import type {
+  AssistApi,
   AssistNotice,
+  AssistNoticeCode,
+  AssistNoticeTone,
   AssistOutcome,
   AssistPhase,
   AssistSessionInfo,
-} from "../types/assist.types";
-import type { RecordingAsset } from "../types/recordings.types";
+} from "./assist-types";
+import type { RecordingAsset } from "./types";
 
 /** The agent's pointer is sent at most this often; the device draws it moving smoothly between. */
 const POINTER_MS = 50;
@@ -26,26 +28,15 @@ const VIEWPORT_WAIT_MS = 1500;
 /** Errors the server sends just before closing; its close frame may never arrive through a proxy. */
 const FATAL_ERRORS = new Set(["unauthorized", "no_hello", "too_big"]);
 
-const END_MESSAGES: Record<AssistEndReason | "failed", string> = {
-  agent: "You ended the session.",
-  user: "The user stopped the session.",
-  background: "The user left the app, which ends the session.",
-  expired: "The user did not answer in time.",
-  timeout: "The session reached its hour.",
-  replaced: "Another assist session for this device replaced this one.",
-  denied: "The user declined.",
-  error: "The connection to the device was lost.",
-  failed: "The session could not start.",
-};
-
 type ScreenListener = (events: unknown[]) => void;
 
 /**
  * The agent's side of an assist session: it asks the server, joins with its ticket, and keeps the
  * socket. The screen goes to `onScreen`; control commands only go out once the user granted
- * control, and leaving the page ends the session so a phone is never left asked.
+ * control, and leaving the page ends the session so a phone is never left asked. `api` makes the
+ * server calls; notices and the outcome are codes the app words for its users.
  */
-export function useAssistSession(deviceUuid: string, onScreen: ScreenListener) {
+export function useAssistSession(deviceUuid: string, onScreen: ScreenListener, api: AssistApi) {
   const phase = ref<AssistPhase>("starting");
   const info = shallowRef<AssistSessionInfo | null>(null);
   const assets = shallowRef<RecordingAsset[]>([]);
@@ -94,20 +85,20 @@ export function useAssistSession(deviceUuid: string, onScreen: ScreenListener) {
     pendingPointer = null;
   }
 
-  function note(tone: AssistNotice["tone"], text: string) {
-    notices.value = [{ id: ++noticeId, at: Date.now(), tone, text }, ...notices.value].slice(
+  function note(tone: AssistNoticeTone, code: AssistNoticeCode) {
+    notices.value = [{ ...code, id: ++noticeId, at: Date.now(), tone }, ...notices.value].slice(
       0,
       MAX_NOTICES,
     );
   }
 
-  function finish(reason: AssistEndReason | "failed", message = END_MESSAGES[reason]) {
+  function finish(result: AssistOutcome) {
     if (phase.value === "ended") return;
     phase.value = "ended";
     control.value = "none";
     dropPointer();
     if (viewportTimer) clearTimeout(viewportTimer);
-    outcome.value = { reason, message };
+    outcome.value = result;
     const open = socket;
     socket = null;
     open?.close(1000, "done");
@@ -134,7 +125,7 @@ export function useAssistSession(deviceUuid: string, onScreen: ScreenListener) {
       case "peer":
         if (message.present) {
           phase.value = "live";
-          note("info", "The user accepted. You see their screen.");
+          note("info", { kind: "accepted" });
           viewportTimer ??= setTimeout(() => (viewportKnown.value = true), VIEWPORT_WAIT_MS);
         }
         return;
@@ -147,13 +138,17 @@ export function useAssistSession(deviceUuid: string, onScreen: ScreenListener) {
       case "control": {
         const state = message.state as AssistControl;
         control.value = state;
-        if (state === "granted") note("info", "The user gave you control.");
-        if (state === "denied") note("warning", "The user kept control.");
-        if (state === "none") note("info", "Control is back with the user.");
+        if (state === "granted") note("info", { kind: "control-granted" });
+        if (state === "denied") note("warning", { kind: "control-denied" });
+        if (state === "none") note("info", { kind: "control-returned" });
         return;
       }
       case "refused":
-        note("warning", `${String(message.action)} refused: ${String(message.reason)}`);
+        note("warning", {
+          kind: "refused",
+          action: String(message.action),
+          reason: String(message.reason),
+        });
         return;
       case "blocked": {
         if (typeof message.x !== "number" || typeof message.y !== "number") return;
@@ -161,29 +156,26 @@ export function useAssistSession(deviceUuid: string, onScreen: ScreenListener) {
         blocked.value = { x: message.x, y: message.y, at };
         if (at - lastBlockedNote > 5000) {
           lastBlockedNote = at;
-          note(
-            "info",
-            "The user tried to touch the screen; it stays yours until you give it back.",
-          );
+          note("info", { kind: "touch-blocked" });
         }
         return;
       }
       case "error":
-        if (message.code === "no_control") note("warning", "The user has not given control.");
-        else if (message.code === "rate") note("warning", "Slow down: too many commands.");
+        if (message.code === "no_control") note("warning", { kind: "no-control" });
+        else if (message.code === "rate") note("warning", { kind: "rate-limited" });
         else if (FATAL_ERRORS.has(String(message.code))) {
-          finish("failed", "The server refused this session; ask again.");
+          finish({ reason: "failed", cause: "refused" });
         }
         return;
       case "end":
-        finish((message.reason as AssistEndReason) ?? "error");
+        finish({ reason: (message.reason as AssistEndReason) ?? "error" });
         return;
     }
   }
 
   async function start() {
     try {
-      const started = await startAssist(deviceUuid);
+      const started = await api.start(deviceUuid);
       info.value = started.session;
       assets.value = started.assets;
       phase.value = "waiting";
@@ -201,10 +193,14 @@ export function useAssistSession(deviceUuid: string, onScreen: ScreenListener) {
       );
       open.addEventListener("message", (event) => onMessage(String(event.data)));
       open.addEventListener("close", () => {
-        if (socket === open) finish("error");
+        if (socket === open) finish({ reason: "error" });
       });
     } catch (error) {
-      finish("failed", error instanceof Error ? error.message : END_MESSAGES.failed);
+      finish({
+        reason: "failed",
+        cause: "start",
+        error: error instanceof Error ? error.message : null,
+      });
     }
   }
 
@@ -212,8 +208,8 @@ export function useAssistSession(deviceUuid: string, onScreen: ScreenListener) {
     if (phase.value === "ended") return;
     send({ t: "end" });
     const id = info.value?.id;
-    finish("agent");
-    if (id) void endAssist(id).catch(() => undefined);
+    finish({ reason: "agent" });
+    if (id) void api.end(id).catch(() => undefined);
   }
 
   useEventListener(window, "pagehide", end);

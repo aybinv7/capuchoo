@@ -1,7 +1,7 @@
 import { parseSafeArea, type SafeArea } from "@capuchoo/core";
 import { useIntervalFn } from "@vueuse/core";
 import { onScopeDispose, ref, shallowRef, watch, type Ref } from "vue";
-import { startWatch } from "../services/assist.service";
+import type { StartWatch, WatchTicket } from "./assist-types";
 
 export type LiveWatchState = "off" | "connecting" | "waiting" | "streaming";
 
@@ -18,6 +18,7 @@ const RATE_WINDOW_S = 5;
 export function useLiveWatch(input: {
   deviceUuid: Ref<string | null>;
   enabled: Ref<boolean>;
+  startWatch: StartWatch;
   onEvents: (events: unknown[]) => void;
 }) {
   const state = ref<LiveWatchState>("off");
@@ -105,9 +106,9 @@ export function useLiveWatch(input: {
     const device = input.deviceUuid.value;
     if (run !== generation || !device || !input.enabled.value) return;
     state.value = "connecting";
-    let ticket: { room: string; ticket: string; socket_url: string };
+    let ticket: WatchTicket;
     try {
-      ticket = await startWatch(device);
+      ticket = await input.startWatch(device);
     } catch {
       scheduleRetry(run);
       return;

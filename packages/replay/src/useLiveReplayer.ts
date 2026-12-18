@@ -2,15 +2,13 @@ import type { AssistAnchor, SafeArea } from "@capuchoo/core";
 import { useResizeObserver } from "@vueuse/core";
 import { onScopeDispose, ref, shallowRef, type Ref } from "vue";
 import type { Replayer as ReplayerType } from "@rrweb/replay";
-import {
-  keepReplayEvent,
-  REPLAY_STYLE_RULES,
-  rewriteReplayEvent,
-  sizeOf,
-  type AssetMap,
-} from "@capuchoo/replay";
-import { anchorAt } from "../lib/assist-coordinates";
-import type { Lanes } from "../types/recordings.types";
+import { anchorAt } from "./assist-coordinates";
+import { rewriteReplayEvent, type AssetMap } from "./asset-rewrite";
+import { loadReplay } from "./load-replay";
+import { keepReplayEvent } from "./replay-filter";
+import { REPLAY_STYLE_RULES } from "./replay-style";
+import type { Lanes } from "./types";
+import { sizeOf } from "./viewport-sizes";
 
 type ReplayEvent = Lanes["replay"][number];
 
@@ -24,14 +22,6 @@ const PRESSES = new Set([1, 2, 7]);
  * Events that arrive later than their time are applied at once, so it is the floor, not the delay.
  */
 const LIVE_BUFFER_MS = 250;
-
-let loader: Promise<typeof import("@rrweb/replay")> | null = null;
-const loadReplay = () => {
-  loader ??= Promise.all([import("@rrweb/replay"), import("@rrweb/replay/dist/style.css")]).then(
-    ([module]) => module,
-  );
-  return loader;
-};
 
 /**
  * Plays a device's screen as it arrives, in rrweb's live mode, inside `root`, scaled to fit

@@ -596,5 +596,80 @@
     "device": "Device",
     "build": "Build",
     "recorded": "Recorded"
+  },
+  "live": {
+    "title": "Live",
+    "watch": "Watch live",
+    "assist": "Assist",
+    "state": {
+      "off": "Not live",
+      "connecting": "Connecting",
+      "waiting": "Waiting for the app",
+      "streaming": "Streaming"
+    },
+    "rate": "{rate}/s",
+    "offHeadline": "This device is not streaming",
+    "offText": "A developer can put it live for a few minutes. It starts within a second if the app is open, or the next time it opens.",
+    "offViewer": "Ask a developer to put this device live.",
+    "waitingText": "The app is closed or in the background. Its screen appears as soon as it is in front.",
+    "goLive": "Go live for",
+    "minutes": "{count} min",
+    "until": "Live for {time}",
+    "stop": "Stop streaming",
+    "noDevice": "This session's device is unknown to the server, so it cannot be watched."
+  },
+  "assist": {
+    "title": "Assist",
+    "end": "End session",
+    "again": "Ask again",
+    "phase": {
+      "starting": "Asking the device",
+      "waiting": "Waiting for the user to accept",
+      "live": "Receiving the screen",
+      "ended": "Session over"
+    },
+    "waitingText": "They see your request on their phone if the app is open. Nothing is shared until they accept.",
+    "lapses": "The request lapses in {seconds} s",
+    "control": {
+      "none": "Ask for control",
+      "asked": "Asked for control",
+      "granted": "Give control back",
+      "denied": "Ask again for control"
+    },
+    "pointHint": "Touch the screen to point: they see your finger. Ask for control to tap and type for them.",
+    "controlHint": "Tap to tap, drag to scroll, type below. They see every tap and can take control back.",
+    "type": "Type on their phone",
+    "send": "Send",
+    "keys": "Keys",
+    "key": {
+      "Enter": "Enter",
+      "Backspace": "Delete",
+      "Tab": "Tab",
+      "Escape": "Esc"
+    },
+    "ended": {
+      "agent": "You ended the session.",
+      "user": "The user stopped the session.",
+      "background": "The user left the app, which ends the session.",
+      "expired": "The user did not answer in time.",
+      "timeout": "The session reached its hour.",
+      "replaced": "Another assist session for this device replaced this one.",
+      "denied": "The user declined.",
+      "error": "The connection to the device was lost.",
+      "failed": "The session could not start."
+    },
+    "endConfirm": "End the session? Their screen stops being shared.",
+    "refused": "The server refused this session; ask again.",
+    "notice": {
+      "accepted": "They accepted. You see their screen.",
+      "controlGranted": "They gave you control.",
+      "controlDenied": "They kept control.",
+      "controlReturned": "Control is back with them.",
+      "refused": "{action} refused: {reason}",
+      "touchBlocked": "They tried to touch the screen; it stays yours until you give it back.",
+      "noControl": "They have not given control.",
+      "rateLimited": "Slow down: too many commands."
+    },
+    "keep": "Keep going"
   }
 }

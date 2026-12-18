@@ -1,5 +1,17 @@
 <template>
   <AppPage :title="title" :subtitle="subtitle" name="session-detail" back>
+    <template v-if="session?.device_uuid" #actions>
+      <M3IconButton :label="t('live.watch')" @click="openDevice('live')">
+        <i-ms-sensors-rounded :class="session.live ? 'text-live' : ''" />
+      </M3IconButton>
+      <M3IconButton
+        v-if="access.allows('tester')"
+        :label="t('live.assist')"
+        @click="openDevice('assist')"
+      >
+        <i-ms-support-agent-rounded />
+      </M3IconButton>
+    </template>
     <ReplayStage
       ref="stageView"
       :state="player.state.value"
@@ -72,6 +84,7 @@
 
 <script setup lang="ts">
 import type { Router } from "framework7/types";
+import { useAccess } from "@/shared/access/useAccess";
 import { formatBytes, formatRelative } from "@/shared/utils/format/format";
 import ActivityList from "../components/ActivityList.vue";
 import PlaybackBar from "../components/PlaybackBar.vue";
@@ -81,8 +94,9 @@ import { useSessionPlayback } from "../composables/useSessionPlayback";
 
 const LEAD_IN_MS = 1500;
 
-const { f7route } = defineProps<{ f7route: Router.Route; f7router: Router.Router }>();
+const { f7route, f7router } = defineProps<{ f7route: Router.Route; f7router: Router.Router }>();
 const { t, locale } = useI18n();
+const access = useAccess();
 
 const stageView = useTemplateRef<InstanceType<typeof ReplayStage>>("stageView");
 const at = Number(f7route.query.at);
@@ -108,4 +122,11 @@ const recorded = computed(() =>
     ? `${formatRelative(session.value.started_at, locale.value)} · ${formatBytes(session.value.size_bytes, locale.value)}`
     : "",
 );
+
+function openDevice(kind: "live" | "assist"): void {
+  const current = session.value;
+  if (!current?.device_uuid) return;
+  const query = new URLSearchParams({ session: current.id, name: title.value });
+  f7router.navigate(`/${kind}/${encodeURIComponent(current.device_uuid)}/?${query.toString()}`);
+}
 </script>

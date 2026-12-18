@@ -7,7 +7,8 @@ import { ButtonGroup } from "@/components/ui/button-group";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
 import { formatClock } from "@/shared/lib/format";
-import type { AssistNotice, AssistPhase } from "../../types/assist.types";
+import type { AssistNotice, AssistPhase } from "@capuchoo/replay";
+import { noticeText } from "../../lib/assist-texts";
 
 const props = defineProps<{
   phase: AssistPhase;
@@ -125,7 +126,7 @@ const TONES: Record<AssistNotice["tone"], string> = {
       <ol v-if="props.notices.length" class="min-h-0 flex-1 space-y-2 overflow-y-auto text-xs">
         <li v-for="notice in props.notices" :key="notice.id" class="flex gap-2">
           <span class="mt-1.5 size-1.5 shrink-0 rounded-full" :class="TONES[notice.tone]" />
-          <span class="min-w-0 flex-1 text-pretty">{{ notice.text }}</span>
+          <span class="min-w-0 flex-1 text-pretty">{{ noticeText(notice) }}</span>
           <time class="text-muted-foreground tabular shrink-0">{{
             formatClock(new Date(notice.at).toISOString())
           }}</time>

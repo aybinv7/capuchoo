@@ -18,6 +18,7 @@ declare global {
   const LENS_CLICK_GUARD_MS: typeof import('./src/shared/utils/navigation/tabLens').LENS_CLICK_GUARD_MS
   const LENS_HOLD_MS: typeof import('./src/shared/utils/navigation/tabLens').LENS_HOLD_MS
   const LENS_SLIDE_PX: typeof import('./src/shared/utils/navigation/tabLens').LENS_SLIDE_PX
+  const LIVE_MINUTES: typeof import('./src/modules/sessions/composables/useDeviceLiveSwitch').LIVE_MINUTES
   const LOCALES: typeof import('./src/plugins/i18n.plugin').LOCALES
   const TONE_CLASSES: typeof import('./src/shared/utils/tone').TONE_CLASSES
   const asyncComputed: typeof import('@vueuse/core').asyncComputed
@@ -180,6 +181,8 @@ declare global {
   const useArrayReduce: typeof import('@vueuse/core').useArrayReduce
   const useArraySome: typeof import('@vueuse/core').useArraySome
   const useArrayUnique: typeof import('@vueuse/core').useArrayUnique
+  const useAssistScreen: typeof import('./src/modules/sessions/composables/useAssistScreen').useAssistScreen
+  const useAssistTexts: typeof import('./src/modules/sessions/composables/useAssistTexts').useAssistTexts
   const useAsyncQueue: typeof import('@vueuse/core').useAsyncQueue
   const useAsyncState: typeof import('@vueuse/core').useAsyncState
   const useAttrs: typeof import('vue').useAttrs
@@ -215,6 +218,7 @@ declare global {
   const useDebounceFn: typeof import('@vueuse/core').useDebounceFn
   const useDebouncedRefHistory: typeof import('@vueuse/core').useDebouncedRefHistory
   const useDelivery: typeof import('./src/modules/releases/composables/useDelivery').useDelivery
+  const useDeviceLiveSwitch: typeof import('./src/modules/sessions/composables/useDeviceLiveSwitch').useDeviceLiveSwitch
   const useDeviceMotion: typeof import('@vueuse/core').useDeviceMotion
   const useDeviceOrientation: typeof import('@vueuse/core').useDeviceOrientation
   const useDevicePixelRatio: typeof import('@vueuse/core').useDevicePixelRatio
@@ -263,6 +267,8 @@ declare global {
   const useLanguagePicker: typeof import('./src/modules/settings/composables/useLanguagePicker').useLanguagePicker
   const useLastChanged: typeof import('@vueuse/core').useLastChanged
   const useLibrary: typeof import('./src/modules/downloads/composables/useLibrary').useLibrary
+  const useLiveStage: typeof import('./src/modules/sessions/composables/useLiveStage').useLiveStage
+  const useLiveWatchScreen: typeof import('./src/modules/sessions/composables/useLiveWatchScreen').useLiveWatchScreen
   const useLocalStorage: typeof import('@vueuse/core').useLocalStorage
   const useMagicKeys: typeof import('@vueuse/core').useMagicKeys
   const useManualRefHistory: typeof import('@vueuse/core').useManualRefHistory
@@ -304,6 +310,7 @@ declare global {
   const usePrevious: typeof import('@vueuse/core').usePrevious
   const usePushPreferences: typeof import('./src/modules/inbox/composables/usePushPreferences').usePushPreferences
   const useRafFn: typeof import('@vueuse/core').useRafFn
+  const useRecordingAssets: typeof import('./src/modules/sessions/composables/useRecordingAssets').useRecordingAssets
   const useReducedMotion: typeof import('@cavulsqa/m3e-vue').useReducedMotion
   const useRefHistory: typeof import('@vueuse/core').useRefHistory
   const useReleaseCatalog: typeof import('./src/modules/releases/composables/useReleaseCatalog').useReleaseCatalog
@@ -326,6 +333,7 @@ declare global {
   const useSorted: typeof import('@vueuse/core').useSorted
   const useSpeechRecognition: typeof import('@vueuse/core').useSpeechRecognition
   const useSpeechSynthesis: typeof import('@vueuse/core').useSpeechSynthesis
+  const useStageGestures: typeof import('./src/modules/sessions/composables/useStageGestures').useStageGestures
   const useStatusBar: typeof import('./src/plugins/capacitor/useStatusBar').useStatusBar
   const useStepper: typeof import('@vueuse/core').useStepper
   const useStorage: typeof import('@vueuse/core').useStorage
@@ -464,6 +472,9 @@ declare global {
   export type { PlaybackPhase } from './src/modules/sessions/composables/useSessionPlayback'
   import('./src/modules/sessions/composables/useSessionPlayback')
   // @ts-ignore
+  export type { StageGestureHandlers } from './src/modules/sessions/composables/useStageGestures'
+  import('./src/modules/sessions/composables/useStageGestures')
+  // @ts-ignore
   export type { RoleOption } from './src/modules/settings/composables/useRoleSwitch'
   import('./src/modules/settings/composables/useRoleSwitch')
 }
@@ -483,6 +494,7 @@ declare module 'vue' {
     readonly LENS_CLICK_GUARD_MS: UnwrapRef<typeof import('./src/shared/utils/navigation/tabLens')['LENS_CLICK_GUARD_MS']>
     readonly LENS_HOLD_MS: UnwrapRef<typeof import('./src/shared/utils/navigation/tabLens')['LENS_HOLD_MS']>
     readonly LENS_SLIDE_PX: UnwrapRef<typeof import('./src/shared/utils/navigation/tabLens')['LENS_SLIDE_PX']>
+    readonly LIVE_MINUTES: UnwrapRef<typeof import('./src/modules/sessions/composables/useDeviceLiveSwitch')['LIVE_MINUTES']>
     readonly LOCALES: UnwrapRef<typeof import('./src/plugins/i18n.plugin')['LOCALES']>
     readonly TONE_CLASSES: UnwrapRef<typeof import('./src/shared/utils/tone')['TONE_CLASSES']>
     readonly asyncComputed: UnwrapRef<typeof import('@vueuse/core')['asyncComputed']>
@@ -642,6 +654,8 @@ declare module 'vue' {
     readonly useArrayReduce: UnwrapRef<typeof import('@vueuse/core')['useArrayReduce']>
     readonly useArraySome: UnwrapRef<typeof import('@vueuse/core')['useArraySome']>
     readonly useArrayUnique: UnwrapRef<typeof import('@vueuse/core')['useArrayUnique']>
+    readonly useAssistScreen: UnwrapRef<typeof import('./src/modules/sessions/composables/useAssistScreen')['useAssistScreen']>
+    readonly useAssistTexts: UnwrapRef<typeof import('./src/modules/sessions/composables/useAssistTexts')['useAssistTexts']>
     readonly useAsyncQueue: UnwrapRef<typeof import('@vueuse/core')['useAsyncQueue']>
     readonly useAsyncState: UnwrapRef<typeof import('@vueuse/core')['useAsyncState']>
     readonly useAttrs: UnwrapRef<typeof import('vue')['useAttrs']>
@@ -677,6 +691,7 @@ declare module 'vue' {
     readonly useDebounceFn: UnwrapRef<typeof import('@vueuse/core')['useDebounceFn']>
     readonly useDebouncedRefHistory: UnwrapRef<typeof import('@vueuse/core')['useDebouncedRefHistory']>
     readonly useDelivery: UnwrapRef<typeof import('./src/modules/releases/composables/useDelivery')['useDelivery']>
+    readonly useDeviceLiveSwitch: UnwrapRef<typeof import('./src/modules/sessions/composables/useDeviceLiveSwitch')['useDeviceLiveSwitch']>
     readonly useDeviceMotion: UnwrapRef<typeof import('@vueuse/core')['useDeviceMotion']>
     readonly useDeviceOrientation: UnwrapRef<typeof import('@vueuse/core')['useDeviceOrientation']>
     readonly useDevicePixelRatio: UnwrapRef<typeof import('@vueuse/core')['useDevicePixelRatio']>
@@ -725,6 +740,8 @@ declare module 'vue' {
     readonly useLanguagePicker: UnwrapRef<typeof import('./src/modules/settings/composables/useLanguagePicker')['useLanguagePicker']>
     readonly useLastChanged: UnwrapRef<typeof import('@vueuse/core')['useLastChanged']>
     readonly useLibrary: UnwrapRef<typeof import('./src/modules/downloads/composables/useLibrary')['useLibrary']>
+    readonly useLiveStage: UnwrapRef<typeof import('./src/modules/sessions/composables/useLiveStage')['useLiveStage']>
+    readonly useLiveWatchScreen: UnwrapRef<typeof import('./src/modules/sessions/composables/useLiveWatchScreen')['useLiveWatchScreen']>
     readonly useLocalStorage: UnwrapRef<typeof import('@vueuse/core')['useLocalStorage']>
     readonly useMagicKeys: UnwrapRef<typeof import('@vueuse/core')['useMagicKeys']>
     readonly useManualRefHistory: UnwrapRef<typeof import('@vueuse/core')['useManualRefHistory']>
@@ -766,6 +783,7 @@ declare module 'vue' {
     readonly usePrevious: UnwrapRef<typeof import('@vueuse/core')['usePrevious']>
     readonly usePushPreferences: UnwrapRef<typeof import('./src/modules/inbox/composables/usePushPreferences')['usePushPreferences']>
     readonly useRafFn: UnwrapRef<typeof import('@vueuse/core')['useRafFn']>
+    readonly useRecordingAssets: UnwrapRef<typeof import('./src/modules/sessions/composables/useRecordingAssets')['useRecordingAssets']>
     readonly useReducedMotion: UnwrapRef<typeof import('@cavulsqa/m3e-vue')['useReducedMotion']>
     readonly useRefHistory: UnwrapRef<typeof import('@vueuse/core')['useRefHistory']>
     readonly useReleaseCatalog: UnwrapRef<typeof import('./src/modules/releases/composables/useReleaseCatalog')['useReleaseCatalog']>
@@ -788,6 +806,7 @@ declare module 'vue' {
     readonly useSorted: UnwrapRef<typeof import('@vueuse/core')['useSorted']>
     readonly useSpeechRecognition: UnwrapRef<typeof import('@vueuse/core')['useSpeechRecognition']>
     readonly useSpeechSynthesis: UnwrapRef<typeof import('@vueuse/core')['useSpeechSynthesis']>
+    readonly useStageGestures: UnwrapRef<typeof import('./src/modules/sessions/composables/useStageGestures')['useStageGestures']>
     readonly useStatusBar: UnwrapRef<typeof import('./src/plugins/capacitor/useStatusBar')['useStatusBar']>
     readonly useStepper: UnwrapRef<typeof import('@vueuse/core')['useStepper']>
     readonly useStorage: UnwrapRef<typeof import('@vueuse/core')['useStorage']>

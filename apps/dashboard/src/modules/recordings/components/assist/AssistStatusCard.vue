@@ -4,7 +4,8 @@ import { useIntervalFn } from "@vueuse/core";
 import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import type { AssistOutcome, AssistPhase } from "../../types/assist.types";
+import type { AssistOutcome, AssistPhase } from "@capuchoo/replay";
+import { outcomeText } from "../../lib/assist-texts";
 
 const props = defineProps<{
   phase: AssistPhase;
@@ -64,7 +65,9 @@ const remaining = computed(() => {
         <Headset v-else class="size-6" aria-hidden="true" />
       </span>
       <p class="font-medium">Session over</p>
-      <p class="text-muted-foreground text-sm text-pretty">{{ props.outcome?.message }}</p>
+      <p class="text-muted-foreground text-sm text-pretty">
+        {{ props.outcome ? outcomeText(props.outcome) : undefined }}
+      </p>
       <Button size="sm" class="mt-1" @click="emit('again')">
         <RotateCcw />
         Ask again

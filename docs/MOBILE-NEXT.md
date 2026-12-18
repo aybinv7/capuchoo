@@ -1,6 +1,6 @@
 # Capuchoo mobile, rewritten (`apps/mobile-next`)
 
-Status: **Phases 0-1 on a device, Phases 2-5 in code.** Installed beside the old app on a Xiaomi
+Status: **Phases 0-1 on a device, Phases 2-6 in code.** Installed beside the old app on a Xiaomi
 (debug builds are `com.ayb.capuchoo.next`, "Capuchoo Next"), live-reloading; the shell, sign-in
 screen and bottom bar have been seen there, signing in against a real server has worked, and the
 Builds, Channels, Downloads, inbox, Overview, Errors and Sessions screens - replay included - have
@@ -134,6 +134,14 @@ Modules import from `shared` and `domains` only, never from each other.
 - Watch: viewer WebSocket, rendered through the same replay surface in live mode.
 - Assist: the same surface, with taps and scrolls mapped back to device coordinates; gated by role.
 
+As built in Phase 6: the dashboard's live and assist engine moved into `@capuchoo/replay` too, with
+its server calls passed in and its wording returned as codes, so each app says it in its own
+language. A session's page opens Live (viewer) and Assist (tester); a developer puts the device live
+for 5 to 60 minutes from the Live page, and the socket opens only while it is. Live borrows the
+opened session's stylesheets and fonts, because watching has no asset list of its own. On the phone
+a finger points until control is granted; with control a quick touch is a tap and a drag scrolls.
+Leaving the Assist page ends the session.
+
 ### Dogfooding
 
 The Capuchoo app ships through Capuchoo: `@capuchoo/updater` for its own updates and
@@ -216,7 +224,7 @@ wrong name.
 | 3   | Downloads (in code)        | Library persists files; install and conflict reinstall never re-download        |
 | 4   | Inbox + FCM (in code)      | Server push endpoints and fan-out; system notifications deep-link               |
 | 5   | Stats, errors (in code)    | Replay plays a real session on a phone; reports listed with notes               |
-| 6   | Live watch + assist        | Watch a live device; assist with consent                                        |
+| 6   | Live, assist (in code)     | Watch a live device; assist with consent                                        |
 | 7   | Dogfooding                 | Capuchoo updates and records itself                                             |
 | 8   | Swap                       | Parity confirmed on a device; `apps/mobile` removed                             |
 

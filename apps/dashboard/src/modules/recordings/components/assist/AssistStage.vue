@@ -2,8 +2,7 @@
 import { Lock, MousePointer2, Pointer } from "@lucide/vue";
 import { useIntervalFn } from "@vueuse/core";
 import { computed, ref, useTemplateRef } from "vue";
-import { toAppPoint, wheelDelta } from "../../lib/assist-coordinates";
-import type { AssistPhase } from "../../types/assist.types";
+import { toAppPoint, wheelDelta, type AssistPhase } from "@capuchoo/replay";
 
 const props = defineProps<{
   phase: AssistPhase;

@@ -225,6 +225,8 @@ export interface RecordingTable {
   account_id: string;
   id: string;
   app_id: string;
+  /** The device's server id, which live watch and assist address; empty before migration 006. */
+  device_uuid: string;
   device_id: string;
   platform: string;
   version_name: string | null;
