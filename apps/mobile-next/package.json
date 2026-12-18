@@ -8,7 +8,8 @@
     "dev": "vp dev",
     "build": "vue-tsc --noEmit && vp build",
     "type-check": "vue-tsc --noEmit",
-    "test": "vp test"
+    "test": "vp test",
+    "brand": "node tooling/brand/generate.ts"
   },
   "dependencies": {
     "@aparajita/capacitor-secure-storage": "8.0.0",
@@ -46,6 +47,7 @@
     "vue-i18n": "catalog:"
   },
   "devDependencies": {
+    "@capacitor/assets": "catalog:",
     "@capacitor/cli": "catalog:",
     "@iconify-json/material-symbols": "1.2.93",
     "@intlify/unplugin-vue-i18n": "^11.2.5",
