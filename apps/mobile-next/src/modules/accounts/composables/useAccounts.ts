@@ -52,7 +52,7 @@ export function useAccounts() {
   });
 
   const syncing = computed(() =>
-    accountSyncState.value.running ? accountSyncState.value.accountId : null,
+    accountSyncState.value.running ? accountSyncState.value.key : null,
   );
 
   function choose(accountId: string, organizationId: string) {

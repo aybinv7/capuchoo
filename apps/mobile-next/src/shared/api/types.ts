@@ -31,3 +31,101 @@ export interface MeResponse {
   }>;
   apps: ServerApp[];
 }
+
+export type ServerEnvironment = "dev" | "staging" | "prod";
+
+export interface ServerChannel {
+  id: string;
+  name: string;
+  app_id: string;
+  environment: ServerEnvironment | null;
+  kind?: "release" | "client";
+  base_channel_id?: string | null;
+  paused?: boolean;
+  current_native_id?: string | null;
+  current_bundle_id?: string | null;
+  updated_at?: string | null;
+  created_at?: string | null;
+}
+
+interface ServerArtefactBase {
+  id: string;
+  app_id: string;
+  platform: string;
+  version_name: string;
+  flavour: ServerEnvironment | null;
+  size_bytes: number;
+  sha256?: string | null;
+  checksum?: string | null;
+  signed?: boolean;
+  required: boolean;
+  release_notes: string | null;
+  uploaded_by?: string | null;
+  created_at: string;
+  channels?: string[];
+}
+
+export interface ServerNative extends ServerArtefactBase {
+  version_code: number;
+  signing_cert_sha256: string | null;
+  min_sdk: number | null;
+}
+
+export interface ServerBundle extends ServerArtefactBase {
+  min_native_version: number | null;
+}
+
+export interface ArtefactsResponse {
+  bundles: ServerBundle[];
+  natives: ServerNative[];
+  channels: ServerChannel[];
+}
+
+export interface ChannelHealthRow {
+  channel_id: string;
+  devices: number;
+  active_24h: number;
+  on_current: number;
+  installs_24h: number;
+  failures_24h: number;
+}
+
+export interface DailyActivity {
+  day: string;
+  checks: number;
+  installs: number;
+  failures: number;
+  devices: number;
+}
+
+export interface AppStatsResponse {
+  days: number;
+  totals: {
+    checks: number;
+    installs: number;
+    failures: number;
+    devices: number;
+    active_24h: number;
+    success_rate: number | null;
+  };
+  daily: DailyActivity[];
+  channels: ChannelHealthRow[];
+}
+
+export interface ChannelHistoryRow {
+  id: number;
+  action: string;
+  from_version: string | null;
+  to_version: string | null;
+  to_id: string | null;
+  reason: string | null;
+  actor_email: string | null;
+  created_at: string;
+}
+
+export interface PointRequest {
+  native_id?: string;
+  bundle_id?: string;
+  rollback?: boolean;
+  reason?: string;
+}

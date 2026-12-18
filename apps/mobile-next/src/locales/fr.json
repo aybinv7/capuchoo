@@ -43,10 +43,91 @@
     "empty": "Choisissez une application dans le menu pour voir ce qu'elle attend de vous : builds à installer, canaux en retard, erreurs revenues."
   },
   "builds": {
-    "empty": "Les builds de l'application choisie, groupés par dev, staging et prod, avec ce qui est déjà téléchargé ou installé."
+    "empty": "Les builds de l'application choisie, groupés par dev, staging et prod, avec ce qui est déjà téléchargé ou installé.",
+    "title": "Build",
+    "flavours": "Saveurs",
+    "refresh": "Actualiser les builds",
+    "loading": "Chargement des builds",
+    "native": "Natifs · {count}",
+    "nativeLabel": "Builds natifs",
+    "bundles": "À distance · {count}",
+    "bundlesLabel": "Bundles OTA",
+    "none": {
+      "headline": "Aucun build Android",
+      "text": "Les builds envoyés avec capuchoo deploy apparaissent ici, par saveur."
+    },
+    "gone": {
+      "headline": "Ce build n'existe plus",
+      "text": "Il a été supprimé sur le serveur, ou appartient à une autre application."
+    },
+    "kind": {
+      "native": "APK natif",
+      "bundle": "Bundle OTA"
+    },
+    "required": "Obligatoire",
+    "size": "Taille",
+    "uploaded": "Envoyé",
+    "minSdk": "SDK minimum",
+    "minNative": "Code natif requis",
+    "signature": "Signature",
+    "signed": "Signé",
+    "unsigned": "Non signé",
+    "servedBy": "Servi par",
+    "servedByNone": "Aucun canal ne sert ce build pour l'instant.",
+    "notes": "Notes de version",
+    "fingerprints": "Empreintes",
+    "certificate": "Certificat de signature"
   },
   "channels": {
-    "empty": "Chaque canal de l'application choisie a sa propre page : ce qu'il sert, son déploiement et son historique."
+    "empty": "Chaque canal de l'application choisie a sa propre page : ce qu'il sert, son déploiement et son historique.",
+    "title": "Canal",
+    "refresh": "Actualiser les canaux",
+    "loading": "Chargement des canaux",
+    "groups": {
+      "prod": "Production",
+      "staging": "Recette",
+      "dev": "Développement",
+      "none": "Autres"
+    },
+    "none": {
+      "headline": "Aucun canal",
+      "text": "Créez des canaux depuis le tableau de bord ou avec capuchoo channel create."
+    },
+    "gone": {
+      "headline": "Ce canal n'existe plus",
+      "text": "Il a été supprimé sur le serveur, ou appartient à une autre application."
+    },
+    "paused": "En pause : rien de nouveau n'est distribué",
+    "live": "En distribution",
+    "servesNothing": "Ne sert rien pour l'instant",
+    "adoption": "Sur le build actuel",
+    "adoptionLabel": "{percent} des appareils sur le build actuel",
+    "failures": "Aucune installation échouée aujourd'hui | Une installation échouée aujourd'hui | {count} installations échouées aujourd'hui",
+    "devices": "Appareils",
+    "active24h": "Actifs aujourd'hui",
+    "installs24h": "Installations du jour",
+    "failures24h": "Échecs du jour",
+    "serving": "Servi actuellement",
+    "history": {
+      "title": "Historique",
+      "loading": "Chargement de l'historique",
+      "none": "Rien n'a encore été distribué ici.",
+      "deliver": {
+        "native": "Natif {version} distribué",
+        "bundle": "Bundle {version} distribué"
+      },
+      "rollback": {
+        "native": "Natif ramené à {version}",
+        "bundle": "Bundle ramené à {version}"
+      },
+      "clear": {
+        "native": "Plus de build natif servi",
+        "bundle": "Plus de bundle servi"
+      },
+      "pause": "Mis en pause",
+      "resume": "Repris",
+      "latest": "Le plus récent"
+    }
   },
   "sessions": {
     "empty": "Les sessions enregistrées et les signalements de l'application choisie, prêts à être rejoués."
@@ -207,5 +288,57 @@
     "forbiddenOverride": "Le serveur a refusé : votre vrai rôle sur cette application est {role}. Afficher un autre rôle ne change que ce que montre ce téléphone.",
     "notFound": "Cet élément n'existe plus sur le serveur.",
     "rateLimited": "Trop de requêtes. Patientez un instant."
+  },
+  "environments": {
+    "dev": "Dev",
+    "staging": "Recette",
+    "prod": "Prod",
+    "none": "Sans saveur"
+  },
+  "delivery": {
+    "cancel": "Annuler",
+    "deliverTo": "Distribuer",
+    "deliver": {
+      "headline": "Distribuer {version} sur {channel} ?",
+      "text": "Les appareils de {channel} le reçoivent à leur prochaine vérification.",
+      "textProd": "{channel} est la production : de vrais utilisateurs le recevront à leur prochaine vérification.",
+      "confirm": "Distribuer",
+      "done": "{version} est sur {channel}"
+    },
+    "rollback": {
+      "headline": "Ramener {channel} à {version} ?",
+      "confirm": "Revenir en arrière",
+      "action": "Revenir",
+      "done": "{channel} ramené à {version}",
+      "unknown": "Le build précédent n'est pas encore sur ce téléphone. Tirez pour actualiser, puis réessayez."
+    },
+    "pause": {
+      "headline": "Mettre {channel} en pause ?",
+      "text": "Les appareils gardent ce qu'ils ont et ne reçoivent rien jusqu'à la reprise.",
+      "confirm": "Mettre en pause",
+      "action": "Pause",
+      "done": "{channel} est en pause"
+    },
+    "resume": {
+      "action": "Reprendre",
+      "done": "{channel} distribue à nouveau"
+    },
+    "blocked": {
+      "role": "Distribuer demande le rôle développeur.",
+      "prodRole": "Cette application réserve la production à un rôle plus élevé que le vôtre.",
+      "flavour": "La saveur de ce build ne correspond pas à {channel}.",
+      "current": "{channel} sert déjà ce build."
+    },
+    "sheet": {
+      "title": "Distribuer sur un canal",
+      "ready": "Reçu à la prochaine vérification",
+      "none": "Cette application n'a pas de canal de publication.",
+      "blocked": {
+        "role": "Rôle développeur requis",
+        "prodRole": "La production demande un rôle plus élevé",
+        "flavour": "Autre saveur",
+        "current": "Le sert déjà"
+      }
+    }
   }
 }

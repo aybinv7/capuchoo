@@ -74,6 +74,13 @@ export async function saveSnapshot(
         .insertInto("app")
         .values(snapshot.apps.slice(i, i + CHUNK))
         .execute();
+
+    const kept = snapshot.apps.map((app) => app.id);
+    for (const table of ["app_stats", "bundle", "native_build", "channel"] as const) {
+      let stale = trx.deleteFrom(table).where("account_id", "=", accountId);
+      if (kept.length > 0) stale = stale.where("app_id", "not in", kept);
+      await stale.execute();
+    }
   });
 }
 
@@ -84,6 +91,14 @@ export async function markNeedsSignIn(db: Kysely<Database>, accountId: string): 
 /** Foreign keys are per connection in SQLite, so the children are removed explicitly. */
 export async function deleteAccount(db: Kysely<Database>, accountId: string): Promise<void> {
   await db.transaction().execute(async (trx) => {
+    for (const table of [
+      "channel_event",
+      "app_stats",
+      "bundle",
+      "native_build",
+      "channel",
+    ] as const)
+      await trx.deleteFrom(table).where("account_id", "=", accountId).execute();
     await trx.deleteFrom("app").where("account_id", "=", accountId).execute();
     await trx.deleteFrom("organization").where("account_id", "=", accountId).execute();
     await trx.deleteFrom("account").where("id", "=", accountId).execute();

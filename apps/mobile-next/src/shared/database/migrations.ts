@@ -61,4 +61,116 @@ export const migrations: MigrationSet = {
         .execute();
     },
   },
+  "002_catalog": {
+    up: async (db) => {
+      const owned = (table: string) =>
+        db.schema
+          .createTable(table)
+          .addColumn("account_id", "text", (col) =>
+            col.notNull().references("account.id").onDelete("cascade"),
+          );
+
+      await owned("channel")
+        .addColumn("id", "text", (col) => col.notNull())
+        .addColumn("app_id", "text", (col) => col.notNull())
+        .addColumn("name", "text", (col) => col.notNull())
+        .addColumn("environment", "text")
+        .addColumn("kind", "text", (col) => col.notNull().defaultTo("release"))
+        .addColumn("base_channel_id", "text")
+        .addColumn("paused", "integer", (col) => col.notNull().defaultTo(0))
+        .addColumn("current_native_id", "text")
+        .addColumn("current_bundle_id", "text")
+        .addColumn("updated_at", "text")
+        .addColumn("devices", "integer", (col) => col.notNull().defaultTo(0))
+        .addColumn("active_24h", "integer", (col) => col.notNull().defaultTo(0))
+        .addColumn("on_current", "integer", (col) => col.notNull().defaultTo(0))
+        .addColumn("installs_24h", "integer", (col) => col.notNull().defaultTo(0))
+        .addColumn("failures_24h", "integer", (col) => col.notNull().defaultTo(0))
+        .addPrimaryKeyConstraint("channel_pk", ["account_id", "id"])
+        .execute();
+      await db.schema
+        .createIndex("channel_by_app")
+        .on("channel")
+        .columns(["account_id", "app_id", "name"])
+        .execute();
+
+      await owned("native_build")
+        .addColumn("id", "text", (col) => col.notNull())
+        .addColumn("app_id", "text", (col) => col.notNull())
+        .addColumn("version_name", "text", (col) => col.notNull())
+        .addColumn("version_code", "integer", (col) => col.notNull())
+        .addColumn("flavour", "text")
+        .addColumn("size_bytes", "integer", (col) => col.notNull().defaultTo(0))
+        .addColumn("sha256", "text")
+        .addColumn("signed", "integer", (col) => col.notNull().defaultTo(0))
+        .addColumn("signing_cert_sha256", "text")
+        .addColumn("required", "integer", (col) => col.notNull().defaultTo(0))
+        .addColumn("release_notes", "text")
+        .addColumn("min_sdk", "integer")
+        .addColumn("uploaded_by", "text")
+        .addColumn("channels", "text", (col) => col.notNull().defaultTo("[]"))
+        .addColumn("created_at", "text", (col) => col.notNull())
+        .addPrimaryKeyConstraint("native_build_pk", ["account_id", "id"])
+        .execute();
+      await db.schema
+        .createIndex("native_build_by_app")
+        .on("native_build")
+        .columns(["account_id", "app_id", "flavour", "created_at"])
+        .execute();
+
+      await owned("bundle")
+        .addColumn("id", "text", (col) => col.notNull())
+        .addColumn("app_id", "text", (col) => col.notNull())
+        .addColumn("version_name", "text", (col) => col.notNull())
+        .addColumn("flavour", "text")
+        .addColumn("size_bytes", "integer", (col) => col.notNull().defaultTo(0))
+        .addColumn("sha256", "text")
+        .addColumn("signed", "integer", (col) => col.notNull().defaultTo(0))
+        .addColumn("min_native_version", "integer")
+        .addColumn("required", "integer", (col) => col.notNull().defaultTo(0))
+        .addColumn("release_notes", "text")
+        .addColumn("uploaded_by", "text")
+        .addColumn("channels", "text", (col) => col.notNull().defaultTo("[]"))
+        .addColumn("created_at", "text", (col) => col.notNull())
+        .addPrimaryKeyConstraint("bundle_pk", ["account_id", "id"])
+        .execute();
+      await db.schema
+        .createIndex("bundle_by_app")
+        .on("bundle")
+        .columns(["account_id", "app_id", "flavour", "created_at"])
+        .execute();
+
+      await owned("app_stats")
+        .addColumn("app_id", "text", (col) => col.notNull())
+        .addColumn("days", "integer", (col) => col.notNull())
+        .addColumn("checks", "integer", (col) => col.notNull().defaultTo(0))
+        .addColumn("installs", "integer", (col) => col.notNull().defaultTo(0))
+        .addColumn("failures", "integer", (col) => col.notNull().defaultTo(0))
+        .addColumn("devices", "integer", (col) => col.notNull().defaultTo(0))
+        .addColumn("active_24h", "integer", (col) => col.notNull().defaultTo(0))
+        .addColumn("success_rate", "real")
+        .addColumn("daily", "text", (col) => col.notNull().defaultTo("[]"))
+        .addColumn("synced_at", "text", (col) => col.notNull())
+        .addPrimaryKeyConstraint("app_stats_pk", ["account_id", "app_id"])
+        .execute();
+
+      await owned("channel_event")
+        .addColumn("id", "integer", (col) => col.notNull())
+        .addColumn("channel_id", "text", (col) => col.notNull())
+        .addColumn("action", "text", (col) => col.notNull())
+        .addColumn("from_version", "text")
+        .addColumn("to_version", "text")
+        .addColumn("to_id", "text")
+        .addColumn("reason", "text")
+        .addColumn("actor_email", "text")
+        .addColumn("created_at", "text", (col) => col.notNull())
+        .addPrimaryKeyConstraint("channel_event_pk", ["account_id", "id"])
+        .execute();
+      await db.schema
+        .createIndex("channel_event_by_channel")
+        .on("channel_event")
+        .columns(["account_id", "channel_id", "id"])
+        .execute();
+    },
+  },
 };

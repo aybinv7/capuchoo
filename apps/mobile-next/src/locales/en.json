@@ -43,10 +43,91 @@
     "empty": "Pick an app from the menu to see what it needs from you: builds to install, channels behind, errors that came back."
   },
   "builds": {
-    "empty": "Builds for the app you pick, grouped by dev, staging and prod, with what is already downloaded or installed."
+    "empty": "Builds for the app you pick, grouped by dev, staging and prod, with what is already downloaded or installed.",
+    "title": "Build",
+    "flavours": "Flavours",
+    "refresh": "Refresh builds",
+    "loading": "Loading builds",
+    "native": "Native · {count}",
+    "nativeLabel": "Native builds",
+    "bundles": "Over the air · {count}",
+    "bundlesLabel": "OTA bundles",
+    "none": {
+      "headline": "No Android builds yet",
+      "text": "Builds uploaded with capuchoo deploy show up here, grouped by flavour."
+    },
+    "gone": {
+      "headline": "This build is gone",
+      "text": "It was deleted on the server, or belongs to another app."
+    },
+    "kind": {
+      "native": "Native APK",
+      "bundle": "OTA bundle"
+    },
+    "required": "Required",
+    "size": "Size",
+    "uploaded": "Uploaded",
+    "minSdk": "Minimum SDK",
+    "minNative": "Needs native code",
+    "signature": "Signature",
+    "signed": "Signed",
+    "unsigned": "Unsigned",
+    "servedBy": "Served by",
+    "servedByNone": "No channel serves this build right now.",
+    "notes": "Release notes",
+    "fingerprints": "Fingerprints",
+    "certificate": "Signing certificate"
   },
   "channels": {
-    "empty": "Each channel of the app you pick gets its own page: what it serves, its rollout and its history."
+    "empty": "Each channel of the app you pick gets its own page: what it serves, its rollout and its history.",
+    "title": "Channel",
+    "refresh": "Refresh channels",
+    "loading": "Loading channels",
+    "groups": {
+      "prod": "Production",
+      "staging": "Staging",
+      "dev": "Development",
+      "none": "Other"
+    },
+    "none": {
+      "headline": "No channels yet",
+      "text": "Create channels from the dashboard or with capuchoo channel create."
+    },
+    "gone": {
+      "headline": "This channel is gone",
+      "text": "It was deleted on the server, or belongs to another app."
+    },
+    "paused": "Paused: devices get nothing new",
+    "live": "Delivering",
+    "servesNothing": "Serves nothing yet",
+    "adoption": "On the current build",
+    "adoptionLabel": "{percent} of devices on the current build",
+    "failures": "No failed installs today | One failed install today | {count} failed installs today",
+    "devices": "Devices",
+    "active24h": "Active today",
+    "installs24h": "Installs today",
+    "failures24h": "Failures today",
+    "serving": "Serving now",
+    "history": {
+      "title": "History",
+      "loading": "Loading history",
+      "none": "Nothing has been delivered here yet.",
+      "deliver": {
+        "native": "Delivered native {version}",
+        "bundle": "Delivered bundle {version}"
+      },
+      "rollback": {
+        "native": "Rolled native back to {version}",
+        "bundle": "Rolled bundle back to {version}"
+      },
+      "clear": {
+        "native": "Stopped serving a native build",
+        "bundle": "Stopped serving a bundle"
+      },
+      "pause": "Paused",
+      "resume": "Resumed",
+      "latest": "Latest"
+    }
   },
   "sessions": {
     "empty": "Recorded sessions and problem reports for the app you pick, ready to replay."
@@ -207,5 +288,57 @@
     "forbiddenOverride": "The server refused: your real role on this app is {role}. Viewing as another role only changes what this phone shows.",
     "notFound": "This no longer exists on the server.",
     "rateLimited": "Too many requests. Wait a moment."
+  },
+  "environments": {
+    "dev": "Dev",
+    "staging": "Staging",
+    "prod": "Prod",
+    "none": "Unflavoured"
+  },
+  "delivery": {
+    "cancel": "Cancel",
+    "deliverTo": "Deliver",
+    "deliver": {
+      "headline": "Deliver {version} to {channel}?",
+      "text": "Devices on {channel} get it on their next update check.",
+      "textProd": "{channel} is production: real users get it on their next update check.",
+      "confirm": "Deliver",
+      "done": "{version} is on {channel}"
+    },
+    "rollback": {
+      "headline": "Roll {channel} back to {version}?",
+      "confirm": "Roll back",
+      "action": "Roll back",
+      "done": "{channel} rolled back to {version}",
+      "unknown": "The previous build is not on this phone yet. Pull to refresh, then try again."
+    },
+    "pause": {
+      "headline": "Pause {channel}?",
+      "text": "Devices keep what they run and get nothing new until you resume.",
+      "confirm": "Pause",
+      "action": "Pause",
+      "done": "{channel} is paused"
+    },
+    "resume": {
+      "action": "Resume",
+      "done": "{channel} delivers again"
+    },
+    "blocked": {
+      "role": "Delivering needs the developer role.",
+      "prodRole": "This app keeps production to a stronger role than yours.",
+      "flavour": "This build's flavour does not match {channel}.",
+      "current": "{channel} already serves this build."
+    },
+    "sheet": {
+      "title": "Deliver to a channel",
+      "ready": "Devices get it on their next check",
+      "none": "This app has no release channels.",
+      "blocked": {
+        "role": "Needs the developer role",
+        "prodRole": "Production needs a stronger role",
+        "flavour": "Another flavour",
+        "current": "Already serving it"
+      }
+    }
   }
 }

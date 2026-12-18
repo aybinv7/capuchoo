@@ -52,6 +52,12 @@ declare global {
   const extendRef: typeof import('@vueuse/core').extendRef
   const f7: typeof import('framework7-vue').f7
   const f7ready: typeof import('framework7-vue').f7ready
+  const flavourKey: typeof import('./src/modules/releases/composables/useFlavours').flavourKey
+  const flavoursPresent: typeof import('./src/modules/releases/composables/useFlavours').flavoursPresent
+  const formatBytes: typeof import('./src/shared/utils/format/format').formatBytes
+  const formatCount: typeof import('./src/shared/utils/format/format').formatCount
+  const formatPercent: typeof import('./src/shared/utils/format/format').formatPercent
+  const formatRelative: typeof import('./src/shared/utils/format/format').formatRelative
   const framework7Parameters: typeof import('./src/plugins/framework7.plugin').framework7Parameters
   const fromDevice: typeof import('./src/plugins/i18n.plugin').fromDevice
   const getCurrentInstance: typeof import('vue').getCurrentInstance
@@ -68,6 +74,7 @@ declare global {
   const inject: typeof import('vue').inject
   const injectLocal: typeof import('@vueuse/core').injectLocal
   const installNavigationGuard: typeof import('./src/shared/composables/navigation/useNavigationGuard').installNavigationGuard
+  const isBuildKind: typeof import('./src/modules/releases/composables/useBuildDetail').isBuildKind
   const isDefined: typeof import('@vueuse/core').isDefined
   const isProxy: typeof import('vue').isProxy
   const isReactive: typeof import('vue').isReactive
@@ -179,7 +186,10 @@ declare global {
   const useBreakpoints: typeof import('@vueuse/core').useBreakpoints
   const useBroadcastChannel: typeof import('@vueuse/core').useBroadcastChannel
   const useBrowserLocation: typeof import('@vueuse/core').useBrowserLocation
+  const useBuildDetail: typeof import('./src/modules/releases/composables/useBuildDetail').useBuildDetail
+  const useBuildList: typeof import('./src/modules/releases/composables/useBuildList').useBuildList
   const useCached: typeof import('@vueuse/core').useCached
+  const useChannelDetail: typeof import('./src/modules/releases/composables/useChannelDetail').useChannelDetail
   const useClipboard: typeof import('@vueuse/core').useClipboard
   const useClipboardItems: typeof import('@vueuse/core').useClipboardItems
   const useCloned: typeof import('@vueuse/core').useCloned
@@ -200,6 +210,7 @@ declare global {
   const useDebounce: typeof import('@vueuse/core').useDebounce
   const useDebounceFn: typeof import('@vueuse/core').useDebounceFn
   const useDebouncedRefHistory: typeof import('@vueuse/core').useDebouncedRefHistory
+  const useDelivery: typeof import('./src/modules/releases/composables/useDelivery').useDelivery
   const useDeviceMotion: typeof import('@vueuse/core').useDeviceMotion
   const useDeviceOrientation: typeof import('@vueuse/core').useDeviceOrientation
   const useDevicePixelRatio: typeof import('@vueuse/core').useDevicePixelRatio
@@ -284,6 +295,7 @@ declare global {
   const useRafFn: typeof import('@vueuse/core').useRafFn
   const useReducedMotion: typeof import('@cavulsqa/m3e-vue').useReducedMotion
   const useRefHistory: typeof import('@vueuse/core').useRefHistory
+  const useReleaseCatalog: typeof import('./src/modules/releases/composables/useReleaseCatalog').useReleaseCatalog
   const useResizeObserver: typeof import('@vueuse/core').useResizeObserver
   const useRoleSwitch: typeof import('./src/modules/settings/composables/useRoleSwitch').useRoleSwitch
   const useSSRWidth: typeof import('@vueuse/core').useSSRWidth
@@ -405,6 +417,24 @@ declare global {
   export type { SignInPrefill } from './src/modules/accounts/composables/useSignIn'
   import('./src/modules/accounts/composables/useSignIn')
   // @ts-ignore
+  export type { BuildKind } from './src/modules/releases/composables/useBuildDetail'
+  import('./src/modules/releases/composables/useBuildDetail')
+  // @ts-ignore
+  export type { BuildItem } from './src/modules/releases/composables/useBuildList'
+  import('./src/modules/releases/composables/useBuildList')
+  // @ts-ignore
+  export type { ChannelView } from './src/modules/releases/composables/useChannelDetail'
+  import('./src/modules/releases/composables/useChannelDetail')
+  // @ts-ignore
+  export type { Artefact, DeliveryBlock } from './src/modules/releases/composables/useDelivery'
+  import('./src/modules/releases/composables/useDelivery')
+  // @ts-ignore
+  export type { FlavourKey } from './src/modules/releases/composables/useFlavours'
+  import('./src/modules/releases/composables/useFlavours')
+  // @ts-ignore
+  export type { ReleaseCatalog } from './src/modules/releases/composables/useReleaseCatalog'
+  import('./src/modules/releases/composables/useReleaseCatalog')
+  // @ts-ignore
   export type { RoleOption } from './src/modules/settings/composables/useRoleSwitch'
   import('./src/modules/settings/composables/useRoleSwitch')
 }
@@ -457,6 +487,12 @@ declare module 'vue' {
     readonly extendRef: UnwrapRef<typeof import('@vueuse/core')['extendRef']>
     readonly f7: UnwrapRef<typeof import('framework7-vue')['f7']>
     readonly f7ready: UnwrapRef<typeof import('framework7-vue')['f7ready']>
+    readonly flavourKey: UnwrapRef<typeof import('./src/modules/releases/composables/useFlavours')['flavourKey']>
+    readonly flavoursPresent: UnwrapRef<typeof import('./src/modules/releases/composables/useFlavours')['flavoursPresent']>
+    readonly formatBytes: UnwrapRef<typeof import('./src/shared/utils/format/format')['formatBytes']>
+    readonly formatCount: UnwrapRef<typeof import('./src/shared/utils/format/format')['formatCount']>
+    readonly formatPercent: UnwrapRef<typeof import('./src/shared/utils/format/format')['formatPercent']>
+    readonly formatRelative: UnwrapRef<typeof import('./src/shared/utils/format/format')['formatRelative']>
     readonly framework7Parameters: UnwrapRef<typeof import('./src/plugins/framework7.plugin')['framework7Parameters']>
     readonly fromDevice: UnwrapRef<typeof import('./src/plugins/i18n.plugin')['fromDevice']>
     readonly getCurrentInstance: UnwrapRef<typeof import('vue')['getCurrentInstance']>
@@ -473,6 +509,7 @@ declare module 'vue' {
     readonly inject: UnwrapRef<typeof import('vue')['inject']>
     readonly injectLocal: UnwrapRef<typeof import('@vueuse/core')['injectLocal']>
     readonly installNavigationGuard: UnwrapRef<typeof import('./src/shared/composables/navigation/useNavigationGuard')['installNavigationGuard']>
+    readonly isBuildKind: UnwrapRef<typeof import('./src/modules/releases/composables/useBuildDetail')['isBuildKind']>
     readonly isDefined: UnwrapRef<typeof import('@vueuse/core')['isDefined']>
     readonly isProxy: UnwrapRef<typeof import('vue')['isProxy']>
     readonly isReactive: UnwrapRef<typeof import('vue')['isReactive']>
@@ -582,7 +619,10 @@ declare module 'vue' {
     readonly useBreakpoints: UnwrapRef<typeof import('@vueuse/core')['useBreakpoints']>
     readonly useBroadcastChannel: UnwrapRef<typeof import('@vueuse/core')['useBroadcastChannel']>
     readonly useBrowserLocation: UnwrapRef<typeof import('@vueuse/core')['useBrowserLocation']>
+    readonly useBuildDetail: UnwrapRef<typeof import('./src/modules/releases/composables/useBuildDetail')['useBuildDetail']>
+    readonly useBuildList: UnwrapRef<typeof import('./src/modules/releases/composables/useBuildList')['useBuildList']>
     readonly useCached: UnwrapRef<typeof import('@vueuse/core')['useCached']>
+    readonly useChannelDetail: UnwrapRef<typeof import('./src/modules/releases/composables/useChannelDetail')['useChannelDetail']>
     readonly useClipboard: UnwrapRef<typeof import('@vueuse/core')['useClipboard']>
     readonly useClipboardItems: UnwrapRef<typeof import('@vueuse/core')['useClipboardItems']>
     readonly useCloned: UnwrapRef<typeof import('@vueuse/core')['useCloned']>
@@ -603,6 +643,7 @@ declare module 'vue' {
     readonly useDebounce: UnwrapRef<typeof import('@vueuse/core')['useDebounce']>
     readonly useDebounceFn: UnwrapRef<typeof import('@vueuse/core')['useDebounceFn']>
     readonly useDebouncedRefHistory: UnwrapRef<typeof import('@vueuse/core')['useDebouncedRefHistory']>
+    readonly useDelivery: UnwrapRef<typeof import('./src/modules/releases/composables/useDelivery')['useDelivery']>
     readonly useDeviceMotion: UnwrapRef<typeof import('@vueuse/core')['useDeviceMotion']>
     readonly useDeviceOrientation: UnwrapRef<typeof import('@vueuse/core')['useDeviceOrientation']>
     readonly useDevicePixelRatio: UnwrapRef<typeof import('@vueuse/core')['useDevicePixelRatio']>
@@ -687,6 +728,7 @@ declare module 'vue' {
     readonly useRafFn: UnwrapRef<typeof import('@vueuse/core')['useRafFn']>
     readonly useReducedMotion: UnwrapRef<typeof import('@cavulsqa/m3e-vue')['useReducedMotion']>
     readonly useRefHistory: UnwrapRef<typeof import('@vueuse/core')['useRefHistory']>
+    readonly useReleaseCatalog: UnwrapRef<typeof import('./src/modules/releases/composables/useReleaseCatalog')['useReleaseCatalog']>
     readonly useResizeObserver: UnwrapRef<typeof import('@vueuse/core')['useResizeObserver']>
     readonly useRoleSwitch: UnwrapRef<typeof import('./src/modules/settings/composables/useRoleSwitch')['useRoleSwitch']>
     readonly useSSRWidth: UnwrapRef<typeof import('@vueuse/core')['useSSRWidth']>

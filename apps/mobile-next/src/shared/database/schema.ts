@@ -49,8 +49,101 @@ export interface AppTable {
   bundle_count: number;
 }
 
+export type ChannelKind = "release" | "client";
+
+export interface ChannelTable {
+  account_id: string;
+  id: string;
+  app_id: string;
+  name: string;
+  environment: Environment | null;
+  kind: ChannelKind;
+  base_channel_id: string | null;
+  paused: number;
+  current_native_id: string | null;
+  current_bundle_id: string | null;
+  updated_at: string | null;
+  /** Health from `/apps/:id/stats`, as of `app_stats.synced_at`. */
+  devices: number;
+  active_24h: number;
+  on_current: number;
+  installs_24h: number;
+  failures_24h: number;
+}
+
+export interface NativeBuildTable {
+  account_id: string;
+  id: string;
+  app_id: string;
+  version_name: string;
+  version_code: number;
+  flavour: Environment | null;
+  size_bytes: number;
+  sha256: string | null;
+  signed: number;
+  signing_cert_sha256: string | null;
+  required: number;
+  release_notes: string | null;
+  min_sdk: number | null;
+  uploaded_by: string | null;
+  /** JSON array of the names of the channels serving it now. */
+  channels: string;
+  created_at: string;
+}
+
+export interface BundleTable {
+  account_id: string;
+  id: string;
+  app_id: string;
+  version_name: string;
+  flavour: Environment | null;
+  size_bytes: number;
+  sha256: string | null;
+  signed: number;
+  min_native_version: number | null;
+  required: number;
+  release_notes: string | null;
+  uploaded_by: string | null;
+  channels: string;
+  created_at: string;
+}
+
+export interface AppStatsTable {
+  account_id: string;
+  app_id: string;
+  days: number;
+  checks: number;
+  installs: number;
+  failures: number;
+  devices: number;
+  active_24h: number;
+  /** Null until anything was installed or failed in the window. */
+  success_rate: number | null;
+  /** JSON array of `{ day, checks, installs, failures, devices }`, oldest first. */
+  daily: string;
+  synced_at: string;
+}
+
+export interface ChannelEventTable {
+  account_id: string;
+  id: number;
+  channel_id: string;
+  action: string;
+  from_version: string | null;
+  to_version: string | null;
+  to_id: string | null;
+  reason: string | null;
+  actor_email: string | null;
+  created_at: string;
+}
+
 export interface Database {
   account: AccountTable;
   organization: OrganizationTable;
   app: AppTable;
+  channel: ChannelTable;
+  native_build: NativeBuildTable;
+  bundle: BundleTable;
+  app_stats: AppStatsTable;
+  channel_event: ChannelEventTable;
 }

@@ -1,7 +1,9 @@
 # Capuchoo mobile, rewritten (`apps/mobile-next`)
 
-Status: **Phase 0 in code** (shell, brand, navigation skeleton); not yet run on a device. Navigation
-may still move once the reference screenshots are in. This records the decisions and the plan the
+Status: **Phases 0-1 on a device, Phase 2 in code.** Installed beside the old app on a Xiaomi (debug
+builds are `com.ayb.capuchoo.next`, "Capuchoo Next"), live-reloading; the shell, sign-in screen and
+bottom bar have been seen there, signing in against a real server has worked, and the Builds and
+Channels screens have not yet been seen with real data. This records the decisions and the plan the
 rewrite follows.
 
 ## Decisions
@@ -157,22 +159,37 @@ list); section roots use the medium flexible bar with the app's name as subtitle
 sits in every bar while an override holds. Sections per role: viewer - Overview, Builds; tester -
 adds Sessions; developer and admin - all five.
 
+As built in Phase 1: the bottom bar is Polysig's, ported - icon-only, a sliding indicator pill, and
+press-and-slide across it to pick a section, with a lens that lifts the section's name above the
+thumb instead of under it. Accounts live in a vault in the Android Keystore; the active account and
+organization are local context, so switching never signs out. A server that refuses a token keeps
+its rows and asks for a sign-in again.
+
+As built in Phase 2: builds and channels are one module (`releases`), because a build is delivered
+to a channel and a channel serves builds. Builds tabs by flavour (only when an app has more than
+one), native and OTA sections, each build naming the channels serving it now. Channels group by
+environment, prod first; each has its own page with health, adoption, what it serves, pause or
+resume, roll back to the previous build, and history on an `M3Timeline`. The phone checks role, the
+app's prod role and the one-flavour-per-channel rule before it asks the server, so a refusal is
+explained rather than returned. One app sync (artefacts + stats) runs when the app in context
+changes and on return after thirty seconds; channel history loads when its page opens.
+
 Icons are Material Symbols Rounded, not CapuBridge's Lucide: they are the M3 set the components are
 drawn around, they have outlined and filled pairs for the selected state, and the build fails on a
 wrong name.
 
 ## Phases
 
-| #   | Phase                         | Done when                                                                       |
-| --- | ----------------------------- | ------------------------------------------------------------------------------- |
-| 0   | Foundation (in code)          | m3e-app generated, Bench tokens light + dark, fonts, shell, navigation skeleton |
-| 1   | Accounts, orgs, role override | Two servers and several orgs switch without sign-out; override with marker      |
-| 2   | Apps, builds, channels        | App scope navigation; builds by flavour; deliver / rollback / pause             |
-| 3   | Downloads + install           | Library persists files; install and conflict reinstall never re-download        |
-| 4   | Inbox + FCM                   | Server push endpoints and fan-out; system notifications deep-link               |
-| 5   | Stats, errors, sessions       | Replay plays a real session on a phone; reports listed with notes               |
-| 6   | Live watch + assist           | Watch a live device; assist with consent                                        |
-| 7   | Dogfooding                    | Capuchoo updates and records itself                                             |
-| 8   | Swap                          | Parity confirmed on a device; `apps/mobile` removed                             |
+| #   | Phase                      | Done when                                                                       |
+| --- | -------------------------- | ------------------------------------------------------------------------------- |
+| 0   | Foundation (done)          | m3e-app generated, Bench tokens light + dark, fonts, shell, navigation skeleton |
+| 1   | Accounts, orgs (done)      | Two servers and several orgs switch without sign-out; override with marker      |
+| 2   | Builds, channels (in code) | App scope navigation; builds by flavour; deliver / rollback / pause             |
+| 3   | Downloads + install        | Library persists files; install and conflict reinstall never re-download        |
+| 4   | Inbox + FCM                | Server push endpoints and fan-out; system notifications deep-link               |
+| 5   | Stats, errors, sessions    | Replay plays a real session on a phone; reports listed with notes               |
+| 6   | Live watch + assist        | Watch a live device; assist with consent                                        |
+| 7   | Dogfooding                 | Capuchoo updates and records itself                                             |
+| 8   | Swap                       | Parity confirmed on a device; `apps/mobile` removed                             |
 
 Each phase is verified on an Android device before the next starts.

@@ -52,6 +52,7 @@
 </template>
 
 <script setup lang="ts">
+import { vRipple } from "@cavulsqa/m3e-vue";
 import type { Organization } from "@/domains/accounts/accounts.repository";
 import type { SwitcherAccount } from "../composables/useDrawerContext";
 

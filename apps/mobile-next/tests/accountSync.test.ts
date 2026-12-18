@@ -18,7 +18,7 @@ test("a second request for the same account joins the one running", async () => 
   const first = syncAccount("a");
   const second = syncAccount("a");
   expect(second).toBe(first);
-  expect(accountSyncState.value).toMatchObject({ accountId: "a", running: true });
+  expect(accountSyncState.value).toMatchObject({ key: "a", running: true });
   finish();
   await first;
   expect(calls).toBe(1);
