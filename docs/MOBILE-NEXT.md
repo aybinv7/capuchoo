@@ -165,6 +165,31 @@ As built in Phase 7, waiting only on configuration:
   two variables for the flavour, `vp run -r build` (Capacitor loads the updater's built config
   helper), then `cap sync`.
 
+## Swap checklist
+
+Parity audit of `apps/mobile` against `apps/mobile-next` (by code, 2026-12-18):
+
+| Old screen                       | In the new app                                               |
+| -------------------------------- | ------------------------------------------------------------ |
+| Sign in                          | Accounts → sign in, several servers at once                  |
+| Apps, app detail                 | Drawer app list, Overview, Builds by flavour, Channel pages  |
+| Build (download and install)     | Build detail, Downloads library, install separate            |
+| Activity (local notifications)   | Inbox and FCM push; the old feed only ran while app was open |
+| Profile: organizations, sign out | Drawer account card, Accounts                                |
+| Profile: appearance              | Settings (mode, contrast, motion)                            |
+| Profile: notification settings   | Inbox → preferences, per kind                                |
+| Profile: colour themes           | Dropped on purpose: the Bench palette is not a user setting  |
+| Profile: instance admin marker   | Not carried over                                             |
+| Welcome                          | Not carried over: the first screen is sign-in                |
+
+Before `apps/mobile` is removed:
+
+1. Every screen of Phases 2-7 seen on a device against a real server.
+2. The production flavour builds `com.ayb.capuchoo`, signed with the old app's key - Android refuses
+   an update signed by another key - so installed phones update in place.
+3. Nothing migrates from the old app's storage: people sign in again once.
+4. Remove `apps/mobile`, then every mention of it (`docs/MONOREPO.md`, workspace scripts, CI).
+
 ## Navigation (draft)
 
 Inspired by the Claude mobile app: a drawer for context, a top bar for where you are, a bottom bar
