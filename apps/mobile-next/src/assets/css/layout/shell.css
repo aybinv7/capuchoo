@@ -44,7 +44,7 @@
     overscroll-behavior-y: contain;
   }
 
-  .app-page--has-fab .page-content {
+  .app-page:has(> .app-page__fab) > .page-content {
     padding-bottom: calc(var(--app-bottom-inset) + 112px);
   }
 

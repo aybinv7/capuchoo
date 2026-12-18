@@ -1,11 +1,5 @@
 <template>
-  <F7Page
-    ref="page"
-    :name="props.name"
-    class="app-page"
-    @page:beforeout="leave"
-    :class="{ 'app-page--has-fab': $slots.fab }"
-  >
+  <F7Page ref="page" :name="props.name" class="app-page" @page:beforeout="leave">
     <M3TopAppBar
       :title="props.title"
       :subtitle="props.subtitle"
@@ -62,6 +56,11 @@ import { inboxBadge } from "@/shared/inbox/inboxBadge";
  *
  * Slots: `actions` (trailing icon buttons), `bottom` (tabs or a filter pinned under the bar),
  * default (the content), `fab`, `fixed` (anything else outside the scroller).
+ *
+ * The page root's `class` must stay static. framework7-vue keeps the router's position class in a
+ * non-reactive variable, so any re-render of the root's class during a transition writes back a
+ * stale value, strips `page-next`, and the router waits for an animation that never runs - locked,
+ * back included. Whether a FAB is present is read by CSS (`:has`) for that reason.
  */
 const props = defineProps<{
   title: string;

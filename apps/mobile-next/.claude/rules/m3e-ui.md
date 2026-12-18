@@ -10,6 +10,12 @@ Only five Framework7 components resolve: `F7App`, `F7Views`, `F7View`, `F7Page`,
 events come from them; everything visible is an `M3*` component. A visual `f7-*` component brings
 Framework7's styling and modal stack back and fights the M3 overlay stack for Android back.
 
+**A page root's `class` is static.** framework7-vue holds the router's position class (`page-next`,
+`page-current`) in a plain variable, not state, so re-rendering the root's class - a `:class` on
+`AppPage`/`F7Page` that changes after mount - writes back a stale value mid-transition. The router
+then waits for an animation that never runs and the view locks, back included. Style a page by what
+it contains with `:has(...)` instead.
+
 `f7`, `f7ready` are auto-imported; `f7route` / `f7router` arrive as props of a route component:
 `defineProps<{ f7route: Router.Route; f7router: Router.Router }>()`. Inside shared components, reach
 the router with `useViewRouter(el)`.
