@@ -21,11 +21,11 @@ function setup(controlling: boolean) {
       },
     }),
   )!;
-  const event = (x: number, y: number) =>
+  const event = (x: number, y: number, pointerId = 1) =>
     ({
       clientX: x,
       clientY: y,
-      pointerId: 1,
+      pointerId,
       currentTarget: { setPointerCapture: () => undefined },
     }) as unknown as PointerEvent;
   return { calls, handlers, event, scope };
@@ -63,7 +63,7 @@ describe("stage gestures", () => {
   test("a second finger is ignored and a cancelled touch stops pointing", () => {
     const { calls, handlers, event } = setup(false);
     handlers.onDown(event(50, 100));
-    handlers.onDown({ ...event(10, 10), pointerId: 2 } as PointerEvent);
+    handlers.onDown(event(10, 10, 2));
     handlers.onCancel(event(50, 100));
     expect(calls).toEqual(["pointer 100,200", "off"]);
   });
