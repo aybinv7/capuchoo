@@ -1,6 +1,6 @@
 # Capuchoo mobile, rewritten (`apps/mobile-next`)
 
-Status: **Phases 0-1 on a device, Phases 2-7 in code.** Installed beside the old app on a Xiaomi
+Status: **Phases 0-1 on a device, Phases 2-7 in code, the old app removed.** Installed on a Xiaomi
 (debug builds are `com.ayb.capuchoo.next`, "Capuchoo Next"), live-reloading; the shell, sign-in
 screen and bottom bar have been seen there, signing in against a real server has worked, and the
 Builds, Channels, Downloads, inbox, Overview, Errors and Sessions screens - replay included - have
@@ -167,7 +167,8 @@ As built in Phase 7, waiting only on configuration:
 
 ## Swap checklist
 
-Parity audit of `apps/mobile` against `apps/mobile-next` (by code, 2026-12-18):
+Parity audit of `apps/mobile` against `apps/mobile-next` (by code, 2026-12-18). The old app's source
+is in git history: `git show 749e88b:apps/mobile/<path>`.
 
 | Old screen                       | In the new app                                               |
 | -------------------------------- | ------------------------------------------------------------ |
@@ -182,13 +183,29 @@ Parity audit of `apps/mobile` against `apps/mobile-next` (by code, 2026-12-18):
 | Profile: instance admin marker   | Not carried over                                             |
 | Welcome                          | Not carried over: the first screen is sign-in                |
 
-Before `apps/mobile` is removed:
+`apps/mobile` was removed on 2026-12-18, on request, ahead of the first two checks below - so they
+are now what stands between this app and the phones that run the old one:
 
-1. Every screen of Phases 2-7 seen on a device against a real server.
-2. The production flavour builds `com.ayb.capuchoo`, signed with the old app's key - Android refuses
-   an update signed by another key - so installed phones update in place.
+1. **Open.** Every screen of Phases 2-7 seen on a device against a real server.
+2. **Open.** The production flavour builds `com.ayb.capuchoo`, signed with the old app's key -
+   Android refuses an update signed by another key - so installed phones update in place. The key
+   was never in the repository; it is on the machine that built the old app.
 3. Nothing migrates from the old app's storage: people sign in again once.
-4. Remove `apps/mobile`, then every mention of it (`docs/MONOREPO.md`, workspace scripts, CI).
+4. **Done.** `apps/mobile` removed, with its mentions in the READMEs and `docs/MONOREPO.md`; no
+   workspace script or CI job referred to it.
+
+## Logo
+
+The old app's mark - a C that turns into an update arrow around a dot, orange on cream - redrawn
+rather than replaced: one stroke weight, round terminals, a softened arrowhead the top arm bends
+into, and Bench paper (`#F3EEE3`) and ink (`#1D1B17`) in place of the cream and the near-black. The
+light splash is ink on paper, the dark splash paper on ink.
+
+It is code, not a drawing: `tooling/brand/mark.ts` holds the geometry, `variants.ts` the canvases
+@capacitor/assets reads (`icon-only`, `icon-foreground`, `icon-background`, `splash`,
+`splash-dark`), and `pnpm run brand` writes them as SVG into `build/{dev,staging,prod}/assets` - the
+directory the Capuchoo CLI's build step already runs `capacitor-assets generate` on. The generated
+Android resources are committed too, so a build without the CLI still has the icon.
 
 ## Navigation (draft)
 
@@ -269,6 +286,6 @@ wrong name.
 | 5   | Stats, errors (in code)    | Replay plays a real session on a phone; reports listed with notes               |
 | 6   | Live, assist (in code)     | Watch a live device; assist with consent                                        |
 | 7   | Dogfooding (in code)       | Capuchoo updates and records itself                                             |
-| 8   | Swap                       | Parity confirmed on a device; `apps/mobile` removed                             |
+| 8   | Swap (in progress)         | Parity confirmed on a device; `apps/mobile` removed                             |
 
 Each phase is verified on an Android device before the next starts.

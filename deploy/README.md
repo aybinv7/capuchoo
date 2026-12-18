@@ -20,7 +20,7 @@ somewhere else, or are not shipped at all.
 | `packages/recorder`    | Session recorder embedded in each app                                 | No          | npm `@capuchoo/recorder`                  |
 | `packages/cli`         | Builds and publishes releases from a developer machine or CI          | No          | npm `@capuchoo/cli`                       |
 | `packages/android`     | Updater library for native Android apps                               | No          | JitPack (`jitpack.yml`)                   |
-| `apps/mobile`          | The Capuchoo app for phones                                           | No          | APK, built by its developer               |
+| `apps/mobile-next`     | The Capuchoo app for phones                                           | No          | APK, built by its developer               |
 | `apps/landing`         | Public marketing page                                                 | No          | Not deployed                              |
 | `tools/recorder-bench` | Measures the recorder's cost on a device                              | No          | Never; a developer tool                   |
 

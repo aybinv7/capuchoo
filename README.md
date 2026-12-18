@@ -16,7 +16,7 @@ dashboard to manage it.
 | `services/server`      | `@capuchoo/server`         | Update server on PostgreSQL. API only; the dashboard is static. |
 | `packages/recorder`    | `@capuchoo/recorder`       | Session recording embedded in the app.                          |
 | `packages/android`     | `capuchoo-android`         | Updater library for native Android apps, on JitPack.            |
-| `apps/mobile`          | `@capuchoo/mobile`         | The Capuchoo app for phones.                                    |
+| `apps/mobile-next`     | `@capuchoo/mobile-next`    | The Capuchoo app for phones.                                    |
 | `tools/recorder-bench` | `@capuchoo/recorder-bench` | Measures what the recorder costs on a device.                   |
 
 Deploying the server and dashboard to a VPS: [deploy/README.md](./deploy/README.md).

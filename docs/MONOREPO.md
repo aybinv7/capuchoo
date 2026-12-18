@@ -15,7 +15,8 @@ capuchoo/
 │   ├── replay/         @capuchoo/replay       session replay engine, private, shared by the dashboard and mobile app
 ├── apps/
 │   ├── dashboard/      @capuchoo/dashboard     release console, static site
-│   └── landing/        @capuchoo/landing       public landing page, static site
+│   ├── landing/        @capuchoo/landing       public landing page, static site
+│   └── mobile-next/    @capuchoo/mobile-next   the Capuchoo phone app, see MOBILE-NEXT.md
 ├── services/
 │   └── server/         @capuchoo/server        Hono + Kysely over PostgreSQL
 ├── deploy/             Dockerfile, compose with Postgres, Traefik labels and backups
