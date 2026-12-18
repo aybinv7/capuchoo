@@ -1,0 +1,127 @@
+import type { Kysely, Selectable } from "kysely";
+import type { AccountTable, AppTable, Database, OrganizationTable } from "@/shared/database/schema";
+import type { AccountSnapshot } from "./accounts.mappers";
+
+export type Account = Selectable<AccountTable>;
+export type Organization = Selectable<OrganizationTable>;
+export type App = Selectable<AppTable>;
+
+export interface AccountIdentity {
+  id: string;
+  endpoint: string;
+  userId: string;
+  email: string;
+}
+
+const CHUNK = 100;
+
+/** Creates the account row on first sign-in, refreshes its identity after, never duplicates. */
+export async function upsertAccount(
+  db: Kysely<Database>,
+  identity: AccountIdentity,
+  at: string,
+): Promise<void> {
+  await db
+    .insertInto("account")
+    .values({
+      id: identity.id,
+      endpoint: identity.endpoint,
+      user_id: identity.userId,
+      email: identity.email,
+      full_name: "",
+      instance_admin: 0,
+      needs_sign_in: 0,
+      synced_at: null,
+      created_at: at,
+    })
+    .onConflict((conflict) =>
+      conflict.column("id").doUpdateSet({ email: identity.email, needs_sign_in: 0 }),
+    )
+    .execute();
+}
+
+/**
+ * Replaces what the server says this account reaches, in one transaction, so a screen never sees
+ * organizations without their apps. Rows of other accounts are untouched.
+ */
+export async function saveSnapshot(
+  db: Kysely<Database>,
+  accountId: string,
+  snapshot: AccountSnapshot,
+  at: string,
+): Promise<void> {
+  await db.transaction().execute(async (trx) => {
+    await trx
+      .updateTable("account")
+      .set({
+        full_name: snapshot.fullName,
+        instance_admin: snapshot.instanceAdmin ? 1 : 0,
+        needs_sign_in: 0,
+        synced_at: at,
+      })
+      .where("id", "=", accountId)
+      .execute();
+
+    await trx.deleteFrom("organization").where("account_id", "=", accountId).execute();
+    await trx.deleteFrom("app").where("account_id", "=", accountId).execute();
+    for (let i = 0; i < snapshot.organizations.length; i += CHUNK)
+      await trx
+        .insertInto("organization")
+        .values(snapshot.organizations.slice(i, i + CHUNK))
+        .execute();
+    for (let i = 0; i < snapshot.apps.length; i += CHUNK)
+      await trx
+        .insertInto("app")
+        .values(snapshot.apps.slice(i, i + CHUNK))
+        .execute();
+  });
+}
+
+export async function markNeedsSignIn(db: Kysely<Database>, accountId: string): Promise<void> {
+  await db.updateTable("account").set({ needs_sign_in: 1 }).where("id", "=", accountId).execute();
+}
+
+/** Foreign keys are per connection in SQLite, so the children are removed explicitly. */
+export async function deleteAccount(db: Kysely<Database>, accountId: string): Promise<void> {
+  await db.transaction().execute(async (trx) => {
+    await trx.deleteFrom("app").where("account_id", "=", accountId).execute();
+    await trx.deleteFrom("organization").where("account_id", "=", accountId).execute();
+    await trx.deleteFrom("account").where("id", "=", accountId).execute();
+  });
+}
+
+export function listAccounts(db: Kysely<Database>): Promise<Account[]> {
+  return db.selectFrom("account").selectAll().orderBy("created_at").execute();
+}
+
+export function listOrganizations(db: Kysely<Database>): Promise<Organization[]> {
+  return db.selectFrom("organization").selectAll().orderBy("account_id").orderBy("name").execute();
+}
+
+export function listApps(
+  db: Kysely<Database>,
+  accountId: string,
+  organizationId: string,
+): Promise<App[]> {
+  return db
+    .selectFrom("app")
+    .selectAll()
+    .where("account_id", "=", accountId)
+    .where("organization_id", "=", organizationId)
+    .orderBy("name")
+    .execute();
+}
+
+export async function findApp(
+  db: Kysely<Database>,
+  accountId: string,
+  appId: string,
+): Promise<App | null> {
+  const row = await db
+    .selectFrom("app")
+    .selectAll()
+    .where("account_id", "=", accountId)
+    .where("id", "=", appId)
+    .executeTakeFirst();
+  return row ?? null;
+}

@@ -14,10 +14,15 @@ declare global {
   const Dom7: typeof import('framework7/lite').Dom7
   const EffectScope: typeof import('vue').EffectScope
   const Framework7VueResolver: typeof import('./src/shared/utils/resolvers/resolvers').Framework7VueResolver
+  const LENS_ABANDON_PX: typeof import('./src/shared/utils/navigation/tabLens').LENS_ABANDON_PX
+  const LENS_CLICK_GUARD_MS: typeof import('./src/shared/utils/navigation/tabLens').LENS_CLICK_GUARD_MS
+  const LENS_HOLD_MS: typeof import('./src/shared/utils/navigation/tabLens').LENS_HOLD_MS
+  const LENS_SLIDE_PX: typeof import('./src/shared/utils/navigation/tabLens').LENS_SLIDE_PX
   const LOCALES: typeof import('./src/plugins/i18n.plugin').LOCALES
   const TONE_CLASSES: typeof import('./src/shared/utils/tone').TONE_CLASSES
   const asyncComputed: typeof import('@vueuse/core').asyncComputed
   const autoResetRef: typeof import('@vueuse/core').autoResetRef
+  const clampCenter: typeof import('./src/shared/utils/navigation/tabLens').clampCenter
   const computed: typeof import('vue').computed
   const computedAsync: typeof import('@vueuse/core').computedAsync
   const computedEager: typeof import('@vueuse/core').computedEager
@@ -70,9 +75,11 @@ declare global {
   const isRef: typeof import('vue').isRef
   const isShallow: typeof import('vue').isShallow
   const lazyRoute: typeof import('./src/shared/utils/lazyRoute').lazyRoute
+  const lensIntent: typeof import('./src/shared/utils/navigation/tabLens').lensIntent
   const m3e: typeof import('./src/plugins/m3e.plugin').m3e
   const makeDestructurable: typeof import('@vueuse/core').makeDestructurable
   const markRaw: typeof import('vue').markRaw
+  const nearestIndex: typeof import('./src/shared/utils/navigation/tabLens').nearestIndex
   const nextTick: typeof import('vue').nextTick
   const onActivated: typeof import('vue').onActivated
   const onBeforeMount: typeof import('vue').onBeforeMount
@@ -143,11 +150,13 @@ declare global {
   const unref: typeof import('vue').unref
   const unrefElement: typeof import('@vueuse/core').unrefElement
   const until: typeof import('@vueuse/core').until
+  const useAccounts: typeof import('./src/modules/accounts/composables/useAccounts').useAccounts
   const useActionSheet: typeof import('@cavulsqa/m3e-vue').useActionSheet
   const useActiveElement: typeof import('@vueuse/core').useActiveElement
   const useActiveTab: typeof import('./src/shared/composables/navigation/useActiveTab').useActiveTab
   const useAndroidBackButton: typeof import('./src/plugins/capacitor/useAndroidBackButton').useAndroidBackButton
   const useAnimate: typeof import('@vueuse/core').useAnimate
+  const useApiFailure: typeof import('./src/shared/composables/api/useApiFailure').useApiFailure
   const useAppearance: typeof import('./src/modules/settings/composables/useAppearance').useAppearance
   const useArrayDifference: typeof import('@vueuse/core').useArrayDifference
   const useArrayEvery: typeof import('@vueuse/core').useArrayEvery
@@ -285,6 +294,7 @@ declare global {
   const useScrollLock: typeof import('@vueuse/core').useScrollLock
   const useSessionStorage: typeof import('@vueuse/core').useSessionStorage
   const useShare: typeof import('@vueuse/core').useShare
+  const useSignIn: typeof import('./src/modules/accounts/composables/useSignIn').useSignIn
   const useSlots: typeof import('vue').useSlots
   const useSnackbar: typeof import('@cavulsqa/m3e-vue').useSnackbar
   const useSorted: typeof import('@vueuse/core').useSorted
@@ -297,6 +307,7 @@ declare global {
   const useStyleTag: typeof import('@vueuse/core').useStyleTag
   const useSupported: typeof import('@vueuse/core').useSupported
   const useSwipe: typeof import('@vueuse/core').useSwipe
+  const useTabLens: typeof import('./src/shared/composables/navigation/useTabLens').useTabLens
   const useTemplateRef: typeof import('vue').useTemplateRef
   const useTemplateRefsList: typeof import('@vueuse/core').useTemplateRefsList
   const useTextDirection: typeof import('@vueuse/core').useTextDirection
@@ -367,11 +378,17 @@ declare global {
   export type { NavigationVisibility } from './src/shared/composables/navigation/useNavigationVisibility'
   import('./src/shared/composables/navigation/useNavigationVisibility')
   // @ts-ignore
+  export type { TabLensOptions } from './src/shared/composables/navigation/useTabLens'
+  import('./src/shared/composables/navigation/useTabLens')
+  // @ts-ignore
   export type { WindowClass } from './src/shared/composables/navigation/useWindowClass'
   import('./src/shared/composables/navigation/useWindowClass')
   // @ts-ignore
   export type { ThemeControls } from './src/shared/composables/theme/useThemeSettings'
   import('./src/shared/composables/theme/useThemeSettings')
+  // @ts-ignore
+  export type { LensIntent } from './src/shared/utils/navigation/tabLens'
+  import('./src/shared/utils/navigation/tabLens')
   // @ts-ignore
   export type { ContrastChoice, ModeChoice, MotionChoice, ThemeSettings } from './src/shared/utils/theme/themeSettings'
   import('./src/shared/utils/theme/themeSettings')
@@ -381,6 +398,12 @@ declare global {
   // @ts-ignore
   export type { AppLocale } from './src/plugins/i18n.plugin'
   import('./src/plugins/i18n.plugin')
+  // @ts-ignore
+  export type { AccountGroup } from './src/modules/accounts/composables/useAccounts'
+  import('./src/modules/accounts/composables/useAccounts')
+  // @ts-ignore
+  export type { SignInPrefill } from './src/modules/accounts/composables/useSignIn'
+  import('./src/modules/accounts/composables/useSignIn')
   // @ts-ignore
   export type { RoleOption } from './src/modules/settings/composables/useRoleSwitch'
   import('./src/modules/settings/composables/useRoleSwitch')
@@ -397,10 +420,15 @@ declare module 'vue' {
     readonly Dom7: UnwrapRef<typeof import('framework7/lite')['Dom7']>
     readonly EffectScope: UnwrapRef<typeof import('vue')['EffectScope']>
     readonly Framework7VueResolver: UnwrapRef<typeof import('./src/shared/utils/resolvers/resolvers')['Framework7VueResolver']>
+    readonly LENS_ABANDON_PX: UnwrapRef<typeof import('./src/shared/utils/navigation/tabLens')['LENS_ABANDON_PX']>
+    readonly LENS_CLICK_GUARD_MS: UnwrapRef<typeof import('./src/shared/utils/navigation/tabLens')['LENS_CLICK_GUARD_MS']>
+    readonly LENS_HOLD_MS: UnwrapRef<typeof import('./src/shared/utils/navigation/tabLens')['LENS_HOLD_MS']>
+    readonly LENS_SLIDE_PX: UnwrapRef<typeof import('./src/shared/utils/navigation/tabLens')['LENS_SLIDE_PX']>
     readonly LOCALES: UnwrapRef<typeof import('./src/plugins/i18n.plugin')['LOCALES']>
     readonly TONE_CLASSES: UnwrapRef<typeof import('./src/shared/utils/tone')['TONE_CLASSES']>
     readonly asyncComputed: UnwrapRef<typeof import('@vueuse/core')['asyncComputed']>
     readonly autoResetRef: UnwrapRef<typeof import('@vueuse/core')['autoResetRef']>
+    readonly clampCenter: UnwrapRef<typeof import('./src/shared/utils/navigation/tabLens')['clampCenter']>
     readonly computed: UnwrapRef<typeof import('vue')['computed']>
     readonly computedAsync: UnwrapRef<typeof import('@vueuse/core')['computedAsync']>
     readonly computedEager: UnwrapRef<typeof import('@vueuse/core')['computedEager']>
@@ -452,9 +480,11 @@ declare module 'vue' {
     readonly isRef: UnwrapRef<typeof import('vue')['isRef']>
     readonly isShallow: UnwrapRef<typeof import('vue')['isShallow']>
     readonly lazyRoute: UnwrapRef<typeof import('./src/shared/utils/lazyRoute')['lazyRoute']>
+    readonly lensIntent: UnwrapRef<typeof import('./src/shared/utils/navigation/tabLens')['lensIntent']>
     readonly m3e: UnwrapRef<typeof import('./src/plugins/m3e.plugin')['m3e']>
     readonly makeDestructurable: UnwrapRef<typeof import('@vueuse/core')['makeDestructurable']>
     readonly markRaw: UnwrapRef<typeof import('vue')['markRaw']>
+    readonly nearestIndex: UnwrapRef<typeof import('./src/shared/utils/navigation/tabLens')['nearestIndex']>
     readonly nextTick: UnwrapRef<typeof import('vue')['nextTick']>
     readonly onActivated: UnwrapRef<typeof import('vue')['onActivated']>
     readonly onBeforeMount: UnwrapRef<typeof import('vue')['onBeforeMount']>
@@ -523,11 +553,13 @@ declare module 'vue' {
     readonly unref: UnwrapRef<typeof import('vue')['unref']>
     readonly unrefElement: UnwrapRef<typeof import('@vueuse/core')['unrefElement']>
     readonly until: UnwrapRef<typeof import('@vueuse/core')['until']>
+    readonly useAccounts: UnwrapRef<typeof import('./src/modules/accounts/composables/useAccounts')['useAccounts']>
     readonly useActionSheet: UnwrapRef<typeof import('@cavulsqa/m3e-vue')['useActionSheet']>
     readonly useActiveElement: UnwrapRef<typeof import('@vueuse/core')['useActiveElement']>
     readonly useActiveTab: UnwrapRef<typeof import('./src/shared/composables/navigation/useActiveTab')['useActiveTab']>
     readonly useAndroidBackButton: UnwrapRef<typeof import('./src/plugins/capacitor/useAndroidBackButton')['useAndroidBackButton']>
     readonly useAnimate: UnwrapRef<typeof import('@vueuse/core')['useAnimate']>
+    readonly useApiFailure: UnwrapRef<typeof import('./src/shared/composables/api/useApiFailure')['useApiFailure']>
     readonly useAppearance: UnwrapRef<typeof import('./src/modules/settings/composables/useAppearance')['useAppearance']>
     readonly useArrayDifference: UnwrapRef<typeof import('@vueuse/core')['useArrayDifference']>
     readonly useArrayEvery: UnwrapRef<typeof import('@vueuse/core')['useArrayEvery']>
@@ -665,6 +697,7 @@ declare module 'vue' {
     readonly useScrollLock: UnwrapRef<typeof import('@vueuse/core')['useScrollLock']>
     readonly useSessionStorage: UnwrapRef<typeof import('@vueuse/core')['useSessionStorage']>
     readonly useShare: UnwrapRef<typeof import('@vueuse/core')['useShare']>
+    readonly useSignIn: UnwrapRef<typeof import('./src/modules/accounts/composables/useSignIn')['useSignIn']>
     readonly useSlots: UnwrapRef<typeof import('vue')['useSlots']>
     readonly useSnackbar: UnwrapRef<typeof import('@cavulsqa/m3e-vue')['useSnackbar']>
     readonly useSorted: UnwrapRef<typeof import('@vueuse/core')['useSorted']>
@@ -677,6 +710,7 @@ declare module 'vue' {
     readonly useStyleTag: UnwrapRef<typeof import('@vueuse/core')['useStyleTag']>
     readonly useSupported: UnwrapRef<typeof import('@vueuse/core')['useSupported']>
     readonly useSwipe: UnwrapRef<typeof import('@vueuse/core')['useSwipe']>
+    readonly useTabLens: UnwrapRef<typeof import('./src/shared/composables/navigation/useTabLens')['useTabLens']>
     readonly useTemplateRef: UnwrapRef<typeof import('vue')['useTemplateRef']>
     readonly useTemplateRefsList: UnwrapRef<typeof import('@vueuse/core')['useTemplateRefsList']>
     readonly useTextDirection: UnwrapRef<typeof import('@vueuse/core')['useTextDirection']>

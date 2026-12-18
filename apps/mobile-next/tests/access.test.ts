@@ -7,8 +7,10 @@ const app = {
   id: "app-1",
   name: "Lowmaro",
   bundleId: "com.ayb.lowmaro",
+  accountId: "https://capuchoo.test#user-1",
   organizationId: "org-1",
   role: "tester" as const,
+  prodRole: "admin" as const,
 };
 
 beforeEach(() => {

@@ -11,6 +11,7 @@
     "test": "vp test"
   },
   "dependencies": {
+    "@aparajita/capacitor-secure-storage": "8.0.0",
     "@capacitor/android": "catalog:",
     "@capacitor/app": "catalog:",
     "@capacitor/core": "catalog:",

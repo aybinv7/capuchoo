@@ -645,6 +645,9 @@ importers:
 
   apps/mobile-next:
     dependencies:
+      '@aparajita/capacitor-secure-storage':
+        specifier: 8.0.0
+        version: 8.0.0
       '@capacitor/android':
         specifier: 'catalog:'
         version: 8.5.2(@capacitor/core@8.5.0)

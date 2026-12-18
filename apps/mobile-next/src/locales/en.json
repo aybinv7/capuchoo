@@ -32,6 +32,11 @@
     "none": {
       "headline": "Choose an app",
       "action": "Open the menu"
+    },
+    "signedOut": {
+      "headline": "Add a server",
+      "text": "Sign in to a Capuchoo server to see its apps, builds and sessions.",
+      "action": "Add a server"
     }
   },
   "overview": {
@@ -60,14 +65,38 @@
     "account": {
       "none": "No server yet",
       "hint": "Add one to see its apps",
-      "add": "Add a server"
-    }
+      "add": "Add a server",
+      "switch": "Switch organization or server",
+      "noOrganization": "No organization"
+    },
+    "servers": "Servers",
+    "emptyOrganization": "No app in this organization yet."
   },
   "accounts": {
     "title": "Servers",
+    "add": "Add a server",
+    "actions": "Actions for {host}",
+    "syncing": "Syncing",
+    "syncFailed": "This server could not be reached. What you see is from the last sync.",
+    "refresh": "Refresh",
+    "expired": "Signed out by the server. Sign in again to refresh.",
+    "signInAgain": "Sign in again",
+    "noOrganizations": "This account belongs to no organization yet.",
+    "orgRole": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "member": "Member"
+    },
     "empty": {
-      "headline": "Add a server",
-      "text": "Signing in to several servers, and switching organization without signing out, arrive in the next build."
+      "headline": "No server yet",
+      "text": "Add every Capuchoo server you work with. Switching between them never signs you out."
+    },
+    "signOut": {
+      "headline": "Sign out of {host}?",
+      "text": "{email} is signed out of this server and its data leaves this phone. Other servers stay signed in.",
+      "confirm": "Sign out",
+      "cancel": "Cancel",
+      "done": "Signed out of {host}"
     }
   },
   "downloads": {
@@ -140,5 +169,43 @@
       "engine": "Database engine",
       "notDurable": "Storage is not persisted"
     }
+  },
+  "switcher": {
+    "title": "Switch",
+    "add": "Add a server",
+    "manage": "Manage"
+  },
+  "signIn": {
+    "title": "Add a server",
+    "again": "Sign in again",
+    "lead": "Your Capuchoo server and the account you use on it. Each server is kept, so you never type it twice.",
+    "server": "Server",
+    "serverHint": "capuchoo.example.com",
+    "email": "Email",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "submit": "Sign in",
+    "signingIn": "Signing in",
+    "footnote": "Your password goes only to this server. The phone keeps a token, in the Android Keystore.",
+    "endpoint": {
+      "empty": "Enter the server address",
+      "insecure": "Use https: plain http is only for a local server",
+      "invalid": "This is not a server address"
+    },
+    "errors": {
+      "offline": "{server} could not be reached. Check the address and your connection.",
+      "credentials": "The email or password is wrong.",
+      "rateLimited": "Too many attempts. Wait a minute and try again."
+    }
+  },
+  "api": {
+    "unknown": "Something went wrong.",
+    "offline": "The server could not be reached.",
+    "unauthorized": "The server signed you out. Sign in again.",
+    "forbidden": "Your role on this app does not allow this.",
+    "forbiddenOverride": "The server refused: your real role on this app is {role}. Viewing as another role only changes what this phone shows.",
+    "notFound": "This no longer exists on the server.",
+    "rateLimited": "Too many requests. Wait a moment."
   }
 }

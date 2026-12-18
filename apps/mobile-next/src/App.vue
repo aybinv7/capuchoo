@@ -37,28 +37,14 @@
       />
     </F7Views>
 
-    <M3NavigationBar
+    <BottomBar
       v-if="!rail"
-      class="app-shell__bar"
-      :class="{ 'app-shell__bar--hidden': !navVisible }"
-      :model-value="active"
-      :label="t('shell.navigation')"
-      :aria-hidden="!navVisible || undefined"
-      :inert="!navVisible"
-      @update:model-value="selectTab"
+      :tabs="visibleTabs"
+      :active="active"
+      :visible="navVisible"
+      @select="selectTab"
       @reselect="reselect"
-    >
-      <M3NavigationItem
-        v-for="tab in visibleTabs"
-        :key="tab.id"
-        :value="tab.id"
-        :label="t(tab.labelKey)"
-      >
-        <template #icon="{ selected }">
-          <component :is="selected ? tab.iconSelected : tab.icon" />
-        </template>
-      </M3NavigationItem>
-    </M3NavigationBar>
+    />
 
     <AppDrawer />
 
@@ -81,6 +67,9 @@ import { initCapacitor } from "@/plugins/capacitor";
 import { hideSplashWhenPageReady } from "@/plugins/capacitor/useSplashScreen";
 import { framework7Parameters } from "@/plugins/framework7.plugin";
 import AppDrawer from "@/shell/components/AppDrawer.vue";
+import BottomBar from "@/shell/components/BottomBar.vue";
+import { useAccountSyncHandler } from "@/shell/composables/useAccountSyncHandler";
+import { useWorkspaceResolver } from "@/shell/composables/useWorkspaceResolver";
 
 const { t } = useI18n();
 const parameters = framework7Parameters();
@@ -89,6 +78,9 @@ const { active, show } = useActiveTab();
 const { isVisible, isReserved, setScrollHidden } = useNavigationVisibility();
 const drawer = useDrawer();
 const visibleTabs = useVisibleTabs();
+
+useAccountSyncHandler();
+useWorkspaceResolver();
 
 function notificationsMore(count: number) {
   return t("shell.notificationsMore", { count }, count);

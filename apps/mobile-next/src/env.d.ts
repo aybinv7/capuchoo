@@ -33,6 +33,7 @@ declare const __APP_VERSION__: string;
 interface ImportMetaEnv {
   readonly VITE_STORAGE_ENGINE?: string;
   readonly VITE_PRAGMA_PROFILE?: "safe" | "fast";
+  readonly VITE_DEFAULT_ENDPOINT?: string;
 }
 
 interface ImportMeta {

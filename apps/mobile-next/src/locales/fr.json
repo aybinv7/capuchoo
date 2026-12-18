@@ -32,6 +32,11 @@
     "none": {
       "headline": "Choisissez une application",
       "action": "Ouvrir le menu"
+    },
+    "signedOut": {
+      "headline": "Ajoutez un serveur",
+      "text": "Connectez-vous à un serveur Capuchoo pour voir ses applications, builds et sessions.",
+      "action": "Ajouter un serveur"
     }
   },
   "overview": {
@@ -54,20 +59,44 @@
   "drawer": {
     "label": "Menu",
     "apps": "Applications",
-    "noApps": "Vos applications apparaîtront ici une fois un serveur ajouté.",
+    "noApps": "Vos applications apparaissent ici une fois un serveur ajouté.",
     "downloads": "Téléchargements",
     "settings": "Réglages",
     "account": {
       "none": "Aucun serveur",
       "hint": "Ajoutez-en un pour voir ses applications",
-      "add": "Ajouter un serveur"
-    }
+      "add": "Ajouter un serveur",
+      "switch": "Changer d'organisation ou de serveur",
+      "noOrganization": "Aucune organisation"
+    },
+    "servers": "Serveurs",
+    "emptyOrganization": "Aucune application dans cette organisation pour le moment."
   },
   "accounts": {
     "title": "Serveurs",
+    "add": "Ajouter un serveur",
+    "actions": "Actions pour {host}",
+    "syncing": "Synchronisation",
+    "syncFailed": "Ce serveur est injoignable. Vous voyez la dernière synchronisation.",
+    "refresh": "Actualiser",
+    "expired": "Déconnecté par le serveur. Reconnectez-vous pour actualiser.",
+    "signInAgain": "Se reconnecter",
+    "noOrganizations": "Ce compte n'appartient encore à aucune organisation.",
+    "orgRole": {
+      "owner": "Propriétaire",
+      "admin": "Administrateur",
+      "member": "Membre"
+    },
     "empty": {
-      "headline": "Ajouter un serveur",
-      "text": "La connexion à plusieurs serveurs, et le changement d'organisation sans déconnexion, arrivent dans la prochaine version."
+      "headline": "Aucun serveur",
+      "text": "Ajoutez chaque serveur Capuchoo que vous utilisez. Passer de l’un à l’autre ne vous déconnecte jamais."
+    },
+    "signOut": {
+      "headline": "Se déconnecter de {host} ?",
+      "text": "{email} est déconnecté de ce serveur et ses données quittent ce téléphone. Les autres serveurs restent connectés.",
+      "confirm": "Se déconnecter",
+      "cancel": "Annuler",
+      "done": "Déconnecté de {host}"
     }
   },
   "downloads": {
@@ -140,5 +169,43 @@
       "engine": "Moteur de base de données",
       "notDurable": "Le stockage n'est pas persistant"
     }
+  },
+  "switcher": {
+    "title": "Changer",
+    "add": "Ajouter un serveur",
+    "manage": "Gérer"
+  },
+  "signIn": {
+    "title": "Ajouter un serveur",
+    "again": "Se reconnecter",
+    "lead": "Votre serveur Capuchoo et le compte que vous y utilisez. Chaque serveur est conservé : vous ne le saisissez qu’une fois.",
+    "server": "Serveur",
+    "serverHint": "capuchoo.exemple.com",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "submit": "Se connecter",
+    "signingIn": "Connexion",
+    "footnote": "Votre mot de passe ne va qu’à ce serveur. Le téléphone garde un jeton, dans le Keystore Android.",
+    "endpoint": {
+      "empty": "Saisissez l'adresse du serveur",
+      "insecure": "Utilisez https : http simple est réservé à un serveur local",
+      "invalid": "Ce n'est pas une adresse de serveur"
+    },
+    "errors": {
+      "offline": "{server} est injoignable. Vérifiez l’adresse et votre connexion.",
+      "credentials": "E-mail ou mot de passe incorrect.",
+      "rateLimited": "Trop de tentatives. Patientez une minute."
+    }
+  },
+  "api": {
+    "unknown": "Une erreur est survenue.",
+    "offline": "Le serveur est injoignable.",
+    "unauthorized": "Le serveur vous a déconnecté. Reconnectez-vous.",
+    "forbidden": "Votre rôle sur cette application ne le permet pas.",
+    "forbiddenOverride": "Le serveur a refusé : votre vrai rôle sur cette application est {role}. Afficher un autre rôle ne change que ce que montre ce téléphone.",
+    "notFound": "Cet élément n'existe plus sur le serveur.",
+    "rateLimited": "Trop de requêtes. Patientez un instant."
   }
 }

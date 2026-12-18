@@ -14,6 +14,7 @@ import { m3e } from "./plugins/m3e.plugin";
 import { renderBootstrapError } from "./plugins/bootstrapError";
 import { sqlitePlugin } from "./plugins/sqlite.plugin";
 import { startTheme } from "./shared/composables/theme/useThemeSettings";
+import { restoreSession } from "./shared/session/useSession";
 
 Framework7.use([Tabs]);
 Framework7.use(Framework7Vue);
@@ -21,12 +22,14 @@ Framework7.use(Framework7Vue);
 /**
  * The theme starts first, so even the bootstrap error screen is drawn in the user's colours and
  * mode. The database opens before mount so the first screen never renders against a missing
- * schema; if it fails, `renderBootstrapError` takes the screen instead of leaving an empty `#app`.
+ * schema, and the vault is read before it so the shell starts in the context it was left in. If
+ * either fails, `renderBootstrapError` takes the screen instead of leaving an empty `#app`.
  */
 async function bootstrap(): Promise<void> {
   startTheme();
   try {
     await sqlitePlugin();
+    await restoreSession();
   } catch (error) {
     renderBootstrapError(error);
     return;
