@@ -27,6 +27,7 @@
     "@capuchoo/core": "workspace:^"
   },
   "devDependencies": {
+    "@jridgewell/trace-mapping": "catalog:",
     "@rrweb/replay": "catalog:",
     "@vueuse/core": "catalog:",
     "typescript": "catalog:",
@@ -35,6 +36,7 @@
     "vue": "catalog:"
   },
   "peerDependencies": {
+    "@jridgewell/trace-mapping": "catalog:",
     "@rrweb/replay": "catalog:",
     "@vueuse/core": "catalog:",
     "vue": "catalog:"

@@ -35,6 +35,7 @@
     "@cavulsqa/reactive-vue": "^1.6.4",
     "@fontsource-variable/ibm-plex-sans": "^5.2.8",
     "@fontsource/ibm-plex-mono": "^5.2.7",
+    "@jridgewell/trace-mapping": "catalog:",
     "@rrweb/replay": "catalog:",
     "@sqlite.org/sqlite-wasm": "3.53.0-build1",
     "@tailwindcss/vite": "^4.3.3",

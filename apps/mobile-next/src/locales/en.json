@@ -595,7 +595,87 @@
     "facts": "Details",
     "device": "Device",
     "build": "Build",
-    "recorded": "Recorded"
+    "recorded": "Recorded",
+    "rail": {
+      "follow": "Back to now",
+      "jump": "Tap to jump here",
+      "openDetails": "Tap for details"
+    },
+    "kind": {
+      "step": "Step",
+      "error": "Error",
+      "warning": "Warning",
+      "request": "Failed request",
+      "route": "Navigation"
+    },
+    "sheet": {
+      "close": "Close",
+      "playFromHere": "Play from here"
+    },
+    "copy": {
+      "done": "{what} copied",
+      "failed": "Could not copy",
+      "message": "Copy message",
+      "stack": "Copy stack",
+      "url": "Copy URL",
+      "curl": "Copy as cURL",
+      "response": "Copy response",
+      "selector": "Copy selector",
+      "label": "Copy step",
+      "route": "Copy route",
+      "what": {
+        "message": "Message",
+        "stack": "Stack",
+        "url": "URL",
+        "curl": "cURL command",
+        "response": "Response",
+        "selector": "Selector",
+        "label": "Step",
+        "route": "Route"
+      }
+    },
+    "stack": {
+      "title": "Stack",
+      "mapping": "Mapping to source",
+      "anonymous": "anonymous",
+      "native": "native code",
+      "showLibraries": "Show {count} library frame | Show {count} library frames",
+      "hideLibraries": "Hide library frames",
+      "state": {
+        "none": "As recorded",
+        "loading": "Mapping",
+        "missing": "No source map for v{version}",
+        "mapped": "In source",
+        "failed": "Source map unreadable"
+      }
+    },
+    "request": {
+      "noStatus": "No response",
+      "requestHeaders": "Request headers",
+      "responseHeaders": "Response headers",
+      "requestBody": "Request body",
+      "responseBody": "Response body",
+      "headerCount": "{count} header | {count} headers",
+      "characters": "{count} characters"
+    },
+    "step": {
+      "action": "Action",
+      "actions": {
+        "tap": "Tap",
+        "type": "Typed",
+        "check": "Checked",
+        "select": "Chose",
+        "key": "Pressed a key"
+      },
+      "locator": "Best selector",
+      "name": "Accessible name",
+      "role": "Role",
+      "value": "Value",
+      "masked": "Masked",
+      "key": "Key",
+      "css": "CSS path"
+    },
+    "factsWithNote": "Details, with the reporter's note"
   },
   "live": {
     "title": "Live",

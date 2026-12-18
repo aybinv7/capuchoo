@@ -599,6 +599,9 @@ importers:
       '@fontsource/ibm-plex-mono':
         specifier: ^5.2.7
         version: 5.3.2
+      '@jridgewell/trace-mapping':
+        specifier: 'catalog:'
+        version: 0.3.31
       '@rrweb/replay':
         specifier: 'catalog:'
         version: 2.1.7
@@ -756,6 +759,9 @@ importers:
         specifier: workspace:^
         version: link:../core
     devDependencies:
+      '@jridgewell/trace-mapping':
+        specifier: 'catalog:'
+        version: 0.3.31
       '@rrweb/replay':
         specifier: 'catalog:'
         version: 2.1.7

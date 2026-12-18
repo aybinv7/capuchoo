@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col gap-1 px-4" dir="ltr">
+  <div class="flex flex-col px-4" dir="ltr">
     <M3Slider
       size="xs"
       :label="t('replay.position')"
@@ -11,32 +11,45 @@
       :disabled="props.duration <= 0"
       @update:model-value="(value: number) => emit('seek', value)"
     />
-    <div class="flex items-center gap-2">
-      <M3IconButton
-        variant="filled"
-        :label="props.playing ? t('replay.pause') : t('replay.play')"
-        :disabled="props.duration <= 0"
-        @click="toggle"
-      >
-        <i-ms-pause-rounded v-if="props.playing" />
-        <i-ms-play-arrow-rounded v-else />
-      </M3IconButton>
-      <M3IconButton :label="t('replay.back')" @click="emit('seek', props.time - JUMP_MS)">
-        <i-ms-replay-5-rounded />
-      </M3IconButton>
-      <M3IconButton :label="t('replay.forward')" @click="emit('seek', props.time + JUMP_MS)">
-        <i-ms-forward-5-rounded />
-      </M3IconButton>
-      <span class="mono type-label-medium flex-1 text-on-surface-variant">
-        {{ formatDuration(props.time) }} / {{ formatDuration(props.duration) }}
-      </span>
-      <M3Chip kind="assist" :label="`${props.speed}×`" @click="emit('speed', nextSpeed)" />
+    <div class="mono type-label-small flex justify-between text-on-surface-variant">
+      <span>{{ formatDuration(props.time) }}</span>
+      <span>{{ formatDuration(props.duration) }}</span>
+    </div>
+    <div class="grid grid-cols-[1fr_auto_1fr] items-center">
       <M3Chip
-        kind="filter"
+        kind="assist"
+        class="justify-self-start"
+        :label="`${props.speed}×`"
+        @click="emit('speed', nextSpeed)"
+      />
+      <div class="flex items-center gap-2">
+        <M3IconButton :label="t('replay.back')" @click="emit('seek', props.time - JUMP_MS)">
+          <i-ms-replay-5-rounded />
+        </M3IconButton>
+        <M3IconButton
+          variant="filled"
+          size="m"
+          :label="props.playing ? t('replay.pause') : t('replay.play')"
+          :disabled="props.duration <= 0"
+          @click="toggle"
+        >
+          <i-ms-pause-rounded v-if="props.playing" />
+          <i-ms-play-arrow-rounded v-else />
+        </M3IconButton>
+        <M3IconButton :label="t('replay.forward')" @click="emit('seek', props.time + JUMP_MS)">
+          <i-ms-forward-5-rounded />
+        </M3IconButton>
+      </div>
+      <M3IconButton
+        class="justify-self-end"
+        toggle
         :label="t('replay.skipIdle')"
         :selected="props.skipInactive"
         @update:selected="(value: boolean) => emit('skip', value)"
-      />
+      >
+        <i-ms-fast-forward-rounded v-if="props.skipInactive" />
+        <i-ms-fast-forward-outline-rounded v-else />
+      </M3IconButton>
     </div>
   </div>
 </template>
@@ -47,7 +60,11 @@ import { formatDuration } from "@/shared/utils/format/format";
 const JUMP_MS = 5000;
 const SPEEDS = [1, 2, 4, 8] as const;
 
-/** The transport: scrub, play or pause, jump five seconds, speed, and skipping idle stretches. */
+/**
+ * The transport, laid out as a media player is: the scrubber with its two times under it, then
+ * speed, the jump-play-jump cluster in the middle, and skipping idle stretches as a toggle - one row
+ * that fits a 360dp screen without wrapping a time onto three lines.
+ */
 const props = defineProps<{
   time: number;
   duration: number;

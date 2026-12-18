@@ -2,8 +2,8 @@ import type { TraceMap } from "@jridgewell/trace-mapping";
 import { useQueries, useQuery } from "@tanstack/vue-query";
 import { computed, markRaw, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 import { queryKeys } from "@/shared/api/query-keys";
-import { bundlePath, parseStack, type ResolvedFrame } from "../lib/stack";
-import { loadTraceMapping, parseMap, resolveFrames } from "../lib/symbolicate";
+import { bundlePath, parseStack } from "@capuchoo/core";
+import { loadTraceMapping, parseMap, resolveFrames, type ResolvedFrame } from "@capuchoo/replay";
 import { fetchSourceMap, fetchSourceMapPaths } from "../services/recordings.service";
 
 type TraceMapping = Awaited<ReturnType<typeof loadTraceMapping>>;

@@ -24,6 +24,7 @@ declare global {
   const asyncComputed: typeof import('@vueuse/core').asyncComputed
   const autoResetRef: typeof import('@vueuse/core').autoResetRef
   const buildActivity: typeof import('./src/modules/sessions/composables/useSessionActivity').buildActivity
+  const centredOffset: typeof import('./src/modules/sessions/composables/useRailFollow').centredOffset
   const clampCenter: typeof import('./src/shared/utils/navigation/tabLens').clampCenter
   const computed: typeof import('vue').computed
   const computedAsync: typeof import('@vueuse/core').computedAsync
@@ -205,6 +206,7 @@ declare global {
   const useColorMode: typeof import('@vueuse/core').useColorMode
   const useConfirmDialog: typeof import('@vueuse/core').useConfirmDialog
   const useContainerTransform: typeof import('./src/shared/composables/navigation/useContainerTransform').useContainerTransform
+  const useCopy: typeof import('./src/modules/sessions/composables/useCopy').useCopy
   const useCountdown: typeof import('@vueuse/core').useCountdown
   const useCounter: typeof import('@vueuse/core').useCounter
   const useCssModule: typeof import('vue').useCssModule
@@ -312,6 +314,7 @@ declare global {
   const usePrevious: typeof import('@vueuse/core').usePrevious
   const usePushPreferences: typeof import('./src/modules/inbox/composables/usePushPreferences').usePushPreferences
   const useRafFn: typeof import('@vueuse/core').useRafFn
+  const useRailFollow: typeof import('./src/modules/sessions/composables/useRailFollow').useRailFollow
   const useRecordingAssets: typeof import('./src/modules/sessions/composables/useRecordingAssets').useRecordingAssets
   const useReducedMotion: typeof import('@cavulsqa/m3e-vue').useReducedMotion
   const useRefHistory: typeof import('@vueuse/core').useRefHistory
@@ -333,6 +336,7 @@ declare global {
   const useSlots: typeof import('vue').useSlots
   const useSnackbar: typeof import('@cavulsqa/m3e-vue').useSnackbar
   const useSorted: typeof import('@vueuse/core').useSorted
+  const useSourceMaps: typeof import('./src/modules/sessions/composables/useSourceMaps').useSourceMaps
   const useSpeechRecognition: typeof import('@vueuse/core').useSpeechRecognition
   const useSpeechSynthesis: typeof import('@vueuse/core').useSpeechSynthesis
   const useStageGestures: typeof import('./src/modules/sessions/composables/useStageGestures').useStageGestures
@@ -468,11 +472,14 @@ declare global {
   export type { ReleaseCatalog } from './src/modules/releases/composables/useReleaseCatalog'
   import('./src/modules/releases/composables/useReleaseCatalog')
   // @ts-ignore
-  export type { ActivityKind, ActivityItem } from './src/modules/sessions/composables/useSessionActivity'
+  export type { ActivitySource, ActivityKind, ActivityItem } from './src/modules/sessions/composables/useSessionActivity'
   import('./src/modules/sessions/composables/useSessionActivity')
   // @ts-ignore
   export type { PlaybackPhase } from './src/modules/sessions/composables/useSessionPlayback'
   import('./src/modules/sessions/composables/useSessionPlayback')
+  // @ts-ignore
+  export type { SymbolicationState, Symbolicated } from './src/modules/sessions/composables/useSourceMaps'
+  import('./src/modules/sessions/composables/useSourceMaps')
   // @ts-ignore
   export type { StageGestureHandlers } from './src/modules/sessions/composables/useStageGestures'
   import('./src/modules/sessions/composables/useStageGestures')
@@ -502,6 +509,7 @@ declare module 'vue' {
     readonly asyncComputed: UnwrapRef<typeof import('@vueuse/core')['asyncComputed']>
     readonly autoResetRef: UnwrapRef<typeof import('@vueuse/core')['autoResetRef']>
     readonly buildActivity: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionActivity')['buildActivity']>
+    readonly centredOffset: UnwrapRef<typeof import('./src/modules/sessions/composables/useRailFollow')['centredOffset']>
     readonly clampCenter: UnwrapRef<typeof import('./src/shared/utils/navigation/tabLens')['clampCenter']>
     readonly computed: UnwrapRef<typeof import('vue')['computed']>
     readonly computedAsync: UnwrapRef<typeof import('@vueuse/core')['computedAsync']>
@@ -679,6 +687,7 @@ declare module 'vue' {
     readonly useColorMode: UnwrapRef<typeof import('@vueuse/core')['useColorMode']>
     readonly useConfirmDialog: UnwrapRef<typeof import('@vueuse/core')['useConfirmDialog']>
     readonly useContainerTransform: UnwrapRef<typeof import('./src/shared/composables/navigation/useContainerTransform')['useContainerTransform']>
+    readonly useCopy: UnwrapRef<typeof import('./src/modules/sessions/composables/useCopy')['useCopy']>
     readonly useCountdown: UnwrapRef<typeof import('@vueuse/core')['useCountdown']>
     readonly useCounter: UnwrapRef<typeof import('@vueuse/core')['useCounter']>
     readonly useCssModule: UnwrapRef<typeof import('vue')['useCssModule']>
@@ -786,6 +795,7 @@ declare module 'vue' {
     readonly usePrevious: UnwrapRef<typeof import('@vueuse/core')['usePrevious']>
     readonly usePushPreferences: UnwrapRef<typeof import('./src/modules/inbox/composables/usePushPreferences')['usePushPreferences']>
     readonly useRafFn: UnwrapRef<typeof import('@vueuse/core')['useRafFn']>
+    readonly useRailFollow: UnwrapRef<typeof import('./src/modules/sessions/composables/useRailFollow')['useRailFollow']>
     readonly useRecordingAssets: UnwrapRef<typeof import('./src/modules/sessions/composables/useRecordingAssets')['useRecordingAssets']>
     readonly useReducedMotion: UnwrapRef<typeof import('@cavulsqa/m3e-vue')['useReducedMotion']>
     readonly useRefHistory: UnwrapRef<typeof import('@vueuse/core')['useRefHistory']>
@@ -807,6 +817,7 @@ declare module 'vue' {
     readonly useSlots: UnwrapRef<typeof import('vue')['useSlots']>
     readonly useSnackbar: UnwrapRef<typeof import('@cavulsqa/m3e-vue')['useSnackbar']>
     readonly useSorted: UnwrapRef<typeof import('@vueuse/core')['useSorted']>
+    readonly useSourceMaps: UnwrapRef<typeof import('./src/modules/sessions/composables/useSourceMaps')['useSourceMaps']>
     readonly useSpeechRecognition: UnwrapRef<typeof import('@vueuse/core')['useSpeechRecognition']>
     readonly useSpeechSynthesis: UnwrapRef<typeof import('@vueuse/core')['useSpeechSynthesis']>
     readonly useStageGestures: UnwrapRef<typeof import('./src/modules/sessions/composables/useStageGestures')['useStageGestures']>

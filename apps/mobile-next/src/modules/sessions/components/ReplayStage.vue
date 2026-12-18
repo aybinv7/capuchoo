@@ -37,7 +37,7 @@ import BrokenIcon from "~icons/material-symbols/warning-outline-rounded";
 import type { PlaybackPhase } from "../composables/useSessionPlayback";
 
 /**
- * The recorded screen, scaled to fit, or why there is none: loading, never recorded, the app was
+ * The recorded screen, scaled to fit whatever height the screen leaves it, or why there is none: loading, never recorded, the app was
  * behind the lock screen, or the player failed. `root` and `stage` are what the player drives.
  */
 const props = defineProps<{
@@ -116,7 +116,7 @@ const message = computed<Message | null>(() => {
 
 <style scoped>
 .replay-stage {
-  height: min(62vh, 560px);
+  min-height: 160px;
 }
 .replay-stage__root :deep(.replayer-wrapper) {
   transform: scale(var(--replay-scale, 1));

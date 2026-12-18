@@ -1,6 +1,8 @@
 export { parseSegment } from "./ndjson";
 export { appendToLanes, emptyLanes, lastAtOrBefore } from "./lanes";
 export { stepLabel, targetName } from "./steps";
+export { loadTraceMapping, parseMap, resolveFrames } from "./symbolicate";
+export type { OriginalPosition, ResolvedFrame } from "./symbolicate";
 export { changeKey, decodeChangeset, fromBase64 } from "./changeset";
 export type { ChangeOp, ChangeValue, DecodedChange } from "./changeset";
 export { keepReplayEvent } from "./replay-filter";

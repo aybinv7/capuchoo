@@ -5,7 +5,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { useSymbolicatedStack } from "../../composables/useSymbolicatedStack";
-import type { ResolvedFrame } from "../../lib/stack";
+import type { ResolvedFrame } from "@capuchoo/replay";
 
 const props = withDefaults(
   defineProps<{ appId: string; version: string; stack: string; label?: string }>(),

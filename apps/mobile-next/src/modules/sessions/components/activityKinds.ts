@@ -1,0 +1,34 @@
+import { markRaw, type Component } from "vue";
+import StepIcon from "~icons/material-symbols/touch-app-outline-rounded";
+import ErrorIcon from "~icons/material-symbols/error-outline-rounded";
+import WarningIcon from "~icons/material-symbols/warning-outline-rounded";
+import RequestIcon from "~icons/material-symbols/cloud-off-outline-rounded";
+import RouteIcon from "~icons/material-symbols/route-outline-rounded";
+import type { ActivityKind } from "../composables/useSessionActivity";
+
+/** One glyph per kind of activity, the same on the rail and in the detail sheet. */
+export const ACTIVITY_ICONS: Record<ActivityKind, Component> = {
+  step: markRaw(StepIcon),
+  error: markRaw(ErrorIcon),
+  warning: markRaw(WarningIcon),
+  request: markRaw(RequestIcon),
+  route: markRaw(RouteIcon),
+};
+
+/** The kind's badge: a failure reads as `rec`, a warning as `warning`, the rest stay neutral. */
+export const ACTIVITY_TONES: Record<ActivityKind, string> = {
+  step: "bg-secondary-container text-on-secondary-container",
+  error: "bg-rec-container text-on-rec-container",
+  warning: "bg-warning-container text-on-warning-container",
+  request: "bg-rec-container text-on-rec-container",
+  route: "bg-surface-container-highest text-on-surface-variant",
+};
+
+/** The surface the playhead's row takes, so the moment being shown carries its kind's signal. */
+export const ACTIVITY_CURRENT: Record<ActivityKind, string> = {
+  step: "bg-secondary-container text-on-secondary-container",
+  error: "bg-rec-container text-on-rec-container",
+  warning: "bg-warning-container text-on-warning-container",
+  request: "bg-rec-container text-on-rec-container",
+  route: "bg-surface-container-highest text-on-surface",
+};

@@ -595,7 +595,87 @@
     "facts": "Détails",
     "device": "Appareil",
     "build": "Build",
-    "recorded": "Enregistrée"
+    "recorded": "Enregistrée",
+    "rail": {
+      "follow": "Revenir au direct",
+      "jump": "Toucher pour aller ici",
+      "openDetails": "Toucher pour les détails"
+    },
+    "kind": {
+      "step": "Étape",
+      "error": "Erreur",
+      "warning": "Avertissement",
+      "request": "Requête échouée",
+      "route": "Navigation"
+    },
+    "sheet": {
+      "close": "Fermer",
+      "playFromHere": "Lire à partir d'ici"
+    },
+    "copy": {
+      "done": "{what} copié",
+      "failed": "Copie impossible",
+      "message": "Copier le message",
+      "stack": "Copier la pile",
+      "url": "Copier l'URL",
+      "curl": "Copier en cURL",
+      "response": "Copier la réponse",
+      "selector": "Copier le sélecteur",
+      "label": "Copier l'étape",
+      "route": "Copier la route",
+      "what": {
+        "message": "Message",
+        "stack": "Pile",
+        "url": "URL",
+        "curl": "Commande cURL",
+        "response": "Réponse",
+        "selector": "Sélecteur",
+        "label": "Étape",
+        "route": "Route"
+      }
+    },
+    "stack": {
+      "title": "Pile d'appels",
+      "mapping": "Correspondance avec le source",
+      "anonymous": "anonyme",
+      "native": "code natif",
+      "showLibraries": "Afficher {count} cadre de bibliothèque | Afficher {count} cadres de bibliothèque",
+      "hideLibraries": "Masquer les cadres de bibliothèque",
+      "state": {
+        "none": "Tel qu'enregistré",
+        "loading": "Correspondance",
+        "missing": "Pas de source map pour v{version}",
+        "mapped": "Dans le source",
+        "failed": "Source map illisible"
+      }
+    },
+    "request": {
+      "noStatus": "Pas de réponse",
+      "requestHeaders": "En-têtes de la requête",
+      "responseHeaders": "En-têtes de la réponse",
+      "requestBody": "Corps de la requête",
+      "responseBody": "Corps de la réponse",
+      "headerCount": "{count} en-tête | {count} en-têtes",
+      "characters": "{count} caractères"
+    },
+    "step": {
+      "action": "Action",
+      "actions": {
+        "tap": "Toucher",
+        "type": "Saisie",
+        "check": "Coché",
+        "select": "Choisi",
+        "key": "Touche pressée"
+      },
+      "locator": "Meilleur sélecteur",
+      "name": "Nom accessible",
+      "role": "Rôle",
+      "value": "Valeur",
+      "masked": "Masqué",
+      "key": "Touche",
+      "css": "Chemin CSS"
+    },
+    "factsWithNote": "Détails, avec la note du rapporteur"
   },
   "live": {
     "title": "En direct",

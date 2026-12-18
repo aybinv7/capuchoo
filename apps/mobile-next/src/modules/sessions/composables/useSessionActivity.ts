@@ -1,15 +1,27 @@
-import type { Lanes } from "@capuchoo/replay";
+import type {
+  ConsoleLaneEntry,
+  Lanes,
+  MarkerLaneEntry,
+  NetworkLaneEntry,
+  StepLaneEntry,
+} from "@capuchoo/replay";
 
-export type ActivityKind = "step" | "error" | "warning" | "request" | "route";
+/** The lane entry an item was read from, kept whole so its detail sheet has everything. */
+export type ActivitySource =
+  | { kind: "step"; entry: StepLaneEntry }
+  | { kind: "route"; entry: MarkerLaneEntry }
+  | { kind: "error" | "warning"; entry: ConsoleLaneEntry }
+  | { kind: "request"; entry: NetworkLaneEntry };
 
-export interface ActivityItem {
+export type ActivityKind = ActivitySource["kind"];
+
+export type ActivityItem = ActivitySource & {
   id: string;
   /** Milliseconds into the session. */
   at: number;
-  kind: ActivityKind;
   title: string;
   detail: string | null;
-}
+};
 
 const LIMIT = 400;
 
@@ -25,13 +37,21 @@ function requestFailed(status: number | null, error: string | null): boolean {
 export function buildActivity(lanes: Lanes, origin: number): ActivityItem[] {
   const items: ActivityItem[] = [];
   for (const step of lanes.steps)
-    items.push({ id: step.id, at: step.t - origin, kind: "step", title: step.label, detail: null });
+    items.push({
+      id: step.id,
+      at: step.t - origin,
+      kind: "step",
+      entry: step,
+      title: step.label,
+      detail: null,
+    });
   for (const marker of lanes.markers)
     if (marker.kind === "route")
       items.push({
         id: marker.id,
         at: marker.t - origin,
         kind: "route",
+        entry: marker,
         title: marker.label,
         detail: null,
       });
@@ -41,6 +61,7 @@ export function buildActivity(lanes: Lanes, origin: number): ActivityItem[] {
         id: entry.id,
         at: entry.t - origin,
         kind: entry.level === "error" ? "error" : "warning",
+        entry,
         title: entry.text.split("\n", 1)[0] ?? "",
         detail: entry.site,
       });
@@ -50,6 +71,7 @@ export function buildActivity(lanes: Lanes, origin: number): ActivityItem[] {
         id: entry.id,
         at: entry.t - origin,
         kind: "request",
+        entry,
         title: `${entry.method} ${entry.url}`,
         detail: entry.error ?? (entry.status === null ? null : String(entry.status)),
       });
