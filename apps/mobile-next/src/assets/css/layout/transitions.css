@@ -1,0 +1,65 @@
+/*
+ * Pages move with Framework7's own Material transition. It only knows left-to-right: under
+ * `dir="rtl"` a pushed page still came in from the right, so the four movements are mirrored here,
+ * keeping Framework7's durations and easings. Under reduced motion the swap is instant - the travel
+ * goes, and `animationend` still fires so the router completes.
+ */
+@layer base {
+  [dir="rtl"] .router-transition-forward .page-next {
+    animation-name: rtl-page-next-to-current;
+  }
+
+  [dir="rtl"] .router-transition-forward .page-current {
+    animation-name: rtl-page-current-to-previous;
+  }
+
+  [dir="rtl"] .router-transition-backward .page-current {
+    animation-name: rtl-page-current-to-next, md-page-current-to-next-opacity;
+  }
+
+  [dir="rtl"] .router-transition-backward .page-previous {
+    animation-name: rtl-page-previous-to-current;
+  }
+
+  @keyframes rtl-page-next-to-current {
+    from {
+      transform: translate3d(-128px, 0, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes rtl-page-current-to-next {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-128px, 0, 0);
+    }
+  }
+
+  @keyframes rtl-page-current-to-previous {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(24px, 0, 0);
+    }
+  }
+
+  @keyframes rtl-page-previous-to-current {
+    from {
+      transform: translate3d(24px, 0, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .router-transition .page {
+      animation-duration: 1ms;
+    }
+  }
+}

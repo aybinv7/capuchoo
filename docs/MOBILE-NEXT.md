@@ -1,0 +1,178 @@
+# Capuchoo mobile, rewritten (`apps/mobile-next`)
+
+Status: **Phase 0 in code** (shell, brand, navigation skeleton); not yet run on a device. Navigation
+may still move once the reference screenshots are in. This records the decisions and the plan the
+rewrite follows.
+
+## Decisions
+
+| Topic         | Decision                                                                                                                                                                                                           |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Base          | `@cavulsqa/template-m3e-app`: `@cavulsqa/m3e-vue` components on `@cavulsqa/m3e` tokens. Framework7 core for routing and views only, nothing visual. SQLite over OPFS, Kysely, `@cavulsqa/reactive-*`.              |
+| Brand         | M3 Expressive _behaviour_ (springs, shape morph, flexible navigation, wavy progress) with the CapuBridge **Bench** _identity_ (ink neutrals, signal colours, IBM Plex, bevel depth). Not wallpaper dynamic colour. |
+| Location      | New app in `apps/mobile-next`, same `applicationId` (`com.ayb.capuchoo`) and signing key, so it upgrades the old app in place. `apps/mobile` is deleted once the new one reaches parity.                           |
+| Role switcher | **Free switch**, local only, in Settings → Advanced. Any role can be picked; the server still enforces the real role.                                                                                              |
+| Notifications | Inbox behind a bell in the top bar, plus **real FCM push**. Requires server work (below).                                                                                                                          |
+
+## What is wrong with the current app, concretely
+
+1. **Download is welded to install.** `useInstaller.install()` asks for a link, streams the APK into
+   `getCacheDir()/capuchoo-downloads`, and installs it in one function. Nothing remembers the file,
+   so the conflict path (uninstall the old build first) and any retry download it again. The cache
+   directory is also evictable by Android at any time.
+2. **One scrolling page per app.** Phone card, channels, builds, recent activity are stacked in
+   `AppDetailView.vue`; the builds list is not grouped by flavour, and reaching anything means
+   scrolling past everything above it.
+3. **Notifications are a bottom tab.** Activity occupies a primary destination while being a
+   secondary, interrupt-driven concern.
+4. **One server, one org, per sign-in.** Changing org or server means signing out and retyping the
+   endpoint, although the server already returns every org in `GET /auth/me`.
+5. **None of the observability features exist on mobile:** stats, errors, sessions, replay, problem
+   reports, live watch, assist.
+
+## Server facts the client must respect
+
+- Management routes have **no CORS**: keep native HTTP (`CapacitorHttp`), as `shared/api/http.ts`
+  already does.
+- A session token belongs to a user **on one server**, not to an org. Switching org needs no
+  re-authentication; switching server needs that server's own token.
+- Download links are HMAC-signed, expire after `ARTEFACT_URL_TTL` (1 h), answer **410
+  `link_expired`** when stale, and support `Range`. Each native build exposes `sha256`,
+  `size_bytes`, `signing_cert_sha256`, `version_code`, `flavour`.
+- Live updates: `GET /apps/:id/poll?after=&wait=` (honour `reset: true` with a full refetch) or a
+  fetch-based SSE reader. `EventSource` cannot send a Bearer header.
+- Recording segments are **gzip NDJSON** `{k, t, d}` lines; replay assets need `style-src blob:` in
+  the WebView CSP. Problem reports are sessions with `start = shake | manual` and a `note`.
+- Live watch: `POST /devices/:id/watch` then WebSocket `/api/live/ws`. Assist (remote control):
+  `POST /devices/:id/assist` then `/api/assist/ws`; the device user must accept twice.
+- Prod delivery needs the app's `prod_role`, not a fixed `admin` (`docs/SERVER.md` is stale there).
+- Device attributes are often personal data (Law 18-07): show them only where needed.
+
+## Architecture
+
+```
+apps/mobile-next/src/
+├── app/                 shell, navigation definitions as data
+├── modules/
+│   ├── accounts/        servers, sign-in, account + org switcher, role override
+│   ├── home/            cross-app attention feed
+│   ├── apps/            app list, app scope shell
+│   ├── builds/          builds by flavour, build detail
+│   ├── channels/        channel detail, deliver / rollback / pause, history, rollout
+│   ├── downloads/       download library, storage policy
+│   ├── install/         install pipeline over a downloaded file
+│   ├── sessions/        recordings, problem reports, replay player
+│   ├── errors/          issues, status workflow
+│   ├── stats/           app and recording stats
+│   ├── live/            watch and assist
+│   ├── inbox/           notifications inbox, FCM registration
+│   └── settings/        appearance, notifications, advanced (role override, diagnostics)
+├── domains/             <domain>.repository.ts, SQL only
+├── shared/              api, session vault, access, database, native bridge, brand
+└── locales/             en, fr
+```
+
+Modules import from `shared` and `domains` only, never from each other.
+
+### Accounts and orgs
+
+- A **vault** in secure storage holds one entry per server:
+  `{ id, endpoint, token, expiresAt, user }`. Adding a server is a sign-in; it never replaces
+  another entry.
+- The **active context** is `(accountId, organizationId)`, stored in Preferences. Switching org is a
+  local filter over `/auth/me`; switching account swaps the token used by the HTTP layer.
+- SQLite rows carry `account_id`, so switching never shows another server's data and never needs a
+  wipe. Signing out of one server deletes only its rows.
+
+### Role override (free switch)
+
+- `effectiveRole = override ?? serverRole` drives what the UI offers.
+- Because the switch can go above the real role, the shell shows a persistent **"Viewing as …"**
+  marker while an override is active, and a 403 is rendered as "your real role on this app is X",
+  never as a generic failure. Without both, a free switch makes the app look broken.
+- The override is per account, optionally per app, and is the seam for server-managed roles later.
+
+### Downloads, separated from install
+
+- Files live in `getExternalFilesDir()/apks/<sha256>.apk` (app-private, not evictable cache),
+  written through `<sha256>.apk.part` with `Range` resume.
+- A `download` table records
+  `native_id, account_id, sha256, path, bytes, status, downloaded_at, last_installed_at`. `status`:
+  `queued | downloading | paused | verifying | ready | failed`.
+- A 410 during download re-requests the link and resumes from the `.part` offset.
+- **Install takes a `ready` file only.** It re-hashes before handing it to `PackageInstaller`,
+  checks package name, version code and signing certificate, and on a conflict uninstalls and
+  installs **from the same file**. No path in install touches the network.
+- The library screen shows every file with its app, flavour and size, total storage, delete, and a
+  keep-last-N-per-app policy.
+
+### Notifications
+
+- **Inbox:** events from the poll and from FCM land in an `inbox` table; the bell shows the unread
+  count; tapping an item deep-links to the build, channel, error or session.
+- **FCM, server side (new work in `services/server`):** a `push_tokens` table,
+  `POST/DELETE /me/push-tokens`, a fan-out from `services/event-hub.ts` filtered by the recipient's
+  app access and preferences, and per-user notification preferences. Needs a Firebase project; its
+  service account is a secret, injected at deploy time, never committed.
+- **FCM, client side:** `@capacitor/push-notifications`, token registered per account, channels per
+  category (builds, deliveries, errors, reports, live).
+
+### Sessions and replay
+
+- Port `ReplayPlayer.vue` and `replaySeek.ts` from CapuBridge (rrweb `Replayer`), not its desktop
+  shell. Segments are fetched natively and inflated with `DecompressionStream`.
+- Mobile player: full-width replay, a scrubber with error and step markers, bottom sheets for
+  console, network and steps.
+- Problem reports are a filtered view of sessions (`start = shake | manual`) with the note first.
+
+### Live and assist
+
+- Watch: viewer WebSocket, rendered through the same replay surface in live mode.
+- Assist: the same surface, with taps and scrolls mapped back to device coordinates; gated by role.
+
+### Dogfooding
+
+The Capuchoo app ships through Capuchoo: `@capuchoo/updater` for its own updates and
+`@capuchoo/recorder` for its own sessions, so "report a problem" works inside Capuchoo itself.
+
+## Navigation (draft)
+
+Inspired by the Claude mobile app: a drawer for context, a top bar for where you are, a bottom bar
+for what you can do there.
+
+- **Top app bar:** menu button · context title (current app, tap to switch app) · bell with unread
+  badge · overflow.
+- **Drawer:** account and org switcher at the top (switch in one tap, "Add server"), then pinned and
+  recent apps, then Downloads and Settings.
+- **Inside an app, bottom bar** (filtered by effective role): Overview · Builds · Channels ·
+  Sessions · Errors. Devices, rules, audit and settings sit in the overflow.
+- **Builds** are grouped by flavour (dev / staging / prod filter chips) and each build says which
+  channels serve it and whether it is downloaded or installed.
+- **Channels** each open their own page: current release, rollout, history, deliver / rollback /
+  pause. No more scrolling a combined page.
+
+As built in Phase 0: the drawer is an `M3SideSheet` from the start edge (M3 Expressive's modal
+navigation rail only lists destinations, and this drawer also holds the account card and the app
+list); section roots use the medium flexible bar with the app's name as subtitle; the role marker
+sits in every bar while an override holds. Sections per role: viewer - Overview, Builds; tester -
+adds Sessions; developer and admin - all five.
+
+Icons are Material Symbols Rounded, not CapuBridge's Lucide: they are the M3 set the components are
+drawn around, they have outlined and filled pairs for the selected state, and the build fails on a
+wrong name.
+
+## Phases
+
+| #   | Phase                         | Done when                                                                       |
+| --- | ----------------------------- | ------------------------------------------------------------------------------- |
+| 0   | Foundation (in code)          | m3e-app generated, Bench tokens light + dark, fonts, shell, navigation skeleton |
+| 1   | Accounts, orgs, role override | Two servers and several orgs switch without sign-out; override with marker      |
+| 2   | Apps, builds, channels        | App scope navigation; builds by flavour; deliver / rollback / pause             |
+| 3   | Downloads + install           | Library persists files; install and conflict reinstall never re-download        |
+| 4   | Inbox + FCM                   | Server push endpoints and fan-out; system notifications deep-link               |
+| 5   | Stats, errors, sessions       | Replay plays a real session on a phone; reports listed with notes               |
+| 6   | Live watch + assist           | Watch a live device; assist with consent                                        |
+| 7   | Dogfooding                    | Capuchoo updates and records itself                                             |
+| 8   | Swap                          | Parity confirmed on a device; `apps/mobile` removed                             |
+
+Each phase is verified on an Android device before the next starts.

@@ -1,0 +1,59 @@
+{
+  "name": "@capuchoo/mobile-next",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Capuchoo on a phone, rewritten in Material 3 Expressive: every app, build, channel, session and error you are responsible for, across servers and organizations.",
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vue-tsc --noEmit && vp build",
+    "type-check": "vue-tsc --noEmit",
+    "test": "vp test"
+  },
+  "dependencies": {
+    "@capacitor/android": "catalog:",
+    "@capacitor/app": "catalog:",
+    "@capacitor/core": "catalog:",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/keyboard": "^8.0.0",
+    "@capacitor/preferences": "catalog:",
+    "@capacitor/splash-screen": "^8.0.0",
+    "@capacitor/status-bar": "^8.0.0",
+    "@capuchoo/core": "workspace:*",
+    "@cavulsqa/m3e": "^1.6.4",
+    "@cavulsqa/m3e-vue": "^1.6.4",
+    "@cavulsqa/mobile-db": "^1.6.4",
+    "@cavulsqa/reactive-db": "^1.6.4",
+    "@cavulsqa/reactive-vue": "^1.6.4",
+    "@fontsource-variable/ibm-plex-sans": "^5.2.8",
+    "@fontsource/ibm-plex-mono": "^5.2.7",
+    "@sqlite.org/sqlite-wasm": "3.53.0-build1",
+    "@tailwindcss/vite": "^4.3.3",
+    "@vueuse/core": "catalog:",
+    "framework7": "^9.0.2",
+    "framework7-vue": "^9.1.2",
+    "kysely": "^0.29.5",
+    "tailwindcss": "^4.3.3",
+    "vue": "catalog:",
+    "vue-i18n": "catalog:"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "catalog:",
+    "@iconify-json/material-symbols": "1.2.93",
+    "@intlify/unplugin-vue-i18n": "^11.2.5",
+    "@types/node": "catalog:",
+    "@vitejs/plugin-vue": "^6.0.3",
+    "happy-dom": "catalog:",
+    "sql.js": "1.13.0",
+    "typescript": "catalog:",
+    "unplugin-auto-import": "^21.1.0",
+    "unplugin-icons": "^23.0.1",
+    "unplugin-vue-components": "^32.1.0",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "vue-tsc": "^3.2.4"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

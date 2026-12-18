@@ -1,0 +1,144 @@
+{
+  "tabs": {
+    "overview": "Overview",
+    "builds": "Builds",
+    "channels": "Channels",
+    "sessions": "Sessions",
+    "errors": "Errors"
+  },
+  "shell": {
+    "navigation": "Main navigation",
+    "back": "Back",
+    "dismiss": "Dismiss",
+    "routeFailed": "This page could not open",
+    "reload": "Reload",
+    "notification": "Notification",
+    "notificationsMore": "{count} more | {count} more",
+    "notificationsLess": "Show less",
+    "notificationsClear": "Clear all",
+    "openMenu": "Open menu",
+    "inbox": "Notifications"
+  },
+  "roles": {
+    "viewer": "Viewer",
+    "tester": "Tester",
+    "developer": "Developer",
+    "admin": "Admin"
+  },
+  "access": {
+    "viewingAs": "Viewing as {role}. Open advanced settings"
+  },
+  "workspace": {
+    "none": {
+      "headline": "Choose an app",
+      "action": "Open the menu"
+    }
+  },
+  "overview": {
+    "empty": "Pick an app from the menu to see what it needs from you: builds to install, channels behind, errors that came back."
+  },
+  "builds": {
+    "empty": "Builds for the app you pick, grouped by dev, staging and prod, with what is already downloaded or installed."
+  },
+  "channels": {
+    "empty": "Each channel of the app you pick gets its own page: what it serves, its rollout and its history."
+  },
+  "sessions": {
+    "empty": "Recorded sessions and problem reports for the app you pick, ready to replay."
+  },
+  "errors": {
+    "notFoundTitle": "Not found",
+    "notFound": "That screen does not exist.",
+    "empty": "Errors grouped by cause for the app you pick, with the sessions where they happened."
+  },
+  "drawer": {
+    "label": "Menu",
+    "apps": "Apps",
+    "noApps": "Your apps appear here once you add a server.",
+    "downloads": "Downloads",
+    "settings": "Settings",
+    "account": {
+      "none": "No server yet",
+      "hint": "Add one to see its apps",
+      "add": "Add a server"
+    }
+  },
+  "accounts": {
+    "title": "Servers",
+    "empty": {
+      "headline": "Add a server",
+      "text": "Signing in to several servers, and switching organization without signing out, arrive in the next build."
+    }
+  },
+  "downloads": {
+    "title": "Downloads",
+    "empty": {
+      "headline": "Nothing downloaded",
+      "text": "Builds you download stay here, verified, until you install them or let them go. Installing never downloads twice."
+    }
+  },
+  "inbox": {
+    "title": "Notifications",
+    "empty": {
+      "headline": "All caught up",
+      "text": "New builds, deliveries, errors and reports for your apps will land here."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "appearance": "Appearance",
+    "general": "General",
+    "language": "Language",
+    "languages": {
+      "en": "English",
+      "fr": "Français",
+      "ar-DZ": "العربية"
+    },
+    "mode": {
+      "label": "Theme",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "contrast": {
+      "label": "Contrast",
+      "standard": "Standard",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "motion": {
+      "label": "Motion",
+      "note": "Reduced keeps fades and shape changes, and drops travel and bounce.",
+      "system": "System",
+      "reduced": "Reduced",
+      "full": "Full"
+    },
+    "advanced": {
+      "title": "Advanced",
+      "summary": "Role preview, storage"
+    },
+    "about": {
+      "title": "About",
+      "version": "Version",
+      "platform": "Platform"
+    },
+    "role": {
+      "title": "See the app as",
+      "explain": "Changes what this phone shows, not what the server allows. An action above your real role is refused by the server, and every screen marks the role you chose while it is on.",
+      "server": "My real role",
+      "serverIs": "The server grants {role}",
+      "serverUnknown": "Known once an app is chosen",
+      "describe": {
+        "viewer": "Looks at builds, channels and sessions. Changes nothing.",
+        "tester": "Installs builds on this phone and reports problems.",
+        "developer": "Delivers to dev and staging, works on errors, records sessions.",
+        "admin": "Everything, including production delivery and app settings."
+      }
+    },
+    "storage": {
+      "title": "Storage",
+      "engine": "Database engine",
+      "notDurable": "Storage is not persisted"
+    }
+  }
+}

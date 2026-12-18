@@ -1,0 +1,144 @@
+{
+  "tabs": {
+    "overview": "Aperçu",
+    "builds": "Builds",
+    "channels": "Canaux",
+    "sessions": "Sessions",
+    "errors": "Erreurs"
+  },
+  "shell": {
+    "navigation": "Navigation principale",
+    "back": "Retour",
+    "dismiss": "Fermer",
+    "routeFailed": "Cette page n'a pas pu s'ouvrir",
+    "reload": "Recharger",
+    "notification": "Notification",
+    "notificationsMore": "{count} de plus | {count} de plus",
+    "notificationsLess": "Réduire",
+    "notificationsClear": "Tout effacer",
+    "openMenu": "Ouvrir le menu",
+    "inbox": "Notifications"
+  },
+  "roles": {
+    "viewer": "Lecteur",
+    "tester": "Testeur",
+    "developer": "Développeur",
+    "admin": "Admin"
+  },
+  "access": {
+    "viewingAs": "Affiché en tant que {role}. Ouvrir les réglages avancés"
+  },
+  "workspace": {
+    "none": {
+      "headline": "Choisissez une application",
+      "action": "Ouvrir le menu"
+    }
+  },
+  "overview": {
+    "empty": "Choisissez une application dans le menu pour voir ce qu'elle attend de vous : builds à installer, canaux en retard, erreurs revenues."
+  },
+  "builds": {
+    "empty": "Les builds de l'application choisie, groupés par dev, staging et prod, avec ce qui est déjà téléchargé ou installé."
+  },
+  "channels": {
+    "empty": "Chaque canal de l'application choisie a sa propre page : ce qu'il sert, son déploiement et son historique."
+  },
+  "sessions": {
+    "empty": "Les sessions enregistrées et les signalements de l'application choisie, prêts à être rejoués."
+  },
+  "errors": {
+    "notFoundTitle": "Introuvable",
+    "notFound": "Cet écran n'existe pas.",
+    "empty": "Les erreurs de l'application choisie, groupées par cause, avec les sessions où elles sont survenues."
+  },
+  "drawer": {
+    "label": "Menu",
+    "apps": "Applications",
+    "noApps": "Vos applications apparaîtront ici une fois un serveur ajouté.",
+    "downloads": "Téléchargements",
+    "settings": "Réglages",
+    "account": {
+      "none": "Aucun serveur",
+      "hint": "Ajoutez-en un pour voir ses applications",
+      "add": "Ajouter un serveur"
+    }
+  },
+  "accounts": {
+    "title": "Serveurs",
+    "empty": {
+      "headline": "Ajouter un serveur",
+      "text": "La connexion à plusieurs serveurs, et le changement d'organisation sans déconnexion, arrivent dans la prochaine version."
+    }
+  },
+  "downloads": {
+    "title": "Téléchargements",
+    "empty": {
+      "headline": "Aucun téléchargement",
+      "text": "Les builds téléchargés restent ici, vérifiés, jusqu'à leur installation ou leur suppression. Installer ne retélécharge jamais."
+    }
+  },
+  "inbox": {
+    "title": "Notifications",
+    "empty": {
+      "headline": "Rien de nouveau",
+      "text": "Nouveaux builds, livraisons, erreurs et signalements de vos applications arriveront ici."
+    }
+  },
+  "settings": {
+    "title": "Réglages",
+    "appearance": "Apparence",
+    "general": "Général",
+    "language": "Langue",
+    "languages": {
+      "en": "English",
+      "fr": "Français",
+      "ar-DZ": "العربية"
+    },
+    "mode": {
+      "label": "Thème",
+      "system": "Système",
+      "light": "Clair",
+      "dark": "Sombre"
+    },
+    "contrast": {
+      "label": "Contraste",
+      "standard": "Standard",
+      "medium": "Moyen",
+      "high": "Élevé"
+    },
+    "motion": {
+      "label": "Animations",
+      "note": "Réduites : les fondus et changements de forme restent, les déplacements et rebonds disparaissent.",
+      "system": "Système",
+      "reduced": "Réduites",
+      "full": "Complètes"
+    },
+    "advanced": {
+      "title": "Avancé",
+      "summary": "Aperçu par rôle, stockage"
+    },
+    "about": {
+      "title": "À propos",
+      "version": "Version",
+      "platform": "Plateforme"
+    },
+    "role": {
+      "title": "Voir l'application en tant que",
+      "explain": "Change ce que ce téléphone affiche, pas ce que le serveur autorise. Une action au-dessus de votre vrai rôle est refusée par le serveur, et chaque écran signale le rôle choisi tant qu'il est actif.",
+      "server": "Mon vrai rôle",
+      "serverIs": "Le serveur accorde {role}",
+      "serverUnknown": "Connu une fois une application choisie",
+      "describe": {
+        "viewer": "Consulte builds, canaux et sessions. Ne modifie rien.",
+        "tester": "Installe des builds sur ce téléphone et signale les problèmes.",
+        "developer": "Livre en dev et staging, traite les erreurs, enregistre des sessions.",
+        "admin": "Tout, y compris la livraison en production et les réglages de l'application."
+      }
+    },
+    "storage": {
+      "title": "Stockage",
+      "engine": "Moteur de base de données",
+      "notDurable": "Le stockage n'est pas persistant"
+    }
+  }
+}

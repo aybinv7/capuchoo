@@ -1,0 +1,35 @@
+/*
+ * Bench depth. CapuBridge raises a surface with a one-pixel highlight on its edges rather than a
+ * drop shadow, so a panel reads as machined into the screen instead of floating above it. M3 keeps
+ * its tonal container ladder; the bevel only adds the edge, and shadows stay for what truly floats.
+ * Built from `on-surface`, so it follows mode and contrast without a value of its own.
+ */
+@layer theme {
+  :root {
+    --app-bevel-edge: color-mix(in oklab, var(--md-sys-color-on-surface) 6%, transparent);
+    --app-bevel-strong-edge: color-mix(in oklab, var(--md-sys-color-on-surface) 11%, transparent);
+    --app-bevel: inset 0 1px 0 0 var(--app-bevel-edge), inset 0 0 0 1px var(--app-bevel-edge);
+    --app-bevel-strong:
+      inset 0 1px 0 0 var(--app-bevel-strong-edge), inset 0 0 0 1px var(--app-bevel-edge);
+    --app-cut: inset 0 1px 2px 0 color-mix(in oklab, var(--md-sys-color-shadow) 35%, transparent);
+  }
+}
+
+@utility bevel {
+  box-shadow: var(--app-bevel);
+}
+
+@utility bevel-strong {
+  box-shadow: var(--app-bevel-strong);
+}
+
+@utility cut {
+  box-shadow: var(--app-cut);
+}
+
+/* Identifiers, versions, hashes: Plex Mono with figures that line up in a column. */
+@utility mono {
+  font-family: var(--app-typeface-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
