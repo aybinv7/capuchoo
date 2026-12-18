@@ -663,6 +663,9 @@ importers:
       '@capacitor/core':
         specifier: 'catalog:'
         version: 8.5.0
+      '@capacitor/device':
+        specifier: 'catalog:'
+        version: 8.0.3(@capacitor/core@8.5.0)
       '@capacitor/haptics':
         specifier: ^8.0.2
         version: 8.0.2(@capacitor/core@8.5.0)
@@ -681,12 +684,21 @@ importers:
       '@capacitor/status-bar':
         specifier: ^8.0.0
         version: 8.0.3(@capacitor/core@8.5.0)
+      '@capgo/capacitor-updater':
+        specifier: 'catalog:'
+        version: 8.51.13(@capacitor/core@8.5.0)
       '@capuchoo/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@capuchoo/recorder':
+        specifier: workspace:*
+        version: link:../../packages/recorder
       '@capuchoo/replay':
         specifier: workspace:*
         version: link:../../packages/replay
+      '@capuchoo/updater':
+        specifier: workspace:*
+        version: link:../../packages/updater
       '@cavulsqa/m3e':
         specifier: ^1.6.4
         version: 1.6.4

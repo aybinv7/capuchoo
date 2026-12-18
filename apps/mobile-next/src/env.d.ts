@@ -34,6 +34,8 @@ interface ImportMetaEnv {
   readonly VITE_STORAGE_ENGINE?: string;
   readonly VITE_PRAGMA_PROFILE?: "safe" | "fast";
   readonly VITE_DEFAULT_ENDPOINT?: string;
+  readonly VITE_UPDATE_API_URL?: string;
+  readonly VITE_UPDATE_CHANNEL?: string;
 }
 
 interface ImportMeta {

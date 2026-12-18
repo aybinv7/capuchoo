@@ -1,6 +1,6 @@
 # Capuchoo mobile, rewritten (`apps/mobile-next`)
 
-Status: **Phases 0-1 on a device, Phases 2-6 in code.** Installed beside the old app on a Xiaomi
+Status: **Phases 0-1 on a device, Phases 2-7 in code.** Installed beside the old app on a Xiaomi
 (debug builds are `com.ayb.capuchoo.next`, "Capuchoo Next"), live-reloading; the shell, sign-in
 screen and bottom bar have been seen there, signing in against a real server has worked, and the
 Builds, Channels, Downloads, inbox, Overview, Errors and Sessions screens - replay included - have
@@ -147,6 +147,24 @@ Leaving the Assist page ends the session.
 The Capuchoo app ships through Capuchoo: `@capuchoo/updater` for its own updates and
 `@capuchoo/recorder` for its own sessions, so "report a problem" works inside Capuchoo itself.
 
+As built in Phase 7, waiting only on configuration:
+
+- **Off until configured.** `VITE_UPDATE_API_URL` and `VITE_UPDATE_CHANNEL` in a flavour's
+  `build/<env>/.env.<env>` turn it on; with either missing, `capacitor.config.ts` switches the Capgo
+  plugin off explicitly (`autoUpdate: false`, empty URLs) - its defaults would otherwise check and
+  report to `plugin.capgo.app` - and neither the updater nor the recorder is loaded.
+- **Web bundles** come through the updater and are offered as a restart.
+- **Native versions** are not downloaded by the updater. Capuchoo already installs APKs with its own
+  PackageInstaller path and library, so the offer opens Capuchoo's own Builds on whichever signed-in
+  server lists its bundle id; the updater's four native-path plugins are not installed.
+- **The recorder** records nothing until that server's rules ask. One phone holds several servers'
+  and organizations' data while recordings go to one server, so the database is never recorded,
+  every input is masked, and `/api/auth/*` is skipped. It loads lazily, and `notifyAppReady()` stays
+  first in `main.ts`.
+- **To turn it on:** register Capuchoo's bundle id as an app on the server with a channel, set the
+  two variables for the flavour, `vp run -r build` (Capacitor loads the updater's built config
+  helper), then `cap sync`.
+
 ## Navigation (draft)
 
 Inspired by the Claude mobile app: a drawer for context, a top bar for where you are, a bottom bar
@@ -225,7 +243,7 @@ wrong name.
 | 4   | Inbox + FCM (in code)      | Server push endpoints and fan-out; system notifications deep-link               |
 | 5   | Stats, errors (in code)    | Replay plays a real session on a phone; reports listed with notes               |
 | 6   | Live, assist (in code)     | Watch a live device; assist with consent                                        |
-| 7   | Dogfooding                 | Capuchoo updates and records itself                                             |
+| 7   | Dogfooding (in code)       | Capuchoo updates and records itself                                             |
 | 8   | Swap                       | Parity confirmed on a device; `apps/mobile` removed                             |
 
 Each phase is verified on an Android device before the next starts.

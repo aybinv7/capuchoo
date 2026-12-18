@@ -671,5 +671,15 @@
       "rateLimited": "تمهّل: أوامر كثيرة."
     },
     "keep": "متابعة"
+  },
+  "selfUpdate": {
+    "bundle": "Capuchoo {version} جاهز",
+    "restart": "إعادة التشغيل",
+    "native": "Capuchoo {version} متوفر",
+    "openBuilds": "فتح الإصدارات",
+    "requiredTitle": "تحديث Capuchoo",
+    "requiredText": "Capuchoo {version} مطلوب. ثبّته من إصدارات Capuchoo نفسها.",
+    "later": "لاحقًا",
+    "notListed": "Capuchoo ليس ضمن تطبيقاتك على أي خادم مسجَّل."
   }
 }

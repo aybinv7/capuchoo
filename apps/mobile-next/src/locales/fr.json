@@ -671,5 +671,15 @@
       "rateLimited": "Ralentissez : trop de commandes."
     },
     "keep": "Continuer"
+  },
+  "selfUpdate": {
+    "bundle": "Capuchoo {version} est prêt",
+    "restart": "Redémarrer",
+    "native": "Capuchoo {version} est disponible",
+    "openBuilds": "Ouvrir les builds",
+    "requiredTitle": "Mettre à jour Capuchoo",
+    "requiredText": "Capuchoo {version} est requis. Installez-le depuis les builds de Capuchoo.",
+    "later": "Plus tard",
+    "notListed": "Capuchoo ne fait partie de vos apps sur aucun serveur connecté."
   }
 }

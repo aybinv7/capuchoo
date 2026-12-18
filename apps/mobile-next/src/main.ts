@@ -8,7 +8,9 @@ import "@fontsource/ibm-plex-mono/500.css";
 import "./assets/css/app.css";
 import "./assets/css/m3e.css";
 
+import { notifyAppReady } from "@capuchoo/updater";
 import App from "./App.vue";
+import { selfUpdates } from "./app/selfUpdate.config";
 import { i18n } from "./plugins/i18n.plugin";
 import { m3e } from "./plugins/m3e.plugin";
 import { renderBootstrapError } from "./plugins/bootstrapError";
@@ -41,4 +43,9 @@ async function bootstrap(): Promise<void> {
   app.mount("#app");
 }
 
+void notifyAppReady();
+if (selfUpdates.enabled)
+  void import("./plugins/recorder.plugin")
+    .then((plugin) => plugin.startRecorder())
+    .catch((error: unknown) => console.warn("[recorder] could not start", error));
 void bootstrap();

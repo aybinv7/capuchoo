@@ -123,6 +123,7 @@ declare global {
   const reactiveOmit: typeof import('@vueuse/core').reactiveOmit
   const reactivePick: typeof import('@vueuse/core').reactivePick
   const readonly: typeof import('vue').readonly
+  const recorder: typeof import('./src/plugins/recorder.plugin').recorder
   const reducedMotionOverride: typeof import('./src/shared/utils/theme/themeSettings').reducedMotionOverride
   const ref: typeof import('vue').ref
   const refAutoReset: typeof import('@vueuse/core').refAutoReset
@@ -139,6 +140,7 @@ declare global {
   const shallowReadonly: typeof import('vue').shallowReadonly
   const shallowRef: typeof import('vue').shallowRef
   const sqlitePlugin: typeof import('./src/plugins/sqlite.plugin').sqlitePlugin
+  const startRecorder: typeof import('./src/plugins/recorder.plugin').startRecorder
   const startTheme: typeof import('./src/shared/composables/theme/useThemeSettings').startTheme
   const syncRef: typeof import('@vueuse/core').syncRef
   const syncRefs: typeof import('@vueuse/core').syncRefs
@@ -613,6 +615,7 @@ declare module 'vue' {
     readonly shallowReadonly: UnwrapRef<typeof import('vue')['shallowReadonly']>
     readonly shallowRef: UnwrapRef<typeof import('vue')['shallowRef']>
     readonly sqlitePlugin: UnwrapRef<typeof import('./src/plugins/sqlite.plugin')['sqlitePlugin']>
+    readonly startRecorder: UnwrapRef<typeof import('./src/plugins/recorder.plugin')['startRecorder']>
     readonly startTheme: UnwrapRef<typeof import('./src/shared/composables/theme/useThemeSettings')['startTheme']>
     readonly syncRef: UnwrapRef<typeof import('@vueuse/core')['syncRef']>
     readonly syncRefs: UnwrapRef<typeof import('@vueuse/core')['syncRefs']>

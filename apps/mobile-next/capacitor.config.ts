@@ -1,4 +1,5 @@
 import type { CapacitorConfig } from "@capacitor/cli";
+import { capuchooUpdaterConfig } from "@capuchoo/updater/capacitor";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
@@ -35,6 +36,18 @@ function liveReloadUrl(): string | undefined {
   return `${scheme}://${host}:${port}`;
 }
 
+/**
+ * Capuchoo updates itself through Capuchoo once a flavour names its server and channel. Until then
+ * the plugin is switched off explicitly: left unconfigured it would check for updates and report
+ * statistics to Capgo's own cloud, because those are its defaults.
+ */
+function updaterConfig() {
+  const apiUrl = process.env.VITE_UPDATE_API_URL;
+  const channel = process.env.VITE_UPDATE_CHANNEL;
+  if (apiUrl?.trim() && channel?.trim()) return capuchooUpdaterConfig({ apiUrl, channel });
+  return { autoUpdate: false, updateUrl: "", statsUrl: "", channelUrl: "" };
+}
+
 const config: CapacitorConfig = {
   appId: process.env.VITE_APP_ID || "com.ayb.capuchoo",
   appName: process.env.VITE_APP_NAME || "Capuchoo",
@@ -47,6 +60,7 @@ const config: CapacitorConfig = {
     SplashScreen: { launchAutoHide: false },
     Keyboard: { resizeOnFullScreen: true },
     CapacitorSQLite: { androidIsEncryption: false },
+    CapacitorUpdater: updaterConfig(),
   },
 };
 

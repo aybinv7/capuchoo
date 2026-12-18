@@ -74,6 +74,7 @@ import { useDownloadHandler } from "@/shell/composables/useDownloadHandler";
 import { useInboxHandler } from "@/shell/composables/useInboxHandler";
 import { useInsightSyncHandler } from "@/shell/composables/useInsightSyncHandler";
 import { usePushHandler } from "@/shell/composables/usePushHandler";
+import { useSelfUpdateHandler } from "@/shell/composables/useSelfUpdateHandler";
 import { useWorkspaceResolver } from "@/shell/composables/useWorkspaceResolver";
 
 const { t } = useI18n();
@@ -91,6 +92,7 @@ useDownloadHandler();
 useInboxHandler();
 useInsightSyncHandler();
 usePushHandler();
+useSelfUpdateHandler();
 
 function notificationsMore(count: number) {
   return t("shell.notificationsMore", { count }, count);

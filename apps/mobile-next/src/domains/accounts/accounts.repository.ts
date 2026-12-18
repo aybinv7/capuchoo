@@ -160,6 +160,20 @@ export async function findApp(
  * The accounts that reach an app id, the preferred one first. A push names an app, not a server,
  * and the same server signed in twice reaches the same app through two accounts.
  */
+/** Apps registered under a bundle identifier on any signed-in server, the preferred account first. */
+export function findAppsByBundle(
+  db: Kysely<Database>,
+  bundleId: string,
+  preferAccountId: string | null,
+): Promise<App[]> {
+  return db
+    .selectFrom("app")
+    .selectAll()
+    .where("bundle_id", "=", bundleId)
+    .orderBy((eb) => eb("account_id", "=", preferAccountId ?? ""), "desc")
+    .execute();
+}
+
 export function findAppAnywhere(
   db: Kysely<Database>,
   appId: string,
