@@ -227,4 +227,94 @@ export const migrations: MigrationSet = {
         .execute();
     },
   },
+  "005_insights": {
+    up: async (db) => {
+      const owned = (name: string) =>
+        db.schema
+          .createTable(name)
+          .addColumn("account_id", "text", (col) =>
+            col.notNull().references("account.id").onDelete("cascade"),
+          )
+          .addColumn("app_id", "text", (col) => col.notNull());
+
+      await owned("recording_stats")
+        .addColumn("days", "integer", (col) => col.notNull())
+        .addColumn("sessions", "integer", (col) => col.notNull())
+        .addColumn("error_sessions", "integer", (col) => col.notNull())
+        .addColumn("reports", "integer", (col) => col.notNull())
+        .addColumn("devices", "integer", (col) => col.notNull())
+        .addColumn("live_now", "integer", (col) => col.notNull())
+        .addColumn("error_rate", "real")
+        .addColumn("avg_duration_ms", "integer")
+        .addColumn("issues_open", "integer", (col) => col.notNull())
+        .addColumn("issues_regressed", "integer", (col) => col.notNull())
+        .addColumn("issues_new", "integer", (col) => col.notNull())
+        .addColumn("recorders_total", "integer", (col) => col.notNull())
+        .addColumn("recorders_online", "integer", (col) => col.notNull())
+        .addColumn("daily", "text", (col) => col.notNull().defaultTo("[]"))
+        .addColumn("versions", "text", (col) => col.notNull().defaultTo("[]"))
+        .addColumn("synced_at", "text", (col) => col.notNull())
+        .addPrimaryKeyConstraint("recording_stats_pk", ["account_id", "app_id"])
+        .execute();
+
+      await owned("issue")
+        .addColumn("id", "text", (col) => col.notNull())
+        .addColumn("message", "text", (col) => col.notNull())
+        .addColumn("frame", "text")
+        .addColumn("status", "text", (col) => col.notNull())
+        .addColumn("occurrences", "integer", (col) => col.notNull())
+        .addColumn("sessions", "integer", (col) => col.notNull())
+        .addColumn("devices", "integer", (col) => col.notNull())
+        .addColumn("first_version", "text")
+        .addColumn("last_version", "text")
+        .addColumn("first_seen", "text", (col) => col.notNull())
+        .addColumn("last_seen", "text", (col) => col.notNull())
+        .addColumn("resolved_at", "text")
+        .addPrimaryKeyConstraint("issue_pk", ["account_id", "id"])
+        .execute();
+      await db.schema
+        .createIndex("issue_by_app")
+        .on("issue")
+        .columns(["account_id", "app_id", "last_seen"])
+        .execute();
+
+      await owned("recording")
+        .addColumn("id", "text", (col) => col.notNull())
+        .addColumn("device_id", "text", (col) => col.notNull())
+        .addColumn("platform", "text", (col) => col.notNull())
+        .addColumn("version_name", "text")
+        .addColumn("version_code", "integer")
+        .addColumn("channel", "text")
+        .addColumn("start", "text", (col) => col.notNull())
+        .addColumn("note", "text")
+        .addColumn("device", "text", (col) => col.notNull().defaultTo("{}"))
+        .addColumn("started_at", "text", (col) => col.notNull())
+        .addColumn("ended_at", "text", (col) => col.notNull())
+        .addColumn("duration_ms", "integer", (col) => col.notNull())
+        .addColumn("segment_count", "integer", (col) => col.notNull())
+        .addColumn("size_bytes", "integer", (col) => col.notNull())
+        .addColumn("error_count", "integer", (col) => col.notNull())
+        .addColumn("finished", "integer", (col) => col.notNull())
+        .addColumn("live", "integer", (col) => col.notNull())
+        .addPrimaryKeyConstraint("recording_pk", ["account_id", "id"])
+        .execute();
+      await db.schema
+        .createIndex("recording_by_app")
+        .on("recording")
+        .columns(["account_id", "app_id", "started_at"])
+        .execute();
+
+      await owned("issue_session")
+        .addColumn("issue_id", "text", (col) => col.notNull())
+        .addColumn("session_id", "text", (col) => col.notNull())
+        .addColumn("device_id", "text", (col) => col.notNull())
+        .addColumn("version_name", "text")
+        .addColumn("note", "text")
+        .addColumn("started_at", "text", (col) => col.notNull())
+        .addColumn("offset_ms", "integer", (col) => col.notNull())
+        .addColumn("occurrences", "integer", (col) => col.notNull())
+        .addPrimaryKeyConstraint("issue_session_pk", ["account_id", "issue_id", "session_id"])
+        .execute();
+    },
+  },
 };

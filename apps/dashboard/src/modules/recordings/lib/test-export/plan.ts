@@ -1,6 +1,6 @@
 import type { StepTarget } from "@capuchoo/core";
 import type { Lanes, NetworkLaneEntry } from "../../types/recordings.types";
-import { targetName } from "../steps";
+import { targetName } from "@capuchoo/replay";
 
 export type PlanStep =
   | { kind: "visit"; t: number; url: string }

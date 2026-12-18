@@ -12,7 +12,7 @@ import {
 import { Toggle } from "@/components/ui/toggle";
 import { cn } from "@/lib/utils";
 import { formatOffset } from "../../lib/activity";
-import { changeKey } from "../../lib/changeset";
+import { changeKey } from "@capuchoo/replay";
 import { tableAt } from "../../lib/db-model";
 import {
   busiestTable,

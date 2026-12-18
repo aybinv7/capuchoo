@@ -1,7 +1,6 @@
 import type { SafeArea } from "@capuchoo/core";
 import { computed, ref, watch, type Ref } from "vue";
-import { rewriteReplayEvent, type AssetMap } from "../lib/asset-rewrite";
-import { keepReplayEvent } from "../lib/replay-filter";
+import { keepReplayEvent, rewriteReplayEvent, type AssetMap } from "@capuchoo/replay";
 import type { Lanes } from "../types/recordings.types";
 import { useLiveWatch } from "./useLiveWatch";
 

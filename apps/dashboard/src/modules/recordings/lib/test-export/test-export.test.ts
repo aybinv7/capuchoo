@@ -1,7 +1,6 @@
 import type { RecordedStep, StepTarget } from "@capuchoo/core";
 import { describe, expect, it } from "vite-plus/test";
-import { emptyLanes } from "../lanes";
-import { stepLabel } from "../steps";
+import { emptyLanes, stepLabel } from "@capuchoo/replay";
 import type { Lanes, NetworkLaneEntry } from "../../types/recordings.types";
 import { toCapubridge } from "./capubridge";
 import { toChromeRecorder } from "./chrome-recorder";

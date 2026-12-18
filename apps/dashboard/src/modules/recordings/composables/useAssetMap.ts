@@ -1,6 +1,6 @@
 import type { SafeArea } from "@capuchoo/core";
 import { onScopeDispose, ref, shallowRef, watch, type Ref } from "vue";
-import { rewriteCss, type AssetMap } from "../lib/asset-rewrite";
+import { rewriteCss, type AssetMap } from "@capuchoo/replay";
 import { assetUrl, fetchAssetText } from "../services/recordings.service";
 import type { RecordingAsset } from "../types/recordings.types";
 

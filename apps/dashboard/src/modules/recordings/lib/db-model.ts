@@ -1,4 +1,4 @@
-import type { ChangeValue, DecodedChange } from "./changeset";
+import type { ChangeValue, DecodedChange } from "@capuchoo/replay";
 import type { DatabaseLaneEntry, DatabaseSnapshot } from "../types/recordings.types";
 
 export type RowStatus = "baseline" | "inserted" | "updated" | "deleted";

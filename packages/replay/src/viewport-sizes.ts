@@ -1,4 +1,4 @@
-import type { Lanes } from "../types/recordings.types";
+import type { Lanes } from "./types";
 
 type ReplayEvent = Lanes["replay"][number];
 

@@ -114,6 +114,8 @@ export interface SessionListQuery {
   deviceUuid?: string | undefined;
   version?: string | undefined;
   withErrors?: boolean | undefined;
+  /** Only problem reports: sessions someone sent with a note. */
+  withNotes?: boolean | undefined;
   start?: string | undefined;
   /** Cursor: sessions started strictly before this one. */
   before?: { startedAt: Date; id: string } | undefined;
@@ -129,6 +131,7 @@ export function listSessions(db: Db, query: SessionListQuery): Promise<Recording
   if (query.deviceUuid) builder = builder.where("device_uuid", "=", query.deviceUuid);
   if (query.version) builder = builder.where("version_name", "=", query.version);
   if (query.withErrors) builder = builder.where("error_count", ">", 0);
+  if (query.withNotes) builder = builder.where("note", "is not", null);
   if (query.start) builder = builder.where("start", "=", query.start);
   if (query.before) {
     const { startedAt, id } = query.before;

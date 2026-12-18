@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { cn } from "@/lib/utils";
-import { changeKey, type DecodedChange } from "../../lib/changeset";
+import { changeKey, type DecodedChange } from "@capuchoo/replay";
 import { stateAt } from "../../lib/db-state";
 import { columnNames, displayValue } from "../../lib/display";
 import type {

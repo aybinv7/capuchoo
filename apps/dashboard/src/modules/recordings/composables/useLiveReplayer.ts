@@ -2,11 +2,14 @@ import type { AssistAnchor, SafeArea } from "@capuchoo/core";
 import { useResizeObserver } from "@vueuse/core";
 import { onScopeDispose, ref, shallowRef, type Ref } from "vue";
 import type { Replayer as ReplayerType } from "@rrweb/replay";
-import { rewriteReplayEvent, type AssetMap } from "../lib/asset-rewrite";
+import {
+  keepReplayEvent,
+  REPLAY_STYLE_RULES,
+  rewriteReplayEvent,
+  sizeOf,
+  type AssetMap,
+} from "@capuchoo/replay";
 import { anchorAt } from "../lib/assist-coordinates";
-import { REPLAY_STYLE_RULES } from "../lib/replay-style";
-import { keepReplayEvent } from "../lib/replay-filter";
-import { sizeOf } from "../lib/viewport-sizes";
 import type { Lanes } from "../types/recordings.types";
 
 type ReplayEvent = Lanes["replay"][number];

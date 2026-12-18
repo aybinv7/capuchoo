@@ -348,6 +348,26 @@ describe("recording segments", () => {
     expect(secondPage.next_cursor).toBeNull();
   });
 
+  it("lists only problem reports when asked", async () => {
+    await postSegment(0);
+    const other = "0190a8d2-7c1e-7b3a-9f00-000000000003";
+    await postSegment(0, {
+      session: { sessionId: other, startedAt: STARTED + 1, note: null, start: "error" },
+      segment: { sessionId: other },
+    });
+
+    const all = await (
+      await ctx.request(`/api/apps/${appId}/recordings`, { token: owner.token })
+    ).json();
+    const reports = await (
+      await ctx.request(`/api/apps/${appId}/recordings?reports=true`, { token: owner.token })
+    ).json();
+    expect(all.sessions).toHaveLength(2);
+    expect(reports.sessions.map((session: { note: string }) => session.note)).toEqual([
+      "order stuck",
+    ]);
+  });
+
   it("refuses a body that is not gzip, a bad header, and another device's session", async () => {
     expect((await postSegment(0, { body: "plain text" })).status).toBe(400);
     const noHeader = await ctx.request("/api/recording/segments", {

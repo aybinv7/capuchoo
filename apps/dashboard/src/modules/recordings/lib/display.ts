@@ -1,4 +1,4 @@
-import type { ChangeValue } from "./changeset";
+import type { ChangeValue } from "@capuchoo/replay";
 
 const MAX_PRETTY = 200_000;
 

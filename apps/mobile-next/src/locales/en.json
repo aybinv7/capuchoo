@@ -41,7 +41,38 @@
     }
   },
   "overview": {
-    "empty": "Pick an app from the menu to see what it needs from you: builds to install, channels behind, errors that came back."
+    "empty": "Pick an app from the menu to see what it needs from you: builds to install, channels behind, errors that came back.",
+    "refresh": "Refresh overview",
+    "loading": "Loading the overview",
+    "use": "Use, last {days} days",
+    "delivery": "Updates, last {days} days",
+    "tiles": {
+      "sessions": "Sessions",
+      "devices": "{devices} devices",
+      "errorRate": "Sessions with errors",
+      "errorSessions": "{count} sessions",
+      "active": "Active today",
+      "success": "Install success",
+      "installs": "{installs} installs, {failures} failed"
+    },
+    "issues": "{open} open errors, {regressed} came back",
+    "reports": "No reports | {count} report | {count} reports",
+    "live": "{count} live now | {count} live now",
+    "daily": {
+      "label": "Sessions per day, last {days} days",
+      "clean": "Without errors",
+      "errors": "With errors"
+    },
+    "versions": {
+      "title": "By version",
+      "label": "Sessions with errors per version",
+      "rate": "Share of sessions with errors on {version}",
+      "supporting": "{sessions} sessions · {devices} devices"
+    },
+    "nothing": {
+      "headline": "Nothing yet",
+      "text": "Once phones check for updates or record sessions, how the app is doing shows here."
+    }
   },
   "builds": {
     "empty": "Builds for the app you pick, grouped by dev, staging and prod, with what is already downloaded or installed.",
@@ -131,12 +162,84 @@
     }
   },
   "sessions": {
-    "empty": "Recorded sessions and problem reports for the app you pick, ready to replay."
+    "empty": "Recorded sessions and problem reports for the app you pick, ready to replay.",
+    "filter": "Show",
+    "filters": {
+      "all": "All",
+      "errors": "With errors",
+      "reports": "Reports"
+    },
+    "refresh": "Refresh sessions",
+    "loading": "Loading sessions",
+    "live": "Live",
+    "errors": "No errors | {count} error | {count} errors",
+    "start": {
+      "error": "After an error",
+      "shake": "Shaken",
+      "manual": "Started by hand",
+      "app": "Started by the app",
+      "rule": "By a rule",
+      "live": "Live"
+    },
+    "none": {
+      "all": {
+        "headline": "No sessions yet",
+        "text": "Sessions appear when the recorder runs on a phone with this app."
+      },
+      "errors": {
+        "headline": "No session hit an error",
+        "text": "Among the latest sessions, none recorded an error."
+      },
+      "reports": {
+        "headline": "No problem reports",
+        "text": "When someone shakes the phone and describes a problem, it lands here with its replay."
+      }
+    }
   },
   "errors": {
     "notFoundTitle": "Not found",
     "notFound": "That screen does not exist.",
-    "empty": "Errors grouped by cause for the app you pick, with the sessions where they happened."
+    "empty": "Errors grouped by cause for the app you pick, with the sessions where they happened.",
+    "filter": "Show",
+    "unresolved": "Unresolved",
+    "resolvedTab": "Resolved",
+    "refresh": "Refresh errors",
+    "loading": "Loading errors",
+    "noMessage": "(no message)",
+    "counts": "{count} time on {devices} devices | {count} times on {devices} devices",
+    "status": {
+      "open": "Open",
+      "regressed": "Came back",
+      "resolved": "Resolved"
+    },
+    "none": {
+      "unresolved": {
+        "headline": "No open errors",
+        "text": "Nothing recorded has failed in a way that is still open."
+      },
+      "resolved": {
+        "headline": "Nothing resolved yet",
+        "text": "Errors you mark resolved move here, and back if they happen again."
+      }
+    },
+    "detailTitle": "Error",
+    "resolve": "Mark resolved",
+    "reopen": "Reopen",
+    "resolved": "Marked resolved",
+    "reopened": "Reopened",
+    "occurrences": "Times",
+    "sessions": "Sessions",
+    "devices": "Devices",
+    "firstSeen": "First seen",
+    "lastSeen": "Last seen",
+    "where": "Where it happened",
+    "noSessions": "No recorded session is left for this error.",
+    "retry": "Try again",
+    "times": "{count} times",
+    "gone": {
+      "headline": "Error not found",
+      "text": "It may have been removed, or it belongs to another app."
+    }
   },
   "drawer": {
     "label": "Menu",
@@ -466,5 +569,32 @@
   },
   "push": {
     "channel": "Releases and channels"
+  },
+  "replay": {
+    "title": "Session",
+    "preparing": "Preparing the replay",
+    "assets": "Loading images and styles",
+    "segment": "Loading part {current} of {total}",
+    "failed": "The player could not start",
+    "failedText": "The activity below still shows what happened.",
+    "loadFailed": "The session could not load",
+    "partial": "Part of the session could not load; what arrived still plays.",
+    "noScreen": "No screen recording",
+    "noScreenText": "Replay was off for this session. Its activity still shows.",
+    "hidden": "The app was in the background",
+    "hiddenText": "The screen was locked or another app was in front.",
+    "position": "Position",
+    "play": "Play",
+    "pause": "Pause",
+    "back": "Back 5 seconds",
+    "forward": "Forward 5 seconds",
+    "skipIdle": "Skip idle",
+    "note": "What they said",
+    "activity": "What happened",
+    "quiet": "No steps or failures recorded yet.",
+    "facts": "Details",
+    "device": "Device",
+    "build": "Build",
+    "recorded": "Recorded"
   }
 }

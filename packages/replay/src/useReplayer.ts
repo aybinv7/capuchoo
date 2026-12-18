@@ -1,9 +1,9 @@
 import { useResizeObserver } from "@vueuse/core";
 import { onScopeDispose, ref, shallowRef, type Ref } from "vue";
 import type { Replayer as ReplayerType } from "@rrweb/replay";
-import { REPLAY_STYLE_RULES } from "../lib/replay-style";
-import { dominantSize, insertSize, sizeAt, sizeOf, type SizeAt } from "../lib/viewport-sizes";
-import type { Lanes } from "../types/recordings.types";
+import { REPLAY_STYLE_RULES } from "./replay-style";
+import { dominantSize, insertSize, sizeAt, sizeOf, type SizeAt } from "./viewport-sizes";
+import type { Lanes } from "./types";
 
 type ReplayEvent = Lanes["replay"][number];
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { DecodedChange } from "./changeset";
+import type { DecodedChange } from "@capuchoo/replay";
 import { tableAt } from "./db-model";
 import { lastChangeAt } from "./db-tables";
 import type { DatabaseLaneEntry, DatabaseSnapshot } from "../types/recordings.types";

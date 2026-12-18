@@ -11,7 +11,7 @@ import type {
   PerfLaneEntry,
   StepLaneEntry,
   TelemetryLaneEntry,
-} from "../types/recordings.types";
+} from "./types";
 
 type Data = Record<string, unknown>;
 

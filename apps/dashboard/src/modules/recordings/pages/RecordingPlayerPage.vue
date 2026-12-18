@@ -28,7 +28,7 @@ import { useLiveScreenFeed } from "../composables/useLiveScreenFeed";
 import { useRecording } from "../composables/useRecording";
 import { useRecordingEvents } from "../composables/useRecordingEvents";
 import { usePlayerShortcuts } from "../composables/usePlayerShortcuts";
-import { useReplayer, useReplayerDisposal } from "../composables/useReplayer";
+import { useReplayer, useReplayerDisposal } from "@capuchoo/replay";
 import { useStageLayout } from "../composables/useStageLayout";
 import { bugReport, linkAt } from "../lib/bug-report";
 import { adjacentIssue, issuesOf } from "../lib/issues";

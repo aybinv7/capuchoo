@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { bugReport, linkAt } from "./bug-report";
 import { adjacentIssue, issuesOf } from "./issues";
-import { emptyLanes } from "./lanes";
+import { emptyLanes } from "@capuchoo/replay";
 import { rageTaps, recentTaps, tapsOf } from "./taps";
 import type { RecordingSession } from "../types/recordings.types";
 

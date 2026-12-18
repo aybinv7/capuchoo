@@ -41,7 +41,38 @@
     }
   },
   "overview": {
-    "empty": "Choisissez une application dans le menu pour voir ce qu'elle attend de vous : builds à installer, canaux en retard, erreurs revenues."
+    "empty": "Choisissez une application dans le menu pour voir ce qu'elle attend de vous : builds à installer, canaux en retard, erreurs revenues.",
+    "refresh": "Actualiser l'aperçu",
+    "loading": "Chargement de l'aperçu",
+    "use": "Utilisation, {days} derniers jours",
+    "delivery": "Mises à jour, {days} derniers jours",
+    "tiles": {
+      "sessions": "Sessions",
+      "devices": "{devices} appareils",
+      "errorRate": "Sessions avec erreurs",
+      "errorSessions": "{count} sessions",
+      "active": "Actifs aujourd'hui",
+      "success": "Installations réussies",
+      "installs": "{installs} installations, {failures} échecs"
+    },
+    "issues": "{open} erreurs ouvertes, {regressed} revenues",
+    "reports": "Aucun signalement | {count} signalement | {count} signalements",
+    "live": "{count} en direct | {count} en direct",
+    "daily": {
+      "label": "Sessions par jour, {days} derniers jours",
+      "clean": "Sans erreur",
+      "errors": "Avec erreurs"
+    },
+    "versions": {
+      "title": "Par version",
+      "label": "Sessions avec erreurs par version",
+      "rate": "Part des sessions avec erreurs sur {version}",
+      "supporting": "{sessions} sessions · {devices} appareils"
+    },
+    "nothing": {
+      "headline": "Rien pour l'instant",
+      "text": "Dès que des téléphones vérifient les mises à jour ou enregistrent des sessions, l'état de l'app s'affiche ici."
+    }
   },
   "builds": {
     "empty": "Les builds de l'application choisie, groupés par dev, staging et prod, avec ce qui est déjà téléchargé ou installé.",
@@ -131,12 +162,84 @@
     }
   },
   "sessions": {
-    "empty": "Les sessions enregistrées et les signalements de l'application choisie, prêts à être rejoués."
+    "empty": "Les sessions enregistrées et les signalements de l'application choisie, prêts à être rejoués.",
+    "filter": "Afficher",
+    "filters": {
+      "all": "Toutes",
+      "errors": "Avec erreurs",
+      "reports": "Signalements"
+    },
+    "refresh": "Actualiser les sessions",
+    "loading": "Chargement des sessions",
+    "live": "En direct",
+    "errors": "Aucune erreur | {count} erreur | {count} erreurs",
+    "start": {
+      "error": "Après une erreur",
+      "shake": "Secoué",
+      "manual": "Lancée à la main",
+      "app": "Lancée par l'app",
+      "rule": "Par une règle",
+      "live": "En direct"
+    },
+    "none": {
+      "all": {
+        "headline": "Aucune session",
+        "text": "Les sessions apparaissent quand l'enregistreur tourne sur un téléphone avec cette app."
+      },
+      "errors": {
+        "headline": "Aucune session en erreur",
+        "text": "Parmi les dernières sessions, aucune n'a enregistré d'erreur."
+      },
+      "reports": {
+        "headline": "Aucun signalement",
+        "text": "Quand quelqu'un secoue le téléphone et décrit un problème, il arrive ici avec son replay."
+      }
+    }
   },
   "errors": {
     "notFoundTitle": "Introuvable",
     "notFound": "Cet écran n'existe pas.",
-    "empty": "Les erreurs de l'application choisie, groupées par cause, avec les sessions où elles sont survenues."
+    "empty": "Les erreurs de l'application choisie, groupées par cause, avec les sessions où elles sont survenues.",
+    "filter": "Afficher",
+    "unresolved": "Non résolues",
+    "resolvedTab": "Résolues",
+    "refresh": "Actualiser les erreurs",
+    "loading": "Chargement des erreurs",
+    "noMessage": "(sans message)",
+    "counts": "{count} fois sur {devices} appareils | {count} fois sur {devices} appareils",
+    "status": {
+      "open": "Ouverte",
+      "regressed": "Revenue",
+      "resolved": "Résolue"
+    },
+    "none": {
+      "unresolved": {
+        "headline": "Aucune erreur ouverte",
+        "text": "Rien d'enregistré n'a échoué d'une façon encore ouverte."
+      },
+      "resolved": {
+        "headline": "Rien de résolu",
+        "text": "Les erreurs marquées résolues arrivent ici, et repartent si elles reviennent."
+      }
+    },
+    "detailTitle": "Erreur",
+    "resolve": "Marquer résolue",
+    "reopen": "Rouvrir",
+    "resolved": "Marquée résolue",
+    "reopened": "Rouverte",
+    "occurrences": "Fois",
+    "sessions": "Sessions",
+    "devices": "Appareils",
+    "firstSeen": "Vue la première fois",
+    "lastSeen": "Vue la dernière fois",
+    "where": "Où c'est arrivé",
+    "noSessions": "Aucune session enregistrée ne reste pour cette erreur.",
+    "retry": "Réessayer",
+    "times": "{count} fois",
+    "gone": {
+      "headline": "Erreur introuvable",
+      "text": "Elle a peut-être été supprimée, ou appartient à une autre app."
+    }
   },
   "drawer": {
     "label": "Menu",
@@ -466,5 +569,32 @@
   },
   "push": {
     "channel": "Versions et canaux"
+  },
+  "replay": {
+    "title": "Session",
+    "preparing": "Préparation du replay",
+    "assets": "Chargement des images et des styles",
+    "segment": "Chargement de la partie {current} sur {total}",
+    "failed": "Le lecteur n'a pas pu démarrer",
+    "failedText": "L'activité ci-dessous montre quand même ce qui s'est passé.",
+    "loadFailed": "La session n'a pas pu être chargée",
+    "partial": "Une partie de la session n'a pas pu être chargée ; ce qui est arrivé se lit quand même.",
+    "noScreen": "Pas d'enregistrement d'écran",
+    "noScreenText": "Le replay était désactivé pour cette session. Son activité reste visible.",
+    "hidden": "L'app était en arrière-plan",
+    "hiddenText": "L'écran était verrouillé ou une autre app était devant.",
+    "position": "Position",
+    "play": "Lire",
+    "pause": "Pause",
+    "back": "Reculer de 5 secondes",
+    "forward": "Avancer de 5 secondes",
+    "skipIdle": "Sauter l'inactivité",
+    "note": "Ce qui a été dit",
+    "activity": "Ce qui s'est passé",
+    "quiet": "Aucune étape ni aucun échec enregistré pour l'instant.",
+    "facts": "Détails",
+    "device": "Appareil",
+    "build": "Build",
+    "recorded": "Enregistrée"
   }
 }

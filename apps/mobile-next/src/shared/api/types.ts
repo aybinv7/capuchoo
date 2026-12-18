@@ -1,3 +1,4 @@
+import type { RecordingAsset, RecordingSegment } from "@capuchoo/replay";
 import type { AppRole } from "@capuchoo/core";
 import type { OrganizationRole } from "@/shared/database/schema";
 
@@ -144,4 +145,81 @@ export interface ServerNotification {
 export interface NotificationPreferences {
   push_available: boolean;
   kinds: Array<{ kind: string; min_role: string; push: boolean }>;
+}
+
+export interface RecordingStatsResponse {
+  days: number;
+  totals: {
+    sessions: number;
+    error_sessions: number;
+    reports: number;
+    devices: number;
+    bytes: number;
+    duration_ms: number;
+    live_now: number;
+    error_rate: number | null;
+    avg_duration_ms: number | null;
+  };
+  daily: Array<{ day: string; sessions: number; error_sessions: number; devices: number }>;
+  starts: Array<{ start: string; sessions: number }>;
+  versions: Array<{
+    version: string;
+    sessions: number;
+    error_sessions: number;
+    devices: number;
+    last_seen: string;
+  }>;
+  issues: { open: number; regressed: number; new: number };
+  recorders: { total: number; online: number; degraded: number; live_rules: number };
+}
+
+export interface ServerIssue {
+  id: string;
+  message: string;
+  frame: string | null;
+  status: "open" | "resolved" | "regressed";
+  occurrences: number;
+  sessions: number;
+  devices: number;
+  first_version: string | null;
+  last_version: string | null;
+  first_seen: string;
+  last_seen: string;
+  resolved_at: string | null;
+}
+
+export interface ServerRecording {
+  id: string;
+  device_id: string;
+  platform: string;
+  version_name: string | null;
+  version_code: number | null;
+  channel: string | null;
+  start: string;
+  note: string | null;
+  device: Record<string, unknown> | null;
+  started_at: string;
+  ended_at: string;
+  duration_ms: number;
+  segment_count: number;
+  size_bytes: number;
+  error_count: number;
+  finished: boolean;
+  live: boolean;
+}
+
+export interface ServerIssueSession {
+  id: string;
+  device_id: string;
+  version_name: string | null;
+  note: string | null;
+  started_at: string;
+  offset_ms: number;
+  occurrences: number;
+}
+
+export interface RecordingDetailResponse {
+  session: ServerRecording;
+  segments: RecordingSegment[];
+  assets: RecordingAsset[];
 }

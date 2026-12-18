@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@capuchoo/core": "workspace:^",
+    "@capuchoo/replay": "workspace:^",
     "@internationalized/date": "catalog:",
     "@jridgewell/trace-mapping": "catalog:",
     "@lucide/vue": "catalog:",

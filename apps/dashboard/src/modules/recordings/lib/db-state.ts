@@ -1,4 +1,4 @@
-import { changeKey, type ChangeValue } from "./changeset";
+import { changeKey, type ChangeValue } from "@capuchoo/replay";
 import type { DatabaseLaneEntry } from "../types/recordings.types";
 
 export interface RowState {

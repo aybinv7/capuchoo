@@ -76,7 +76,16 @@ export async function saveSnapshot(
         .execute();
 
     const kept = snapshot.apps.map((app) => app.id);
-    for (const table of ["app_stats", "bundle", "native_build", "channel"] as const) {
+    for (const table of [
+      "issue_session",
+      "issue",
+      "recording",
+      "recording_stats",
+      "app_stats",
+      "bundle",
+      "native_build",
+      "channel",
+    ] as const) {
       let stale = trx.deleteFrom(table).where("account_id", "=", accountId);
       if (kept.length > 0) stale = stale.where("app_id", "not in", kept);
       await stale.execute();
@@ -92,6 +101,10 @@ export async function markNeedsSignIn(db: Kysely<Database>, accountId: string): 
 export async function deleteAccount(db: Kysely<Database>, accountId: string): Promise<void> {
   await db.transaction().execute(async (trx) => {
     for (const table of [
+      "issue_session",
+      "issue",
+      "recording",
+      "recording_stats",
       "notification",
       "download",
       "channel_event",

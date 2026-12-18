@@ -1,0 +1,249 @@
+import { emptyLanes } from "@capuchoo/replay";
+import { describe, expect, test } from "vite-plus/test";
+import { deleteAccount, upsertAccount } from "../src/domains/accounts/accounts.repository.js";
+import {
+  toIssueSessions,
+  toIssues,
+  toRecordings,
+  toRecordingStats,
+} from "../src/domains/insights/insights.mappers.js";
+import {
+  findRecordingStats,
+  listIssues,
+  listIssueSessions,
+  listRecordings,
+  saveInsights,
+  saveIssueSessions,
+  setIssueStatus,
+  upsertRecording,
+} from "../src/domains/insights/insights.repository.js";
+import { buildActivity } from "../src/modules/sessions/composables/useSessionActivity.js";
+import { formatDuration } from "../src/shared/utils/format/format.js";
+import { migratedDatabase } from "./support/database.js";
+
+const AT = "2026-12-18T10:00:00.000Z";
+const ACCOUNT = "https://one.test#u1";
+const APP = "app1";
+
+const stats = {
+  days: 30,
+  totals: {
+    sessions: 10,
+    error_sessions: 2,
+    reports: 1,
+    devices: 4,
+    bytes: 1,
+    duration_ms: 1,
+    live_now: 0,
+    error_rate: 0.2,
+    avg_duration_ms: 5000,
+  },
+  daily: [{ day: "2026-12-17", sessions: 10, error_sessions: 2, devices: 4 }],
+  starts: [],
+  versions: [{ version: "1.2.0", sessions: 10, error_sessions: 2, devices: 4, last_seen: AT }],
+  issues: { open: 1, regressed: 1, new: 0 },
+  recorders: { total: 4, online: 2, degraded: 0, live_rules: 0 },
+};
+
+const issue = (id: string, status: "open" | "resolved" | "regressed", lastSeen = AT) => ({
+  id,
+  message: `boom ${id}`,
+  frame: null,
+  status,
+  occurrences: 3,
+  sessions: 2,
+  devices: 1,
+  first_version: "1.0.0",
+  last_version: "1.2.0",
+  first_seen: AT,
+  last_seen: lastSeen,
+  resolved_at: status === "resolved" ? AT : null,
+});
+
+const recording = (id: string, extra: Record<string, unknown> = {}) => ({
+  id,
+  device_id: "phone-1",
+  platform: "android",
+  version_name: "1.2.0",
+  version_code: 12,
+  channel: "prod",
+  start: "shake",
+  note: null,
+  device: { model: "Pixel" },
+  started_at: AT,
+  ended_at: AT,
+  duration_ms: 5000,
+  segment_count: 2,
+  size_bytes: 100,
+  error_count: 0,
+  finished: true,
+  live: false,
+  ...extra,
+});
+
+async function seeded() {
+  const db = await migratedDatabase();
+  await upsertAccount(
+    db,
+    { id: ACCOUNT, endpoint: "https://one.test", userId: "u1", email: "a@one.test" },
+    AT,
+  );
+  return db;
+}
+
+describe("insights repository", () => {
+  test("a sync replaces one app's stats, errors and sessions; a report seen twice is kept once", async () => {
+    const db = await seeded();
+    const insights = () => ({
+      stats: toRecordingStats(ACCOUNT, APP, stats, AT),
+      issues: toIssues(ACCOUNT, APP, [
+        issue("i1", "open"),
+        issue("i2", "regressed", "2026-12-18T11:00:00.000Z"),
+        issue("i3", "resolved"),
+      ]),
+      recordings: toRecordings(ACCOUNT, APP, [
+        [recording("r1"), recording("r2", { note: "stuck", error_count: 1 })],
+        [recording("r2", { note: "stuck", error_count: 1 })],
+      ]),
+    });
+    await saveInsights(db, ACCOUNT, APP, insights());
+    await saveInsights(db, ACCOUNT, APP, insights());
+
+    expect((await findRecordingStats(db, ACCOUNT, APP))?.error_rate).toBe(0.2);
+    expect((await listIssues(db, ACCOUNT, APP, "unresolved")).map((row) => row.id)).toEqual([
+      "i2",
+      "i1",
+    ]);
+    expect((await listIssues(db, ACCOUNT, APP, "resolved")).map((row) => row.id)).toEqual(["i3"]);
+    expect(await listRecordings(db, ACCOUNT, APP, "all")).toHaveLength(2);
+    expect((await listRecordings(db, ACCOUNT, APP, "reports")).map((row) => row.id)).toEqual([
+      "r2",
+    ]);
+    expect((await listRecordings(db, ACCOUNT, APP, "errors")).map((row) => row.id)).toEqual(["r2"]);
+  });
+
+  test("resolving moves an error between the lists, and reopening clears when", async () => {
+    const db = await seeded();
+    await saveInsights(db, ACCOUNT, APP, {
+      stats: toRecordingStats(ACCOUNT, APP, stats, AT),
+      issues: toIssues(ACCOUNT, APP, [issue("i1", "open")]),
+      recordings: [],
+    });
+    await setIssueStatus(db, ACCOUNT, "i1", "resolved", AT);
+    expect((await listIssues(db, ACCOUNT, APP, "resolved"))[0]?.resolved_at).toBe(AT);
+    await setIssueStatus(db, ACCOUNT, "i1", "open", AT);
+    expect((await listIssues(db, ACCOUNT, APP, "unresolved"))[0]?.resolved_at).toBeNull();
+  });
+
+  test("issue sessions and a recording opened from one are kept, and go with the account", async () => {
+    const db = await seeded();
+    await saveIssueSessions(
+      db,
+      ACCOUNT,
+      "i1",
+      toIssueSessions(ACCOUNT, APP, "i1", [
+        {
+          id: "r9",
+          device_id: "phone-2",
+          version_name: null,
+          note: null,
+          started_at: AT,
+          offset_ms: 1200,
+          occurrences: 2,
+        },
+      ]),
+    );
+    const [row] = toRecordings(ACCOUNT, APP, [[recording("r9")]]);
+    await upsertRecording(db, row!);
+    await upsertRecording(db, { ...row!, error_count: 4 });
+    expect((await listIssueSessions(db, ACCOUNT, "i1"))[0]?.offset_ms).toBe(1200);
+    expect((await listRecordings(db, ACCOUNT, APP, "errors"))[0]?.error_count).toBe(4);
+
+    await deleteAccount(db, ACCOUNT);
+    expect(await listIssueSessions(db, ACCOUNT, "i1")).toEqual([]);
+    expect(await listRecordings(db, ACCOUNT, APP, "all")).toEqual([]);
+  });
+
+  test("a blank note is not a report, and counts never go negative", () => {
+    const [row] = toRecordings(ACCOUNT, APP, [[recording("r1", { note: "  ", error_count: -3 })]]);
+    expect(row?.note).toBeNull();
+    expect(row?.error_count).toBe(0);
+  });
+});
+
+describe("session activity", () => {
+  test("keeps steps, routes, errors and failed requests in order, relative to the start", () => {
+    const lanes = emptyLanes();
+    const origin = 1_000_000;
+    lanes.console.push(
+      {
+        id: "c1",
+        t: origin + 300,
+        level: "error",
+        text: "boom\nat x",
+        stack: null,
+        site: "app.js:1",
+        source: "console",
+      },
+      {
+        id: "c2",
+        t: origin + 50,
+        level: "log",
+        text: "noise",
+        stack: null,
+        site: null,
+        source: "console",
+      },
+    );
+    lanes.network.push(
+      {
+        id: "n1",
+        t: origin + 200,
+        transport: "fetch",
+        method: "GET",
+        url: "/api/a",
+        status: 500,
+        duration: 1,
+        error: null,
+        traceId: null,
+        requestHeaders: {},
+        responseHeaders: {},
+        requestBody: null,
+        responseBody: null,
+        responseSize: null,
+      },
+      {
+        id: "n2",
+        t: origin + 210,
+        transport: "fetch",
+        method: "GET",
+        url: "/api/b",
+        status: 200,
+        duration: 1,
+        error: null,
+        traceId: null,
+        requestHeaders: {},
+        responseHeaders: {},
+        requestBody: null,
+        responseBody: null,
+        responseSize: null,
+      },
+    );
+    lanes.markers.push({ id: "m1", t: origin + 100, kind: "route", label: "/orders", data: {} });
+
+    expect(
+      buildActivity(lanes, origin).map((item) => [item.id, item.at, item.kind, item.title]),
+    ).toEqual([
+      ["m1", 100, "route", "/orders"],
+      ["n1", 200, "request", "GET /api/a"],
+      ["c1", 300, "error", "boom"],
+    ]);
+  });
+
+  test("formats durations as a timecode", () => {
+    expect(formatDuration(7000)).toBe("0:07");
+    expect(formatDuration(760_000)).toBe("12:40");
+    expect(formatDuration(3_723_000)).toBe("1:02:03");
+    expect(formatDuration(Number.NaN)).toBe("0:00");
+  });
+});

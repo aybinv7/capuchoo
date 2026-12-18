@@ -3,7 +3,7 @@ import { computed, useTemplateRef, watch } from "vue";
 import { cn } from "@/lib/utils";
 import { useVirtualRows } from "@/shared/composables/useVirtualRows";
 import { formatOffset } from "../../lib/activity";
-import { lastAtOrBefore } from "../../lib/lanes";
+import { lastAtOrBefore } from "@capuchoo/replay";
 
 const props = withDefaults(
   defineProps<{

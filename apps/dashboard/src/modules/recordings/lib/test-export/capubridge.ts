@@ -1,4 +1,4 @@
-import { targetName } from "../steps";
+import { targetName } from "@capuchoo/replay";
 import { bestCss } from "./locators";
 import type { ExportPlan, PlanStep } from "./plan";
 import type { ExportOptions, ExportResult } from "./types";

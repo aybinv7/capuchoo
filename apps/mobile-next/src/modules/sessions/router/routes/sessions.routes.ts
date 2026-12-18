@@ -7,6 +7,11 @@ const sessionsRoutes: Router.RouteParameters[] = [
     path: "/sessions/",
     async: lazyRoute(() => import("@/modules/sessions/views/SessionsView.vue")),
   },
+  {
+    name: "session-detail",
+    path: "/sessions/:id/",
+    async: lazyRoute(() => import("@/modules/sessions/views/SessionDetailView.vue")),
+  },
 ];
 
 export default sessionsRoutes;

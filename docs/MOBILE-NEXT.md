@@ -1,11 +1,12 @@
 # Capuchoo mobile, rewritten (`apps/mobile-next`)
 
-Status: **Phases 0-1 on a device, Phases 2-4 in code.** Installed beside the old app on a Xiaomi
+Status: **Phases 0-1 on a device, Phases 2-5 in code.** Installed beside the old app on a Xiaomi
 (debug builds are `com.ayb.capuchoo.next`, "Capuchoo Next"), live-reloading; the shell, sign-in
 screen and bottom bar have been seen there, signing in against a real server has worked, and the
-Builds, Channels, Downloads and inbox screens have not yet been seen with real data. Push waits on a
-Firebase project: `android/app/google-services.json` (gitignored) and the server's
-`FCM_SERVICE_ACCOUNT`. This records the decisions and the plan the rewrite follows.
+Builds, Channels, Downloads, inbox, Overview, Errors and Sessions screens - replay included - have
+not yet been seen with real data. Push waits on a Firebase project:
+`android/app/google-services.json` (gitignored) and the server's `FCM_SERVICE_ACCOUNT`. This records
+the decisions and the plan the rewrite follows.
 
 ## Decisions
 
@@ -192,6 +193,15 @@ exist depends on the role there. Push permission is asked from the inbox, never 
 build without `google-services.json` is detected natively before `register()`, which would otherwise
 crash the app.
 
+As built in Phase 5: the replay is the dashboard's, not CapuBridge's - CapuBridge plays its own
+`.capu` files, the dashboard plays this server's segments - extracted into `@capuchoo/replay` so the
+two apps run one engine. The phone fetches a recording's assets and segments through native HTTP
+(the replay frame cannot send the Bearer header), hands assets to the frame as blob URLs, and
+inflates a segment itself when the transport did not. Stats, grouped errors, the latest hundred
+sessions and the latest fifty reports sync per app into SQLite; an error's sessions sync when its
+page opens; segments are never stored. A report is a session with a note. An error's session opens
+three seconds before the error.
+
 Icons are Material Symbols Rounded, not CapuBridge's Lucide: they are the M3 set the components are
 drawn around, they have outlined and filled pairs for the selected state, and the build fails on a
 wrong name.
@@ -205,7 +215,7 @@ wrong name.
 | 2   | Builds, channels (in code) | App scope navigation; builds by flavour; deliver / rollback / pause             |
 | 3   | Downloads (in code)        | Library persists files; install and conflict reinstall never re-download        |
 | 4   | Inbox + FCM (in code)      | Server push endpoints and fan-out; system notifications deep-link               |
-| 5   | Stats, errors, sessions    | Replay plays a real session on a phone; reports listed with notes               |
+| 5   | Stats, errors (in code)    | Replay plays a real session on a phone; reports listed with notes               |
 | 6   | Live watch + assist        | Watch a live device; assist with consent                                        |
 | 7   | Dogfooding                 | Capuchoo updates and records itself                                             |
 | 8   | Swap                       | Parity confirmed on a device; `apps/mobile` removed                             |

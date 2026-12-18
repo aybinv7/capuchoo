@@ -7,6 +7,11 @@ const errorsRoutes: Router.RouteParameters[] = [
     path: "/errors/",
     async: lazyRoute(() => import("@/modules/errors/views/ErrorsView.vue")),
   },
+  {
+    name: "error-detail",
+    path: "/errors/:id/",
+    async: lazyRoute(() => import("@/modules/errors/views/IssueDetailView.vue")),
+  },
 ];
 
 export default errorsRoutes;

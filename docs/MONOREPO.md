@@ -12,6 +12,7 @@ capuchoo/
 │   ├── updater/        @capuchoo/updater       app-side runtime
 │   ├── cli/            @capuchoo/cli          build and publish releases
 │   ├── recorder/       @capuchoo/recorder     session recording, see RECORDING.md
+│   ├── replay/         @capuchoo/replay       session replay engine, private, shared by the dashboard and mobile app
 ├── apps/
 │   ├── dashboard/      @capuchoo/dashboard     release console, static site
 │   └── landing/        @capuchoo/landing       public landing page, static site

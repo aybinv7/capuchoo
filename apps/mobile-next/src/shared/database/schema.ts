@@ -176,6 +176,88 @@ export interface NotificationTable {
   read_at: string | null;
 }
 
+/** What session recording saw in one app over a window; lists are JSON, oldest day first. */
+export interface RecordingStatsTable {
+  account_id: string;
+  app_id: string;
+  days: number;
+  sessions: number;
+  error_sessions: number;
+  reports: number;
+  devices: number;
+  live_now: number;
+  error_rate: number | null;
+  avg_duration_ms: number | null;
+  issues_open: number;
+  issues_regressed: number;
+  issues_new: number;
+  recorders_total: number;
+  recorders_online: number;
+  /** JSON array of `{ day, sessions, error_sessions }`. */
+  daily: string;
+  /** JSON array of `{ version, sessions, error_sessions, devices }`, highest version first. */
+  versions: string;
+  synced_at: string;
+}
+
+export type IssueStatus = "open" | "resolved" | "regressed";
+
+/** An error grouped across sessions, as the server fingerprints it. */
+export interface IssueTable {
+  account_id: string;
+  id: string;
+  app_id: string;
+  message: string;
+  frame: string | null;
+  status: IssueStatus;
+  occurrences: number;
+  sessions: number;
+  devices: number;
+  first_version: string | null;
+  last_version: string | null;
+  first_seen: string;
+  last_seen: string;
+  resolved_at: string | null;
+}
+
+/** A recorded session; one with a note is a problem report. */
+export interface RecordingTable {
+  account_id: string;
+  id: string;
+  app_id: string;
+  device_id: string;
+  platform: string;
+  version_name: string | null;
+  version_code: number | null;
+  channel: string | null;
+  start: string;
+  note: string | null;
+  /** JSON object the recorder reported about the device: model, OS, screen. */
+  device: string;
+  started_at: string;
+  ended_at: string;
+  duration_ms: number;
+  segment_count: number;
+  size_bytes: number;
+  error_count: number;
+  finished: number;
+  live: number;
+}
+
+/** Where an issue happened: a session and how far into it. */
+export interface IssueSessionTable {
+  account_id: string;
+  app_id: string;
+  issue_id: string;
+  session_id: string;
+  device_id: string;
+  version_name: string | null;
+  note: string | null;
+  started_at: string;
+  offset_ms: number;
+  occurrences: number;
+}
+
 export interface Database {
   account: AccountTable;
   organization: OrganizationTable;
@@ -187,4 +269,8 @@ export interface Database {
   channel_event: ChannelEventTable;
   download: DownloadTable;
   notification: NotificationTable;
+  recording_stats: RecordingStatsTable;
+  issue: IssueTable;
+  recording: RecordingTable;
+  issue_session: IssueSessionTable;
 }

@@ -95,6 +95,7 @@ export function recordingRoutes(): Hono<AppEnv> {
       deviceUuid: deviceUuid || undefined,
       version: c.req.query("version")?.slice(0, 64) || undefined,
       withErrors: c.req.query("errors") === "true",
+      withNotes: c.req.query("reports") === "true",
       start: c.req.query("start")?.slice(0, 16) || undefined,
       before: parseCursor(c.req.query("before")),
       limit: limit + 1,

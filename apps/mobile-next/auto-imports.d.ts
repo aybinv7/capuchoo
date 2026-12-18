@@ -22,6 +22,7 @@ declare global {
   const TONE_CLASSES: typeof import('./src/shared/utils/tone').TONE_CLASSES
   const asyncComputed: typeof import('@vueuse/core').asyncComputed
   const autoResetRef: typeof import('@vueuse/core').autoResetRef
+  const buildActivity: typeof import('./src/modules/sessions/composables/useSessionActivity').buildActivity
   const clampCenter: typeof import('./src/shared/utils/navigation/tabLens').clampCenter
   const computed: typeof import('vue').computed
   const computedAsync: typeof import('@vueuse/core').computedAsync
@@ -56,6 +57,7 @@ declare global {
   const flavoursPresent: typeof import('./src/modules/releases/composables/useFlavours').flavoursPresent
   const formatBytes: typeof import('./src/shared/utils/format/format').formatBytes
   const formatCount: typeof import('./src/shared/utils/format/format').formatCount
+  const formatDuration: typeof import('./src/shared/utils/format/format').formatDuration
   const formatPercent: typeof import('./src/shared/utils/format/format').formatPercent
   const formatRelative: typeof import('./src/shared/utils/format/format').formatRelative
   const framework7Parameters: typeof import('./src/plugins/framework7.plugin').framework7Parameters
@@ -83,6 +85,7 @@ declare global {
   const isShallow: typeof import('vue').isShallow
   const lazyRoute: typeof import('./src/shared/utils/lazyRoute').lazyRoute
   const lensIntent: typeof import('./src/shared/utils/navigation/tabLens').lensIntent
+  const loadAssetBlobs: typeof import('./src/modules/sessions/composables/useAssetBlobs').loadAssetBlobs
   const m3e: typeof import('./src/plugins/m3e.plugin').m3e
   const makeDestructurable: typeof import('@vueuse/core').makeDestructurable
   const markRaw: typeof import('vue').markRaw
@@ -253,6 +256,8 @@ declare global {
   const useIntersectionObserver: typeof import('@vueuse/core').useIntersectionObserver
   const useInterval: typeof import('@vueuse/core').useInterval
   const useIntervalFn: typeof import('@vueuse/core').useIntervalFn
+  const useIssueDetail: typeof import('./src/modules/errors/composables/useIssueDetail').useIssueDetail
+  const useIssueList: typeof import('./src/modules/errors/composables/useIssueList').useIssueList
   const useKeyModifier: typeof import('@vueuse/core').useKeyModifier
   const useKeyboard: typeof import('./src/plugins/capacitor/useKeyboard').useKeyboard
   const useLanguagePicker: typeof import('./src/modules/settings/composables/useLanguagePicker').useLanguagePicker
@@ -281,6 +286,7 @@ declare global {
   const useObjectUrl: typeof import('@vueuse/core').useObjectUrl
   const useOffsetPagination: typeof import('@vueuse/core').useOffsetPagination
   const useOnline: typeof import('@vueuse/core').useOnline
+  const useOverview: typeof import('./src/modules/overview/composables/useOverview').useOverview
   const usePageLeave: typeof import('@vueuse/core').usePageLeave
   const useParallax: typeof import('@vueuse/core').useParallax
   const useParentElement: typeof import('@vueuse/core').useParentElement
@@ -309,6 +315,9 @@ declare global {
   const useScriptTag: typeof import('@vueuse/core').useScriptTag
   const useScroll: typeof import('@vueuse/core').useScroll
   const useScrollLock: typeof import('@vueuse/core').useScrollLock
+  const useSessionActivity: typeof import('./src/modules/sessions/composables/useSessionActivity').useSessionActivity
+  const useSessionList: typeof import('./src/modules/sessions/composables/useSessionList').useSessionList
+  const useSessionPlayback: typeof import('./src/modules/sessions/composables/useSessionPlayback').useSessionPlayback
   const useSessionStorage: typeof import('@vueuse/core').useSessionStorage
   const useShare: typeof import('@vueuse/core').useShare
   const useSignIn: typeof import('./src/modules/accounts/composables/useSignIn').useSignIn
@@ -428,6 +437,9 @@ declare global {
   export type { InboxItem, InboxDay } from './src/modules/inbox/composables/useInbox'
   import('./src/modules/inbox/composables/useInbox')
   // @ts-ignore
+  export type { DayCount, VersionCount } from './src/modules/overview/composables/useOverview'
+  import('./src/modules/overview/composables/useOverview')
+  // @ts-ignore
   export type { BuildKind } from './src/modules/releases/composables/useBuildDetail'
   import('./src/modules/releases/composables/useBuildDetail')
   // @ts-ignore
@@ -445,6 +457,12 @@ declare global {
   // @ts-ignore
   export type { ReleaseCatalog } from './src/modules/releases/composables/useReleaseCatalog'
   import('./src/modules/releases/composables/useReleaseCatalog')
+  // @ts-ignore
+  export type { ActivityKind, ActivityItem } from './src/modules/sessions/composables/useSessionActivity'
+  import('./src/modules/sessions/composables/useSessionActivity')
+  // @ts-ignore
+  export type { PlaybackPhase } from './src/modules/sessions/composables/useSessionPlayback'
+  import('./src/modules/sessions/composables/useSessionPlayback')
   // @ts-ignore
   export type { RoleOption } from './src/modules/settings/composables/useRoleSwitch'
   import('./src/modules/settings/composables/useRoleSwitch')
@@ -469,6 +487,7 @@ declare module 'vue' {
     readonly TONE_CLASSES: UnwrapRef<typeof import('./src/shared/utils/tone')['TONE_CLASSES']>
     readonly asyncComputed: UnwrapRef<typeof import('@vueuse/core')['asyncComputed']>
     readonly autoResetRef: UnwrapRef<typeof import('@vueuse/core')['autoResetRef']>
+    readonly buildActivity: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionActivity')['buildActivity']>
     readonly clampCenter: UnwrapRef<typeof import('./src/shared/utils/navigation/tabLens')['clampCenter']>
     readonly computed: UnwrapRef<typeof import('vue')['computed']>
     readonly computedAsync: UnwrapRef<typeof import('@vueuse/core')['computedAsync']>
@@ -502,6 +521,7 @@ declare module 'vue' {
     readonly flavoursPresent: UnwrapRef<typeof import('./src/modules/releases/composables/useFlavours')['flavoursPresent']>
     readonly formatBytes: UnwrapRef<typeof import('./src/shared/utils/format/format')['formatBytes']>
     readonly formatCount: UnwrapRef<typeof import('./src/shared/utils/format/format')['formatCount']>
+    readonly formatDuration: UnwrapRef<typeof import('./src/shared/utils/format/format')['formatDuration']>
     readonly formatPercent: UnwrapRef<typeof import('./src/shared/utils/format/format')['formatPercent']>
     readonly formatRelative: UnwrapRef<typeof import('./src/shared/utils/format/format')['formatRelative']>
     readonly framework7Parameters: UnwrapRef<typeof import('./src/plugins/framework7.plugin')['framework7Parameters']>
@@ -529,6 +549,7 @@ declare module 'vue' {
     readonly isShallow: UnwrapRef<typeof import('vue')['isShallow']>
     readonly lazyRoute: UnwrapRef<typeof import('./src/shared/utils/lazyRoute')['lazyRoute']>
     readonly lensIntent: UnwrapRef<typeof import('./src/shared/utils/navigation/tabLens')['lensIntent']>
+    readonly loadAssetBlobs: UnwrapRef<typeof import('./src/modules/sessions/composables/useAssetBlobs')['loadAssetBlobs']>
     readonly m3e: UnwrapRef<typeof import('./src/plugins/m3e.plugin')['m3e']>
     readonly makeDestructurable: UnwrapRef<typeof import('@vueuse/core')['makeDestructurable']>
     readonly markRaw: UnwrapRef<typeof import('vue')['markRaw']>
@@ -697,6 +718,8 @@ declare module 'vue' {
     readonly useIntersectionObserver: UnwrapRef<typeof import('@vueuse/core')['useIntersectionObserver']>
     readonly useInterval: UnwrapRef<typeof import('@vueuse/core')['useInterval']>
     readonly useIntervalFn: UnwrapRef<typeof import('@vueuse/core')['useIntervalFn']>
+    readonly useIssueDetail: UnwrapRef<typeof import('./src/modules/errors/composables/useIssueDetail')['useIssueDetail']>
+    readonly useIssueList: UnwrapRef<typeof import('./src/modules/errors/composables/useIssueList')['useIssueList']>
     readonly useKeyModifier: UnwrapRef<typeof import('@vueuse/core')['useKeyModifier']>
     readonly useKeyboard: UnwrapRef<typeof import('./src/plugins/capacitor/useKeyboard')['useKeyboard']>
     readonly useLanguagePicker: UnwrapRef<typeof import('./src/modules/settings/composables/useLanguagePicker')['useLanguagePicker']>
@@ -725,6 +748,7 @@ declare module 'vue' {
     readonly useObjectUrl: UnwrapRef<typeof import('@vueuse/core')['useObjectUrl']>
     readonly useOffsetPagination: UnwrapRef<typeof import('@vueuse/core')['useOffsetPagination']>
     readonly useOnline: UnwrapRef<typeof import('@vueuse/core')['useOnline']>
+    readonly useOverview: UnwrapRef<typeof import('./src/modules/overview/composables/useOverview')['useOverview']>
     readonly usePageLeave: UnwrapRef<typeof import('@vueuse/core')['usePageLeave']>
     readonly useParallax: UnwrapRef<typeof import('@vueuse/core')['useParallax']>
     readonly useParentElement: UnwrapRef<typeof import('@vueuse/core')['useParentElement']>
@@ -753,6 +777,9 @@ declare module 'vue' {
     readonly useScriptTag: UnwrapRef<typeof import('@vueuse/core')['useScriptTag']>
     readonly useScroll: UnwrapRef<typeof import('@vueuse/core')['useScroll']>
     readonly useScrollLock: UnwrapRef<typeof import('@vueuse/core')['useScrollLock']>
+    readonly useSessionActivity: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionActivity')['useSessionActivity']>
+    readonly useSessionList: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionList')['useSessionList']>
+    readonly useSessionPlayback: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionPlayback')['useSessionPlayback']>
     readonly useSessionStorage: UnwrapRef<typeof import('@vueuse/core')['useSessionStorage']>
     readonly useShare: UnwrapRef<typeof import('@vueuse/core')['useShare']>
     readonly useSignIn: UnwrapRef<typeof import('./src/modules/accounts/composables/useSignIn')['useSignIn']>

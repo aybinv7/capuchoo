@@ -91,9 +91,10 @@ app's previous release unless `allow_cert_change=true` is sent by an admin.
 Devices: `POST /api/recording/policy` (`{ appId, deviceId, platform, versionName, channel, known }`
 → `{ policy, known_assets }` or `{ unchanged, version }`), `POST /api/recording/segments` (gzip
 NDJSON, metadata in `x-capuchoo-recording`), `POST /api/recording/assets` (raw file, metadata in
-`x-capuchoo-asset`). Dashboard: `GET /api/apps/:id/recordings`, `GET|DELETE /api/recordings/:id`,
-`GET /api/recordings/:id/segments/:seq` (served `content-encoding: gzip`),
-`GET /api/recording-assets/:id`, `GET|PUT /api/apps/:id/recording-rules`,
+`x-capuchoo-asset`). Dashboard and phone: `GET /api/apps/:id/recordings` (`errors=true`,
+`reports=true` for sessions sent with a note, `version`, `device_id`, `before` cursor),
+`GET|DELETE /api/recordings/:id`, `GET /api/recordings/:id/segments/:seq` (served
+`content-encoding: gzip`), `GET /api/recording-assets/:id`, `GET|PUT /api/apps/:id/recording-rules`,
 `DELETE /api/recording-rules/:id`, `GET /api/devices/:id/recording-policy`. A stored segment emits a
 `recording` live event. The design is in [RECORDING.md](./RECORDING.md).
 

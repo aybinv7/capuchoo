@@ -2,7 +2,7 @@
 import { EyeOff, MonitorOff, TriangleAlert } from "@lucide/vue";
 import { computed, useTemplateRef } from "vue";
 import { Spinner } from "@/components/ui/spinner";
-import type { ReplayerState } from "../../composables/useReplayer";
+import type { ReplayerState } from "@capuchoo/replay";
 import type { Tap } from "../../lib/taps";
 
 const props = defineProps<{

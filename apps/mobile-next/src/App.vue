@@ -72,6 +72,7 @@ import { useAccountSyncHandler } from "@/shell/composables/useAccountSyncHandler
 import { useAppSyncHandler } from "@/shell/composables/useAppSyncHandler";
 import { useDownloadHandler } from "@/shell/composables/useDownloadHandler";
 import { useInboxHandler } from "@/shell/composables/useInboxHandler";
+import { useInsightSyncHandler } from "@/shell/composables/useInsightSyncHandler";
 import { usePushHandler } from "@/shell/composables/usePushHandler";
 import { useWorkspaceResolver } from "@/shell/composables/useWorkspaceResolver";
 
@@ -88,6 +89,7 @@ useWorkspaceResolver();
 useAppSyncHandler();
 useDownloadHandler();
 useInboxHandler();
+useInsightSyncHandler();
 usePushHandler();
 
 function notificationsMore(count: number) {

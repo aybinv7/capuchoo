@@ -2,11 +2,14 @@ import type { SafeArea } from "@capuchoo/core";
 import { useQueryClient } from "@tanstack/vue-query";
 import { onScopeDispose, ref, shallowRef, watch, type Ref } from "vue";
 import { queryKeys } from "@/shared/api/query-keys";
-import type { AssetMap } from "../lib/asset-rewrite";
-import { rewriteReplayEvent } from "../lib/asset-rewrite";
-import { appendToLanes, emptyLanes } from "../lib/lanes";
-import { parseSegment } from "../lib/ndjson";
-import { keepReplayEvent } from "../lib/replay-filter";
+import {
+  appendToLanes,
+  emptyLanes,
+  keepReplayEvent,
+  parseSegment,
+  rewriteReplayEvent,
+  type AssetMap,
+} from "@capuchoo/replay";
 import { fetchSegmentText } from "../services/recordings.service";
 import type { Lanes, RecordingSegment } from "../types/recordings.types";
 
