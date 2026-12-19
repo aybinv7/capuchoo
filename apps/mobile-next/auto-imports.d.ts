@@ -335,6 +335,8 @@ declare global {
   const useReplayFullscreen: typeof import('./src/modules/sessions/composables/useReplayFullscreen').useReplayFullscreen
   const useResizeObserver: typeof import('@vueuse/core').useResizeObserver
   const useRoleSwitch: typeof import('./src/modules/settings/composables/useRoleSwitch').useRoleSwitch
+  const useRunDetail: typeof import('./src/modules/releases/composables/useRunDetail').useRunDetail
+  const useRunList: typeof import('./src/modules/releases/composables/useRunList').useRunList
   const useSSRWidth: typeof import('@vueuse/core').useSSRWidth
   const useScreenOrientation: typeof import('@vueuse/core').useScreenOrientation
   const useScreenSafeArea: typeof import('@vueuse/core').useScreenSafeArea
@@ -841,6 +843,8 @@ declare module 'vue' {
     readonly useReplayFullscreen: UnwrapRef<typeof import('./src/modules/sessions/composables/useReplayFullscreen')['useReplayFullscreen']>
     readonly useResizeObserver: UnwrapRef<typeof import('@vueuse/core')['useResizeObserver']>
     readonly useRoleSwitch: UnwrapRef<typeof import('./src/modules/settings/composables/useRoleSwitch')['useRoleSwitch']>
+    readonly useRunDetail: UnwrapRef<typeof import('./src/modules/releases/composables/useRunDetail')['useRunDetail']>
+    readonly useRunList: UnwrapRef<typeof import('./src/modules/releases/composables/useRunList')['useRunList']>
     readonly useSSRWidth: UnwrapRef<typeof import('@vueuse/core')['useSSRWidth']>
     readonly useScreenOrientation: UnwrapRef<typeof import('@vueuse/core')['useScreenOrientation']>
     readonly useScreenSafeArea: UnwrapRef<typeof import('@vueuse/core')['useScreenSafeArea']>

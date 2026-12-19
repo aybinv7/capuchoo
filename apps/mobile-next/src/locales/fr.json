@@ -884,5 +884,59 @@
         "text": "Les installations, échecs et vérifications de tous les appareils apparaissent ici."
       }
     }
+  },
+  "runs": {
+    "title": "Exécution",
+    "views": "Exécutions ou versions",
+    "tab": "Exécutions",
+    "releases": "Versions",
+    "refresh": "Actualiser l’exécution",
+    "loading": "Chargement de l’exécution",
+    "actions": "Actions",
+    "cancel": "Annuler",
+    "rerun": "Relancer",
+    "rerunFailed": "Jobs en échec seulement",
+    "cancelled": "Annulation demandée",
+    "rerunStarted": "Relancée",
+    "jobs": "Jobs · {count}",
+    "deploys": "Déploiements",
+    "steps": "Étapes",
+    "noSteps": "Aucune étape signalée.",
+    "noChannel": "Aucun canal",
+    "attempt": "essai {attempt}",
+    "openRelease": "Ouvrir la version publiée",
+    "openPipeline": "Ouvrir dans la CI",
+    "kind": {
+      "pipeline": "Pipeline",
+      "ota": "Bundle OTA",
+      "native": "Build native"
+    },
+    "status": {
+      "queued": "En file",
+      "pending": "En attente",
+      "waiting": "En attente",
+      "running": "En cours",
+      "succeeded": "Réussie",
+      "failed": "Échouée",
+      "cancelled": "Annulée",
+      "skipped": "Ignorée",
+      "info": "Info"
+    },
+    "fact": {
+      "kind": "Type",
+      "trigger": "Déclencheur",
+      "source": "Origine",
+      "workflow": "Workflow",
+      "actor": "Lancée par",
+      "created": "Créée"
+    },
+    "none": {
+      "headline": "Aucune exécution",
+      "text": "Les pipelines CI et les déploiements capuchoo apparaissent ici pendant qu’ils tournent."
+    },
+    "gone": {
+      "headline": "Cette exécution n’existe plus",
+      "text": "Elle ne fait plus partie des builds de l’app."
+    }
   }
 }

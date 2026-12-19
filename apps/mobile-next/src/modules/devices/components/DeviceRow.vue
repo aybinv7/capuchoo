@@ -11,7 +11,7 @@
         "
       >
         <i-ms-android-rounded v-if="props.device.platform === 'android'" class="size-5" />
-        <i-ms-phone-iphone-outline-rounded
+        <i-ms-phone-android-outline-rounded
           v-else-if="props.device.platform === 'ios'"
           class="size-5"
         />

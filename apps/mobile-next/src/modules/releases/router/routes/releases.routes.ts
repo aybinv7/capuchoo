@@ -9,6 +9,11 @@ const releasesRoutes: Router.RouteParameters[] = [
     async: lazyRoute(() => import("@/modules/releases/views/BuildsView.vue")),
   },
   {
+    name: "run",
+    path: "/builds/runs/:id/",
+    async: lazyRoute(() => import("@/modules/releases/views/RunDetailView.vue")),
+  },
+  {
     name: "build",
     path: "/builds/:kind/:id/",
     async: lazyRoute(() => import("@/modules/releases/views/BuildDetailView.vue")),

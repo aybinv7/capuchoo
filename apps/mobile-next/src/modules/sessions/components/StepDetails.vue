@@ -5,7 +5,7 @@
 <script setup lang="ts">
 import type { StepLaneEntry } from "@capuchoo/replay";
 import { bestLocator } from "../utils/activityText";
-import FactList, { type Fact } from "./FactList.vue";
+import FactList, { type Fact } from "@/shared/components/layout/FactList.vue";
 
 /** What the person did and every way a test could find that element again. */
 const props = defineProps<{ entry: StepLaneEntry }>();

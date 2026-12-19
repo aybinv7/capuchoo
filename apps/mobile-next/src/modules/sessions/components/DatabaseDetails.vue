@@ -36,7 +36,7 @@
 <script setup lang="ts">
 import type { ChangeOp, ChangeValue, DatabaseLaneEntry } from "@capuchoo/replay";
 import { changeValue } from "../utils/activityText";
-import FactList, { type Fact } from "./FactList.vue";
+import FactList, { type Fact } from "@/shared/components/layout/FactList.vue";
 
 const SHOWN = 50;
 

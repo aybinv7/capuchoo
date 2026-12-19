@@ -884,5 +884,59 @@
         "text": "Installs, failures and update checks from every device show here."
       }
     }
+  },
+  "runs": {
+    "title": "Run",
+    "views": "Runs or releases",
+    "tab": "Runs",
+    "releases": "Releases",
+    "refresh": "Refresh run",
+    "loading": "Loading the run",
+    "actions": "Run actions",
+    "cancel": "Cancel",
+    "rerun": "Run again",
+    "rerunFailed": "Failed jobs only",
+    "cancelled": "Cancel requested",
+    "rerunStarted": "Started again",
+    "jobs": "Jobs · {count}",
+    "deploys": "Deploys",
+    "steps": "Steps",
+    "noSteps": "No steps reported.",
+    "noChannel": "No channel",
+    "attempt": "attempt {attempt}",
+    "openRelease": "Open the release it published",
+    "openPipeline": "Open in CI",
+    "kind": {
+      "pipeline": "Pipeline",
+      "ota": "OTA bundle",
+      "native": "Native build"
+    },
+    "status": {
+      "queued": "Queued",
+      "pending": "Pending",
+      "waiting": "Waiting",
+      "running": "Running",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "skipped": "Skipped",
+      "info": "Info"
+    },
+    "fact": {
+      "kind": "Kind",
+      "trigger": "Trigger",
+      "source": "From",
+      "workflow": "Workflow",
+      "actor": "Started by",
+      "created": "Created"
+    },
+    "none": {
+      "headline": "No runs yet",
+      "text": "CI pipelines and capuchoo deploys report here as they run."
+    },
+    "gone": {
+      "headline": "This run is gone",
+      "text": "It is no longer among the app’s builds."
+    }
   }
 }

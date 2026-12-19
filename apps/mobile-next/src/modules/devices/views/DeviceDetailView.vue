@@ -19,7 +19,10 @@
           "
         >
           <i-ms-android-rounded v-if="device.platform === 'android'" class="size-8" />
-          <i-ms-phone-iphone-outline-rounded v-else-if="device.platform === 'ios'" class="size-8" />
+          <i-ms-phone-android-outline-rounded
+            v-else-if="device.platform === 'ios'"
+            class="size-8"
+          />
           <i-ms-language-rounded v-else class="size-8" />
         </M3Shape>
         <div class="flex min-w-0 flex-col gap-1">
@@ -70,14 +73,14 @@
 
       <section v-if="facts.length > 0" class="flex flex-col gap-2">
         <h2 class="type-title-small-emphasized m-0 px-2 text-primary">{{ t("devices.facts") }}</h2>
-        <DeviceFacts :facts="facts" />
+        <FactList :facts="facts" />
       </section>
 
       <section v-if="attributeFacts.length > 0" class="flex flex-col gap-2">
         <h2 class="type-title-small-emphasized m-0 px-2 text-primary">
           {{ t("devices.attributes") }}
         </h2>
-        <DeviceFacts :facts="attributeFacts" />
+        <FactList :facts="attributeFacts" />
       </section>
 
       <section class="flex flex-col gap-2">
@@ -105,10 +108,10 @@
 <script setup lang="ts">
 import type { Router } from "framework7/types";
 import { deviceLabel } from "@/domains/fleet/fleet.mappers";
+import FactList, { type Fact } from "@/shared/components/layout/FactList.vue";
 import { formatRelative } from "@/shared/utils/format/format";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
 import DeviceEventRow from "../components/DeviceEventRow.vue";
-import DeviceFacts, { type DeviceFact } from "../components/DeviceFacts.vue";
 import DeviceSummaryTiles from "../components/DeviceSummaryTiles.vue";
 import FetchNotice from "../components/FetchNotice.vue";
 import { useDeviceDetail } from "../composables/useDeviceDetail";
@@ -133,10 +136,10 @@ const hardware = computed(
     t(`devices.platform.${device.value?.platform ?? "web"}`),
 );
 
-const facts = computed<DeviceFact[]>(() => {
+const facts = computed<Fact[]>(() => {
   const row = device.value;
   if (!row) return [];
-  const list: (DeviceFact | null)[] = [
+  const list: (Fact | null)[] = [
     { key: "id", title: t("devices.fact.id"), value: row.device_id, mono: true },
     row.custom_id
       ? { key: "custom", title: t("devices.fact.custom"), value: row.custom_id, mono: true }
@@ -163,10 +166,10 @@ const facts = computed<DeviceFact[]>(() => {
       value: formatRelative(row.created_at, locale.value),
     },
   ];
-  return list.filter((fact): fact is DeviceFact => fact !== null);
+  return list.filter((fact): fact is Fact => fact !== null);
 });
 
-const attributeFacts = computed<DeviceFact[]>(() =>
+const attributeFacts = computed<Fact[]>(() =>
   detail.attributes.value.map(([key, value]) => ({
     key,
     title: key,

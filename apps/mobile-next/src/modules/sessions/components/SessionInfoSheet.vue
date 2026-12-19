@@ -103,7 +103,7 @@ import {
   formatRelative,
 } from "@/shared/utils/format/format";
 import { useCopy } from "../composables/useCopy";
-import FactList, { type Fact } from "./FactList.vue";
+import FactList, { type Fact } from "@/shared/components/layout/FactList.vue";
 
 /**
  * The session itself, one tap from the replay: the device it ran on, the build, the reporter's

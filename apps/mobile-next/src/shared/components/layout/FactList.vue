@@ -24,6 +24,6 @@ export interface Fact {
   mono?: boolean;
 }
 
-/** Labelled values in one card, read top to bottom - the facts of a moment or of a session. */
+/** Labelled values in one card, read top to bottom - the facts of a moment, a device or a run. */
 const props = defineProps<{ facts: readonly Fact[] }>();
 </script>
