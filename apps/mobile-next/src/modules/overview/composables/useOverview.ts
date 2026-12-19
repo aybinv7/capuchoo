@@ -1,10 +1,11 @@
-import { findStats } from "@/domains/catalog/catalog.repository";
+import { findStats, listChannels } from "@/domains/catalog/catalog.repository";
 import { findRecordingStats } from "@/domains/insights/insights.repository";
 import { getDatabase, useReactiveQuery } from "@/shared/database";
 import { useInsightRefresh } from "@/shared/insights/useInsightRefresh";
 import { parseRows } from "@/shared/insights/parseRows";
 import { appSyncKey, syncApp } from "@/shared/sync/appSync";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
+import { adoptionSlices, type VersionShareRow } from "../utils/adoption";
 
 export interface DayCount {
   day: string;
@@ -24,14 +25,20 @@ function isDay(row: unknown): row is DayCount {
   return typeof value?.day === "string" && typeof value.sessions === "number";
 }
 
+function isShare(row: unknown): row is VersionShareRow {
+  const value = row as VersionShareRow;
+  return typeof value?.version === "string" && typeof value.devices === "number";
+}
+
 function isVersion(row: unknown): row is VersionCount {
   const value = row as VersionCount;
   return typeof value?.version === "string" && typeof value.sessions === "number";
 }
 
 /**
- * How the app in context is doing: delivery (update checks, installs, failures) and use (sessions,
- * errors, reports), each from its own sync. Reads `app_stats` and `recording_stats`.
+ * How the app in context is doing, in one place: delivery (checks, installs, failures), the fleet
+ * (which versions it runs, how far each channel has rolled out) and use (sessions, errors,
+ * reports), each from its own sync. Reads `app_stats`, `channel` and `recording_stats`.
  */
 export function useOverview() {
   const { app } = useWorkspace();
@@ -42,14 +49,15 @@ export function useOverview() {
       const current = app.value;
       if (!current) return null;
       const db = getDatabase().db;
-      const [delivery, recording] = await Promise.all([
+      const [delivery, recording, channels] = await Promise.all([
         findStats(db, current.accountId, current.id),
         findRecordingStats(db, current.accountId, current.id),
+        listChannels(db, current.accountId, current.id),
       ]);
-      return { delivery, recording };
+      return { delivery, recording, channels };
     },
     {
-      tables: ["app_stats", "recording_stats"],
+      tables: ["app_stats", "recording_stats", "channel"],
       queryKey: () => ["overview:stats", app.value?.accountId, app.value?.id],
       debounce: 50,
     },
@@ -59,6 +67,10 @@ export function useOverview() {
   const recording = computed(() => query.data.value?.recording ?? null);
   const days = computed(() => parseRows(recording.value?.daily, isDay));
   const versions = computed(() => parseRows(recording.value?.versions, isVersion));
+  const adoption = computed(() => adoptionSlices(parseRows(delivery.value?.versions, isShare)));
+  const channels = computed(() =>
+    [...(query.data.value?.channels ?? [])].sort((a, b) => b.devices - a.devices),
+  );
 
   async function refresh(): Promise<void> {
     const current = app.value;
@@ -72,6 +84,8 @@ export function useOverview() {
     recording,
     days,
     versions,
+    adoption,
+    channels,
     loaded: computed(() => query.data.value !== null),
     syncing: insights.syncing,
     refresh,

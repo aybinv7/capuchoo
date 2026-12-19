@@ -325,4 +325,106 @@ export const migrations: MigrationSet = {
         .execute();
     },
   },
+  "007_fleet_and_builds": {
+    up: async (db) => {
+      const owned = (name: string) =>
+        db.schema
+          .createTable(name)
+          .addColumn("account_id", "text", (col) =>
+            col.notNull().references("account.id").onDelete("cascade"),
+          );
+
+      await db.schema
+        .alterTable("app_stats")
+        .addColumn("versions", "text", (col) => col.notNull().defaultTo("[]"))
+        .execute();
+
+      await owned("device")
+        .addColumn("id", "text", (col) => col.notNull())
+        .addColumn("app_id", "text", (col) => col.notNull())
+        .addColumn("device_id", "text", (col) => col.notNull())
+        .addColumn("custom_id", "text")
+        .addColumn("platform", "text", (col) => col.notNull())
+        .addColumn("is_emulator", "integer", (col) => col.notNull().defaultTo(0))
+        .addColumn("version_name", "text")
+        .addColumn("version_builtin", "text")
+        .addColumn("version_code", "integer")
+        .addColumn("version_os", "text")
+        .addColumn("channel_id", "text")
+        .addColumn("channel_name", "text")
+        .addColumn("device_name", "text")
+        .addColumn("manufacturer", "text")
+        .addColumn("model", "text")
+        .addColumn("attributes", "text", (col) => col.notNull().defaultTo("{}"))
+        .addColumn("summary", "text")
+        .addColumn("last_seen_at", "text", (col) => col.notNull())
+        .addColumn("created_at", "text", (col) => col.notNull())
+        .addPrimaryKeyConstraint("device_pk", ["account_id", "id"])
+        .execute();
+      await db.schema
+        .createIndex("device_by_app")
+        .on("device")
+        .columns(["account_id", "app_id", "last_seen_at"])
+        .execute();
+
+      await owned("device_event")
+        .addColumn("id", "text", (col) => col.notNull())
+        .addColumn("app_id", "text", (col) => col.notNull())
+        .addColumn("device_uuid", "text", (col) => col.notNull())
+        .addColumn("device_label", "text")
+        .addColumn("kind", "text", (col) => col.notNull())
+        .addColumn("action", "text", (col) => col.notNull())
+        .addColumn("category", "text", (col) => col.notNull())
+        .addColumn("status", "text")
+        .addColumn("version_from", "text")
+        .addColumn("version_to", "text")
+        .addColumn("error", "text")
+        .addColumn("created_at", "text", (col) => col.notNull())
+        .addPrimaryKeyConstraint("device_event_pk", ["account_id", "id"])
+        .execute();
+      await db.schema
+        .createIndex("device_event_by_device")
+        .on("device_event")
+        .columns(["account_id", "device_uuid", "created_at"])
+        .execute();
+      await db.schema
+        .createIndex("device_event_by_app")
+        .on("device_event")
+        .columns(["account_id", "app_id", "created_at"])
+        .execute();
+
+      await owned("build")
+        .addColumn("id", "text", (col) => col.notNull())
+        .addColumn("app_id", "text", (col) => col.notNull())
+        .addColumn("kind", "text", (col) => col.notNull())
+        .addColumn("status", "text", (col) => col.notNull())
+        .addColumn("source", "text", (col) => col.notNull())
+        .addColumn("title", "text")
+        .addColumn("trigger", "text")
+        .addColumn("workflow", "text")
+        .addColumn("version_name", "text")
+        .addColumn("version_code", "integer")
+        .addColumn("flavour", "text")
+        .addColumn("commit_sha", "text")
+        .addColumn("ref", "text")
+        .addColumn("pipeline_url", "text")
+        .addColumn("actor_email", "text")
+        .addColumn("bundle_id", "text")
+        .addColumn("native_id", "text")
+        .addColumn("error", "text")
+        .addColumn("channels", "text", (col) => col.notNull().defaultTo("[]"))
+        .addColumn("child_count", "integer", (col) => col.notNull().defaultTo(0))
+        .addColumn("detail", "text")
+        .addColumn("started_at", "text")
+        .addColumn("finished_at", "text")
+        .addColumn("created_at", "text", (col) => col.notNull())
+        .addPrimaryKeyConstraint("build_pk", ["account_id", "id"])
+        .execute();
+      await db.schema
+        .createIndex("build_by_app")
+        .on("build")
+        .columns(["account_id", "app_id", "created_at"])
+        .execute();
+    },
+  },
 };

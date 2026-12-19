@@ -176,6 +176,7 @@ declare global {
   const useActiveElement: typeof import('@vueuse/core').useActiveElement
   const useActiveTab: typeof import('./src/shared/composables/navigation/useActiveTab').useActiveTab
   const useActivityActions: typeof import('./src/modules/sessions/composables/useActivityActions').useActivityActions
+  const useActivityFeed: typeof import('./src/modules/devices/composables/useActivityFeed').useActivityFeed
   const useAndroidBackButton: typeof import('./src/plugins/capacitor/useAndroidBackButton').useAndroidBackButton
   const useAnimate: typeof import('@vueuse/core').useAnimate
   const useApiFailure: typeof import('./src/shared/composables/api/useApiFailure').useApiFailure
@@ -230,6 +231,8 @@ declare global {
   const useDebounceFn: typeof import('@vueuse/core').useDebounceFn
   const useDebouncedRefHistory: typeof import('@vueuse/core').useDebouncedRefHistory
   const useDelivery: typeof import('./src/modules/releases/composables/useDelivery').useDelivery
+  const useDeviceDetail: typeof import('./src/modules/devices/composables/useDeviceDetail').useDeviceDetail
+  const useDeviceList: typeof import('./src/modules/devices/composables/useDeviceList').useDeviceList
   const useDeviceLiveSwitch: typeof import('./src/modules/sessions/composables/useDeviceLiveSwitch').useDeviceLiveSwitch
   const useDeviceMotion: typeof import('@vueuse/core').useDeviceMotion
   const useDeviceOrientation: typeof import('@vueuse/core').useDeviceOrientation
@@ -255,6 +258,7 @@ declare global {
   const useFetch: typeof import('@vueuse/core').useFetch
   const useFileDialog: typeof import('@vueuse/core').useFileDialog
   const useFileSystemAccess: typeof import('@vueuse/core').useFileSystemAccess
+  const useFleetFetch: typeof import('./src/modules/devices/composables/useFleetFetch').useFleetFetch
   const useFocus: typeof import('@vueuse/core').useFocus
   const useFocusWithin: typeof import('@vueuse/core').useFocusWithin
   const useFps: typeof import('@vueuse/core').useFps
@@ -456,6 +460,9 @@ declare global {
   // @ts-ignore
   export type { SignInPrefill } from './src/modules/accounts/composables/useSignIn'
   import('./src/modules/accounts/composables/useSignIn')
+  // @ts-ignore
+  export type { ActivityFilter } from './src/modules/devices/composables/useActivityFeed'
+  import('./src/modules/devices/composables/useActivityFeed')
   // @ts-ignore
   export type { LibraryItem, LibraryGroup } from './src/modules/downloads/composables/useLibrary'
   import('./src/modules/downloads/composables/useLibrary')
@@ -675,6 +682,7 @@ declare module 'vue' {
     readonly useActiveElement: UnwrapRef<typeof import('@vueuse/core')['useActiveElement']>
     readonly useActiveTab: UnwrapRef<typeof import('./src/shared/composables/navigation/useActiveTab')['useActiveTab']>
     readonly useActivityActions: UnwrapRef<typeof import('./src/modules/sessions/composables/useActivityActions')['useActivityActions']>
+    readonly useActivityFeed: UnwrapRef<typeof import('./src/modules/devices/composables/useActivityFeed')['useActivityFeed']>
     readonly useAndroidBackButton: UnwrapRef<typeof import('./src/plugins/capacitor/useAndroidBackButton')['useAndroidBackButton']>
     readonly useAnimate: UnwrapRef<typeof import('@vueuse/core')['useAnimate']>
     readonly useApiFailure: UnwrapRef<typeof import('./src/shared/composables/api/useApiFailure')['useApiFailure']>
@@ -729,6 +737,8 @@ declare module 'vue' {
     readonly useDebounceFn: UnwrapRef<typeof import('@vueuse/core')['useDebounceFn']>
     readonly useDebouncedRefHistory: UnwrapRef<typeof import('@vueuse/core')['useDebouncedRefHistory']>
     readonly useDelivery: UnwrapRef<typeof import('./src/modules/releases/composables/useDelivery')['useDelivery']>
+    readonly useDeviceDetail: UnwrapRef<typeof import('./src/modules/devices/composables/useDeviceDetail')['useDeviceDetail']>
+    readonly useDeviceList: UnwrapRef<typeof import('./src/modules/devices/composables/useDeviceList')['useDeviceList']>
     readonly useDeviceLiveSwitch: UnwrapRef<typeof import('./src/modules/sessions/composables/useDeviceLiveSwitch')['useDeviceLiveSwitch']>
     readonly useDeviceMotion: UnwrapRef<typeof import('@vueuse/core')['useDeviceMotion']>
     readonly useDeviceOrientation: UnwrapRef<typeof import('@vueuse/core')['useDeviceOrientation']>
@@ -754,6 +764,7 @@ declare module 'vue' {
     readonly useFetch: UnwrapRef<typeof import('@vueuse/core')['useFetch']>
     readonly useFileDialog: UnwrapRef<typeof import('@vueuse/core')['useFileDialog']>
     readonly useFileSystemAccess: UnwrapRef<typeof import('@vueuse/core')['useFileSystemAccess']>
+    readonly useFleetFetch: UnwrapRef<typeof import('./src/modules/devices/composables/useFleetFetch')['useFleetFetch']>
     readonly useFocus: UnwrapRef<typeof import('@vueuse/core')['useFocus']>
     readonly useFocusWithin: UnwrapRef<typeof import('@vueuse/core')['useFocusWithin']>
     readonly useFps: UnwrapRef<typeof import('@vueuse/core')['useFps']>

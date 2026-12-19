@@ -1,5 +1,6 @@
 import type { Router } from "framework7/types";
 import accountsRoutes from "@/modules/accounts/router/routes/accounts.routes";
+import devicesRoutes from "@/modules/devices/router/routes/devices.routes";
 import downloadsRoutes from "@/modules/downloads/router/routes/downloads.routes";
 import errorsRoutes from "@/modules/errors/router/routes/errors.routes";
 import inboxRoutes from "@/modules/inbox/router/routes/inbox.routes";
@@ -18,6 +19,7 @@ const routes: Router.RouteParameters[] = [
   ...releasesRoutes,
   ...sessionsRoutes,
   ...errorsRoutes,
+  ...devicesRoutes,
   ...accountsRoutes,
   ...downloadsRoutes,
   ...inboxRoutes,

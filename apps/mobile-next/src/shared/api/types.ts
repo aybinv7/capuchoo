@@ -110,7 +110,14 @@ export interface AppStatsResponse {
     success_rate: number | null;
   };
   daily: DailyActivity[];
+  versions?: VersionShare[];
   channels: ChannelHealthRow[];
+}
+
+export interface VersionShare {
+  version: string;
+  platform: string;
+  devices: number;
 }
 
 export interface ChannelHistoryRow {

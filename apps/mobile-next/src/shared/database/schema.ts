@@ -121,6 +121,8 @@ export interface AppStatsTable {
   success_rate: number | null;
   /** JSON array of `{ day, checks, installs, failures, devices }`, oldest first. */
   daily: string;
+  /** JSON array of `{ version, platform, devices }` seen in the window, largest first. */
+  versions: string;
   synced_at: string;
 }
 
@@ -260,6 +262,87 @@ export interface IssueSessionTable {
   occurrences: number;
 }
 
+export type DevicePlatform = "android" | "ios" | "web";
+
+/** A device of an app, as `/apps/:id/devices` lists it; `summary` once its page was opened. */
+export interface DeviceTable {
+  account_id: string;
+  id: string;
+  app_id: string;
+  /** The id the device reports; `id` is the server's. */
+  device_id: string;
+  custom_id: string | null;
+  platform: DevicePlatform;
+  is_emulator: number;
+  version_name: string | null;
+  version_builtin: string | null;
+  version_code: number | null;
+  version_os: string | null;
+  channel_id: string | null;
+  channel_name: string | null;
+  device_name: string | null;
+  manufacturer: string | null;
+  model: string | null;
+  /** JSON object of the attributes the app set on the device. */
+  attributes: string;
+  /** JSON of the detail's 30-day summary, null until the device's page fetched it. */
+  summary: string | null;
+  last_seen_at: string;
+  created_at: string;
+}
+
+/** An update event of one device: a check, a download, an install, a failure. */
+export interface DeviceEventTable {
+  account_id: string;
+  id: string;
+  app_id: string;
+  device_uuid: string;
+  /** How the app-wide feed names the device; null on a device's own timeline. */
+  device_label: string | null;
+  kind: string;
+  action: string;
+  category: string;
+  status: string | null;
+  version_from: string | null;
+  version_to: string | null;
+  error: string | null;
+  created_at: string;
+}
+
+export type BuildStatus = "queued" | "running" | "succeeded" | "failed" | "cancelled";
+export type BuildKind = "ota" | "native" | "pipeline";
+
+/** A build: a CI pipeline run or a CLI deploy, from `/apps/:id/builds?scope=top`. */
+export interface BuildTable {
+  account_id: string;
+  id: string;
+  app_id: string;
+  kind: BuildKind;
+  status: BuildStatus;
+  source: string;
+  title: string | null;
+  trigger: string | null;
+  workflow: string | null;
+  version_name: string | null;
+  version_code: number | null;
+  flavour: Environment | null;
+  commit_sha: string | null;
+  ref: string | null;
+  pipeline_url: string | null;
+  actor_email: string | null;
+  bundle_id: string | null;
+  native_id: string | null;
+  error: string | null;
+  /** JSON array of the channel names its deploys published to. */
+  channels: string;
+  child_count: number;
+  /** JSON of `{ jobs, events, children }` once its page fetched it. */
+  detail: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+  created_at: string;
+}
+
 export interface Database {
   account: AccountTable;
   organization: OrganizationTable;
@@ -275,4 +358,7 @@ export interface Database {
   issue: IssueTable;
   recording: RecordingTable;
   issue_session: IssueSessionTable;
+  device: DeviceTable;
+  device_event: DeviceEventTable;
+  build: BuildTable;
 }

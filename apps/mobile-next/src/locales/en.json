@@ -44,8 +44,6 @@
     "empty": "Pick an app from the menu to see what it needs from you: builds to install, channels behind, errors that came back.",
     "refresh": "Refresh overview",
     "loading": "Loading the overview",
-    "use": "Use, last {days} days",
-    "delivery": "Updates, last {days} days",
     "tiles": {
       "sessions": "Sessions",
       "devices": "{devices} devices",
@@ -72,6 +70,20 @@
     "nothing": {
       "headline": "Nothing yet",
       "text": "Once phones check for updates or record sessions, how the app is doing shows here."
+    },
+    "pulse": "Last {days} days",
+    "fleet": {
+      "title": "Fleet",
+      "other": "Older versions",
+      "most": "most devices",
+      "channels": "Channels",
+      "onCurrent": "{current} of {devices} on what it serves",
+      "onCurrentOf": "Devices of {name} on what it serves",
+      "noDevices": "No devices yet",
+      "failures": "{count} failed today | {count} failed today",
+      "devices": "All devices",
+      "activity": "Update activity",
+      "activityHint": "Installs, failures and checks, newest first"
     }
   },
   "builds": {
@@ -805,5 +817,72 @@
     "requiredText": "Capuchoo {version} is required. Install it from Capuchoo's own builds.",
     "later": "Later",
     "notListed": "Capuchoo itself is not among your apps on any signed-in server."
+  },
+  "devices": {
+    "title": "Devices",
+    "device": "Device",
+    "refresh": "Refresh devices",
+    "loading": "Fetching from the server",
+    "search": "Search by name, id, model or version",
+    "clear": "Clear search",
+    "count": "{count} device | {count} devices",
+    "countOf": "The {shown} most recent of {total}",
+    "builtin": "Built-in",
+    "seen": "seen {when}",
+    "copyId": "Copy device id",
+    "copied": "Device id copied",
+    "facts": "Device",
+    "attributes": "Attributes",
+    "timeline": "Updates",
+    "noEvents": "No update events kept for this device.",
+    "emulator": "Emulator",
+    "empty": {
+      "headline": "No devices yet",
+      "text": "A phone shows here once it checks this app for an update."
+    },
+    "noMatch": {
+      "headline": "No device matches",
+      "text": "Search covers the devices fetched last; try a shorter part of the name."
+    },
+    "summary": {
+      "title": "Last {days} days",
+      "checks": "Checks",
+      "delivered": "Installed",
+      "failed": "Failed",
+      "lastFailure": "Last failure: {action}, {when}"
+    },
+    "fact": {
+      "id": "Device id",
+      "custom": "Custom id",
+      "os": "System",
+      "native": "Native build",
+      "kind": "Kind",
+      "first": "First seen"
+    },
+    "platform": {
+      "android": "Android",
+      "ios": "iOS",
+      "web": "Web"
+    },
+    "event": {
+      "delivered": "Installed",
+      "failed": "Failed",
+      "check": "Checked",
+      "downloading": "Downloading",
+      "lifecycle": "App state"
+    },
+    "filter": {
+      "all": "All",
+      "delivered": "Installed",
+      "failed": "Failed",
+      "check": "Checks"
+    },
+    "activity": {
+      "title": "Update activity",
+      "empty": {
+        "headline": "Nothing lately",
+        "text": "Installs, failures and update checks from every device show here."
+      }
+    }
   }
 }

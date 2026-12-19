@@ -112,6 +112,7 @@ export function toCatalog(
       active_24h: stats.totals.active_24h,
       success_rate: stats.totals.success_rate,
       daily: JSON.stringify(stats.daily),
+      versions: JSON.stringify(stats.versions ?? []),
       synced_at: at,
     },
   };

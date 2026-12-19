@@ -6,6 +6,9 @@ import { ApiError } from "@/shared/api/http";
 import { rdb } from "@/shared/database";
 import { credentialsOf } from "@/shared/session/useSession";
 import { appSyncKey, provideAppSync, syncApp } from "@/shared/sync/appSync";
+import { toBuild } from "@/domains/builds/builds.mappers";
+import { saveBuilds } from "@/domains/builds/builds.repository";
+import { buildsApi } from "@/shared/api/builds";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
 
 const STALE_AFTER_MS = 30_000;
@@ -16,8 +19,9 @@ function splitKey(key: string): [string, string] {
 }
 
 /**
- * Installs how an app's catalogue is synced - artefacts (with channels) and stats in parallel,
- * written in one transaction - and runs it when the app in context changes and when the phone
+ * Installs how an app's catalogue is synced - artefacts (with channels), stats and the latest
+ * builds in parallel; the catalogue in one transaction, builds after it, and a server without the
+ * builds endpoint still syncs its catalogue - and runs it when the app in context changes and when the phone
  * comes back after half a minute away.
  */
 export function useAppSyncHandler(): void {
@@ -28,12 +32,23 @@ export function useAppSyncHandler(): void {
     const [accountId, appId] = splitKey(key);
     const credentials = credentialsOf(accountId);
     if (!credentials) throw new ApiError("signed out", 401);
-    const [artefacts, stats] = await Promise.all([
+    const [artefacts, stats, builds] = await Promise.all([
       catalogApi.artefacts(credentials, appId),
       catalogApi.stats(credentials, appId),
+      buildsApi.list(credentials, appId).catch((error: unknown) => {
+        console.warn("[sync] builds unavailable", appId, error);
+        return null;
+      }),
     ]);
     const at = new Date().toISOString();
     await saveCatalog(rdb, accountId, appId, toCatalog(accountId, appId, artefacts, stats, at));
+    if (builds)
+      await saveBuilds(
+        rdb,
+        accountId,
+        appId,
+        builds.map((row) => toBuild(accountId, row)),
+      );
     lastSynced.set(key, Date.now());
   });
 

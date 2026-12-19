@@ -44,8 +44,6 @@
     "empty": "Choisissez une application dans le menu pour voir ce qu'elle attend de vous : builds à installer, canaux en retard, erreurs revenues.",
     "refresh": "Actualiser l'aperçu",
     "loading": "Chargement de l'aperçu",
-    "use": "Utilisation, {days} derniers jours",
-    "delivery": "Mises à jour, {days} derniers jours",
     "tiles": {
       "sessions": "Sessions",
       "devices": "{devices} appareils",
@@ -72,6 +70,20 @@
     "nothing": {
       "headline": "Rien pour l'instant",
       "text": "Dès que des téléphones vérifient les mises à jour ou enregistrent des sessions, l'état de l'app s'affiche ici."
+    },
+    "pulse": "{days} derniers jours",
+    "fleet": {
+      "title": "Parc",
+      "other": "Versions plus anciennes",
+      "most": "le plus d’appareils",
+      "channels": "Canaux",
+      "onCurrent": "{current} sur {devices} à jour",
+      "onCurrentOf": "Appareils de {name} à jour",
+      "noDevices": "Aucun appareil",
+      "failures": "{count} échec aujourd’hui | {count} échecs aujourd’hui",
+      "devices": "Tous les appareils",
+      "activity": "Activité des mises à jour",
+      "activityHint": "Installations, échecs et vérifications, les plus récents d’abord"
     }
   },
   "builds": {
@@ -805,5 +817,72 @@
     "requiredText": "Capuchoo {version} est requis. Installez-le depuis les builds de Capuchoo.",
     "later": "Plus tard",
     "notListed": "Capuchoo ne fait partie de vos apps sur aucun serveur connecté."
+  },
+  "devices": {
+    "title": "Appareils",
+    "device": "Appareil",
+    "refresh": "Actualiser les appareils",
+    "loading": "Récupération depuis le serveur",
+    "search": "Chercher par nom, id, modèle ou version",
+    "clear": "Effacer la recherche",
+    "count": "{count} appareil | {count} appareils",
+    "countOf": "Les {shown} plus récents sur {total}",
+    "builtin": "Intégrée",
+    "seen": "vu {when}",
+    "copyId": "Copier l’id de l’appareil",
+    "copied": "Id de l’appareil copié",
+    "facts": "Appareil",
+    "attributes": "Attributs",
+    "timeline": "Mises à jour",
+    "noEvents": "Aucun événement conservé pour cet appareil.",
+    "emulator": "Émulateur",
+    "empty": {
+      "headline": "Aucun appareil",
+      "text": "Un téléphone apparaît ici dès qu’il cherche une mise à jour de cette app."
+    },
+    "noMatch": {
+      "headline": "Aucun appareil trouvé",
+      "text": "La recherche porte sur les derniers appareils récupérés ; essayez une partie plus courte du nom."
+    },
+    "summary": {
+      "title": "{days} derniers jours",
+      "checks": "Vérifications",
+      "delivered": "Installées",
+      "failed": "Échecs",
+      "lastFailure": "Dernier échec : {action}, {when}"
+    },
+    "fact": {
+      "id": "Id de l’appareil",
+      "custom": "Id personnalisé",
+      "os": "Système",
+      "native": "Build native",
+      "kind": "Type",
+      "first": "Vu pour la première fois"
+    },
+    "platform": {
+      "android": "Android",
+      "ios": "iOS",
+      "web": "Web"
+    },
+    "event": {
+      "delivered": "Installée",
+      "failed": "Échec",
+      "check": "Vérification",
+      "downloading": "Téléchargement",
+      "lifecycle": "État de l’app"
+    },
+    "filter": {
+      "all": "Tout",
+      "delivered": "Installées",
+      "failed": "Échecs",
+      "check": "Vérifications"
+    },
+    "activity": {
+      "title": "Activité des mises à jour",
+      "empty": {
+        "headline": "Rien récemment",
+        "text": "Les installations, échecs et vérifications de tous les appareils apparaissent ici."
+      }
+    }
   }
 }

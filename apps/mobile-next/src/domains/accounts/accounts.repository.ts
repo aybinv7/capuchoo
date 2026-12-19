@@ -77,6 +77,9 @@ export async function saveSnapshot(
 
     const kept = snapshot.apps.map((app) => app.id);
     for (const table of [
+      "device_event",
+      "device",
+      "build",
       "issue_session",
       "issue",
       "recording",
@@ -101,6 +104,9 @@ export async function markNeedsSignIn(db: Kysely<Database>, accountId: string): 
 export async function deleteAccount(db: Kysely<Database>, accountId: string): Promise<void> {
   await db.transaction().execute(async (trx) => {
     for (const table of [
+      "device_event",
+      "device",
+      "build",
       "issue_session",
       "issue",
       "recording",

@@ -8,21 +8,48 @@
         <M3LoadingIndicator :label="t('overview.loading')" />
       </div>
       <div v-else class="flex flex-col gap-2 pb-24">
-        <template v-if="recording">
-          <SectionHeader :title="t('overview.use', { days: recording.days })" />
+        <template v-if="delivery || recording">
+          <SectionHeader
+            :title="t('overview.pulse', { days: delivery?.days ?? recording?.days ?? 30 })"
+          />
           <div class="grid grid-cols-2 gap-2 px-4">
             <StatTile
+              v-if="delivery"
+              :label="t('overview.tiles.active')"
+              :value="count(delivery.active_24h)"
+              :hint="t('overview.tiles.devices', { devices: count(delivery.devices) })"
+            />
+            <StatTile
+              v-if="delivery"
+              :label="t('overview.tiles.success')"
+              :value="formatPercent(delivery.success_rate, locale)"
+              :hint="
+                t('overview.tiles.installs', {
+                  installs: count(delivery.installs),
+                  failures: count(delivery.failures),
+                })
+              "
+              :tone="
+                delivery.failures > 0 && (delivery.success_rate ?? 1) < 0.9 ? 'warning' : 'neutral'
+              "
+            />
+            <StatTile
+              v-if="recording"
               :label="t('overview.tiles.sessions')"
               :value="count(recording.sessions)"
               :hint="t('overview.tiles.devices', { devices: count(recording.devices) })"
             />
             <StatTile
+              v-if="recording"
               :label="t('overview.tiles.errorRate')"
               :value="formatPercent(recording.error_rate, locale)"
               :hint="t('overview.tiles.errorSessions', { count: count(recording.error_sessions) })"
               :tone="(recording.error_rate ?? 0) >= 0.05 ? 'rec' : 'neutral'"
             />
           </div>
+        </template>
+
+        <template v-if="recording">
           <div class="flex flex-wrap gap-2 px-4 pt-1">
             <M3Chip
               kind="assist"
@@ -61,35 +88,49 @@
           >
             <DailyBars :days="overview.days.value" />
           </M3Card>
-
-          <template v-if="overview.versions.value.length > 0">
-            <SectionHeader :title="t('overview.versions.title')" />
-            <VersionQuality :versions="overview.versions.value" />
-          </template>
         </template>
 
-        <template v-if="delivery">
-          <SectionHeader :title="t('overview.delivery', { days: delivery.days })" />
-          <div class="grid grid-cols-2 gap-2 px-4">
-            <StatTile
-              :label="t('overview.tiles.active')"
-              :value="count(delivery.active_24h)"
-              :hint="t('overview.tiles.devices', { devices: count(delivery.devices) })"
-            />
-            <StatTile
-              :label="t('overview.tiles.success')"
-              :value="formatPercent(delivery.success_rate, locale)"
-              :hint="
-                t('overview.tiles.installs', {
-                  installs: count(delivery.installs),
-                  failures: count(delivery.failures),
-                })
-              "
-              :tone="
-                delivery.failures > 0 && (delivery.success_rate ?? 1) < 0.9 ? 'warning' : 'neutral'
-              "
-            />
-          </div>
+        <SectionHeader :title="t('overview.fleet.title')" />
+        <M3Card v-if="overview.adoption.value.length > 0" variant="filled" class="bevel mx-4 p-4">
+          <FleetAdoption :slices="overview.adoption.value" />
+        </M3Card>
+        <M3List variant="segmented" inset :label="t('overview.fleet.title')">
+          <M3ListItem
+            clickable
+            :headline="t('overview.fleet.devices')"
+            :supporting="
+              delivery
+                ? t('overview.tiles.devices', { devices: count(delivery.devices) })
+                : undefined
+            "
+            @click="props.f7router.navigate('/devices/')"
+          >
+            <template #leading><i-ms-devices-rounded /></template>
+            <template #trailing><i-ms-chevron-right-rounded class="rtl:-scale-x-100" /></template>
+          </M3ListItem>
+          <M3ListItem
+            clickable
+            :headline="t('overview.fleet.activity')"
+            :supporting="t('overview.fleet.activityHint')"
+            @click="props.f7router.navigate('/devices/activity/')"
+          >
+            <template #leading><i-ms-history-rounded /></template>
+            <template #trailing><i-ms-chevron-right-rounded class="rtl:-scale-x-100" /></template>
+          </M3ListItem>
+        </M3List>
+
+        <template v-if="overview.channels.value.length > 0">
+          <SectionHeader :title="t('overview.fleet.channels')" />
+          <ChannelHealth
+            :channels="overview.channels.value"
+            :openable="access.allows('developer')"
+            @open="props.f7router.navigate(`/channels/${$event}/`)"
+          />
+        </template>
+
+        <template v-if="overview.versions.value.length > 0">
+          <SectionHeader :title="t('overview.versions.title')" />
+          <VersionQuality :versions="overview.versions.value" />
         </template>
 
         <EmptyState
@@ -111,10 +152,14 @@ import StatTile from "@/shared/components/catalog/StatTile.vue";
 import { useActiveTab } from "@/shared/composables/navigation/useActiveTab";
 import { sessionFilter, type SessionFilter } from "@/shared/insights/sessionFilter";
 import { formatCount, formatPercent } from "@/shared/utils/format/format";
+import type { Router } from "framework7/types";
+import ChannelHealth from "../components/ChannelHealth.vue";
 import DailyBars from "../components/DailyBars.vue";
+import FleetAdoption from "../components/FleetAdoption.vue";
 import VersionQuality from "../components/VersionQuality.vue";
 import { useOverview } from "../composables/useOverview";
 
+const props = defineProps<{ f7router: Router.Router }>();
 const { t, locale } = useI18n();
 const overview = useOverview();
 const access = useAccess();
