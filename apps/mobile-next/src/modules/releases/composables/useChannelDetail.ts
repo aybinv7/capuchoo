@@ -11,8 +11,8 @@ import {
 } from "@/domains/catalog/catalog.repository";
 import { toChannelEvents } from "@/domains/catalog/catalog.mappers";
 import { catalogApi } from "@/shared/api/catalog";
-import { useApiFailure } from "@/shared/composables/api/useApiFailure";
 import { getDatabase, rdb, useReactiveQuery } from "@/shared/database";
+import { useServerFetch } from "@/shared/query/useServerFetch";
 import { credentialsOf } from "@/shared/session/useSession";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
 import type { Artefact } from "./useDelivery";
@@ -31,9 +31,6 @@ export interface ChannelView {
  */
 export function useChannelDetail(channelId: string) {
   const { app } = useWorkspace();
-  const failure = useApiFailure();
-  const historyError = ref<string | null>(null);
-  const historyLoading = ref(false);
 
   const query = useReactiveQuery(
     async (): Promise<ChannelView | null> => {
@@ -60,26 +57,21 @@ export function useChannelDetail(channelId: string) {
     },
   );
 
-  async function loadHistory(): Promise<void> {
-    const current = app.value;
-    const credentials = current ? credentialsOf(current.accountId) : null;
-    if (!current || !credentials || historyLoading.value) return;
-    historyLoading.value = true;
-    historyError.value = null;
-    try {
-      const rows = await catalogApi.history(credentials, channelId, 100);
+  const history = useServerFetch({
+    key: () => (app.value ? ["releases:channel-history", app.value.accountId, channelId] : null),
+    run: async (signal) => {
+      const current = app.value;
+      const credentials = current ? credentialsOf(current.accountId) : null;
+      if (!current || !credentials) return;
+      const rows = await catalogApi.history({ ...credentials, signal }, channelId, 100);
       await saveChannelEvents(
         rdb,
         current.accountId,
         channelId,
         toChannelEvents(current.accountId, channelId, rows),
       );
-    } catch (error) {
-      historyError.value = failure.describe(error);
-    } finally {
-      historyLoading.value = false;
-    }
-  }
+    },
+  });
 
   /** The last version this channel served before the current one, from its history: the rollback target. */
   const previous = computed(() => {
@@ -121,8 +113,8 @@ export function useChannelDetail(channelId: string) {
     view: computed(() => query.data.value ?? null),
     loading: query.loading,
     previous,
-    historyLoading,
-    historyError,
-    loadHistory,
+    historyLoading: history.loading,
+    historyError: history.error,
+    loadHistory: history.refresh,
   };
 }

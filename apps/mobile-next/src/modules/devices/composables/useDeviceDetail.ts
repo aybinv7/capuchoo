@@ -41,7 +41,7 @@ export function useDeviceDetail(deviceId: string) {
     },
   );
 
-  const fetch = useFleetFetch(async ({ accountId, appId, credentials }) => {
+  const fetch = useFleetFetch(["detail", deviceId], async ({ accountId, appId, credentials }) => {
     const [detail, events] = await Promise.all([
       fleetApi.device(credentials, deviceId),
       fleetApi.deviceEvents(credentials, deviceId),
@@ -65,6 +65,8 @@ export function useDeviceDetail(deviceId: string) {
       ),
     ),
     loaded: computed(() => query.data.value !== null && query.data.value !== undefined),
-    ...fetch,
+    loading: fetch.loading,
+    error: fetch.error,
+    refresh: fetch.refresh,
   };
 }

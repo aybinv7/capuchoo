@@ -11,7 +11,7 @@ import { getDatabase, rdb, useReactiveQuery } from "@/shared/database";
 import { useOpenNotification } from "@/shared/inbox/useOpenNotification";
 import { pushControl } from "@/shared/push/pushControl";
 import { credentialsOf, useSession } from "@/shared/session/useSession";
-import { inboxSyncState, syncInbox } from "@/shared/sync/inboxSync";
+import { inboxSync } from "@/shared/sync/inboxSync";
 
 export interface InboxItem {
   entry: InboxEntry;
@@ -68,15 +68,14 @@ export function useInbox() {
   const unread = computed(
     () => (query.data.value ?? []).filter((row) => row.read_at === null).length,
   );
-  const syncing = computed(
-    () => inboxSyncState.value.running && inboxSyncState.value.key === session.accountId.value,
-  );
+  const sync = inboxSync.use(() => {
+    const id = session.accountId.value;
+    return id ? [id] : null;
+  });
 
   async function refresh(): Promise<void> {
-    const accountId = session.accountId.value;
-    if (!accountId) return;
     try {
-      await syncInbox(accountId);
+      await sync.refresh();
     } catch (error) {
       void snackbar.show({ message: failure.describe(error) });
     }
@@ -116,7 +115,7 @@ export function useInbox() {
   return {
     days,
     unread,
-    syncing,
+    syncing: sync.syncing,
     loading: query.loading,
     signedIn: computed(() => session.accountId.value !== null),
     push: pushControl.permission,

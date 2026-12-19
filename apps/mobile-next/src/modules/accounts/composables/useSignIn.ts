@@ -1,11 +1,12 @@
+import { useMutation } from "@tanstack/vue-query";
 import { upsertAccount } from "@/domains/accounts/accounts.repository";
 import { authApi } from "@/shared/api/auth";
 import { endpointHost, normalizeEndpoint } from "@/shared/api/endpoint";
-import { ApiError } from "@/shared/api/http";
+import { ApiError } from "@/shared/api/errors";
 import { rdb } from "@/shared/database";
 import { useSession } from "@/shared/session/useSession";
 import { accountIdOf } from "@/shared/session/vault";
-import { syncAccount } from "@/shared/sync/accountSync";
+import { accountSync } from "@/shared/sync/accountSync";
 
 export interface SignInPrefill {
   endpoint?: string;
@@ -38,7 +39,6 @@ export function useSignIn(prefill: SignInPrefill) {
   const endpoint = ref(prefill.endpoint ?? import.meta.env.VITE_DEFAULT_ENDPOINT ?? "");
   const email = ref(prefill.email ?? "");
   const password = ref("");
-  const busy = ref(false);
   const error = ref<string | null>(null);
   const touched = ref(false);
 
@@ -52,33 +52,8 @@ export function useSignIn(prefill: SignInPrefill) {
     return t(`signIn.endpoint.${endpointCheck.value.problem}`);
   });
 
-  const canSubmit = computed(
-    () =>
-      !busy.value &&
-      "endpoint" in endpointCheck.value &&
-      /\S+@\S+/.test(email.value) &&
-      password.value.length > 0,
-  );
-
-  function describe(failure: unknown, server: string): string {
-    if (failure instanceof ApiError) {
-      if (failure.failure === "offline") return t("signIn.errors.offline", { server });
-      if (failure.status === 401) return t("signIn.errors.credentials");
-      if (failure.status === 429) return t("signIn.errors.rateLimited");
-      return failure.message;
-    }
-    return failure instanceof Error ? failure.message : String(failure);
-  }
-
-  async function submit(): Promise<boolean> {
-    touched.value = true;
-    const check = endpointCheck.value;
-    if (!("endpoint" in check) || !canSubmit.value) return false;
-    const server = check.endpoint;
-
-    busy.value = true;
-    error.value = null;
-    try {
+  const signIn = useMutation({
+    mutationFn: async (server: string) => {
       const response = await authApi.login(server, email.value.trim(), password.value);
       const id = accountIdOf(server, response.user.id);
       await upsertAccount(
@@ -95,15 +70,45 @@ export function useSignIn(prefill: SignInPrefill) {
         expiresAt: response.expires_at,
       });
       password.value = "";
-      await syncAccount(id).catch((failure: unknown) => {
+      await accountSync.run(id).catch((failure: unknown) => {
         console.warn("[sign-in] first sync failed; the drawer will retry", failure);
       });
+    },
+  });
+  const busy = signIn.isPending;
+
+  const canSubmit = computed(
+    () =>
+      !busy.value &&
+      "endpoint" in endpointCheck.value &&
+      /\S+@\S+/.test(email.value) &&
+      password.value.length > 0,
+  );
+
+  function describe(failure: unknown, server: string): string {
+    if (failure instanceof ApiError) {
+      if (failure.failure === "offline") return t("signIn.errors.offline", { server });
+      if (failure.failure === "timeout") return t("api.timeout");
+      if (failure.status === 401) return t("signIn.errors.credentials");
+      if (failure.status === 429) return t("signIn.errors.rateLimited");
+      return failure.message;
+    }
+    return failure instanceof Error ? failure.message : String(failure);
+  }
+
+  async function submit(): Promise<boolean> {
+    touched.value = true;
+    const check = endpointCheck.value;
+    if (!("endpoint" in check) || !canSubmit.value) return false;
+    const server = check.endpoint;
+
+    error.value = null;
+    try {
+      await signIn.mutateAsync(server);
       return true;
     } catch (failure) {
       error.value = describe(failure, endpointHost(server));
       return false;
-    } finally {
-      busy.value = false;
     }
   }
 

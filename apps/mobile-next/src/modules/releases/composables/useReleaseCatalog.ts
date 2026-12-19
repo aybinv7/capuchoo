@@ -7,7 +7,7 @@ import {
   type NativeBuild,
 } from "@/domains/catalog/catalog.repository";
 import { getDatabase, useReactiveQuery } from "@/shared/database";
-import { appSyncKey, appSyncState, syncApp } from "@/shared/sync/appSync";
+import { appSync } from "@/shared/sync/appSync";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
 
 export interface ReleaseCatalog {
@@ -44,25 +44,16 @@ export function useReleaseCatalog() {
     },
   );
 
-  const syncing = computed(() => {
+  const sync = appSync.use(() => {
     const current = app.value;
-    return (
-      !!current &&
-      appSyncState.value.running &&
-      appSyncState.value.key === appSyncKey(current.accountId, current.id)
-    );
+    return current ? [current.accountId, current.id] : null;
   });
-
-  function refresh(): Promise<void> {
-    const current = app.value;
-    return current ? syncApp(appSyncKey(current.accountId, current.id)) : Promise.resolve();
-  }
 
   return {
     app,
     catalog: computed(() => query.data.value ?? EMPTY),
     loaded: computed(() => query.data.value !== null),
-    syncing,
-    refresh,
+    syncing: sync.syncing,
+    refresh: sync.refresh,
   };
 }

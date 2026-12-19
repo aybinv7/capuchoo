@@ -1,14 +1,18 @@
+import { useMutation } from "@tanstack/vue-query";
 import { parseBuildDetail, toBuild, toBuildDetail } from "@/domains/builds/builds.mappers";
 import { findBuild, saveBuild } from "@/domains/builds/builds.repository";
 import { useAccess } from "@/shared/access/useAccess";
 import { buildsApi } from "@/shared/api/builds";
 import { useApiFailure } from "@/shared/composables/api/useApiFailure";
 import { getDatabase, rdb, useReactiveQuery } from "@/shared/database";
+import { useServerFetch } from "@/shared/query/useServerFetch";
 import { credentialsOf } from "@/shared/session/useSession";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
 import { isFinished } from "../components/runStatus";
 
 const LIVE_POLL_MS = 5_000;
+
+type RunAction = { kind: "cancel" } | { kind: "rerun"; failedOnly: boolean };
 
 /**
  * One run: its row, its CI jobs with their steps, its own reported steps and the deploys under it.
@@ -23,11 +27,6 @@ export function useRunDetail(buildId: string) {
   const snackbar = useSnackbar();
   const haptics = useHaptics();
   const { t } = useI18n();
-  const loading = ref(false);
-  const error = ref<string | null>(null);
-  const busy = ref<"cancel" | "rerun" | null>(null);
-  const visibility = useDocumentVisibility();
-  let inFlight: Promise<void> | null = null;
 
   const query = useReactiveQuery(
     async () => {
@@ -42,81 +41,64 @@ export function useRunDetail(buildId: string) {
     },
   );
 
+  const run = computed(() => query.data.value ?? null);
+  const live = computed(() => !!run.value && !isFinished(run.value.status));
+
   function context() {
     const current = app.value;
     const credentials = current ? credentialsOf(current.accountId) : null;
     return current && credentials ? { accountId: current.accountId, credentials } : null;
   }
 
-  function refresh(): Promise<void> {
-    if (inFlight) return inFlight;
-    const scope = context();
-    if (!scope) return Promise.resolve();
-    loading.value = true;
-    inFlight = buildsApi
-      .detail(scope.credentials, buildId)
-      .then((detail) => saveBuild(rdb, toBuildDetail(scope.accountId, detail)))
-      .then(() => {
-        error.value = null;
-      })
-      .catch((cause: unknown) => {
-        error.value = failure.describe(cause);
-      })
-      .finally(() => {
-        loading.value = false;
-        inFlight = null;
-      });
-    return inFlight;
-  }
-
-  const run = computed(() => query.data.value ?? null);
-  const live = computed(() => !!run.value && !isFinished(run.value.status));
-
-  const poll = useIntervalFn(
-    () => {
-      if (visibility.value === "visible") void refresh();
+  const fetch = useServerFetch({
+    key: () => (app.value ? ["runs:detail", app.value.accountId, buildId] : null),
+    run: async (signal) => {
+      const scope = context();
+      if (!scope) return;
+      const detail = await buildsApi.detail({ ...scope.credentials, signal }, buildId);
+      await saveBuild(rdb, toBuildDetail(scope.accountId, detail));
     },
-    LIVE_POLL_MS,
-    { immediate: false },
-  );
-  watch(live, (on) => (on ? poll.resume() : poll.pause()), { immediate: true });
+    pollEvery: () => (live.value ? LIVE_POLL_MS : false),
+  });
 
-  async function act(kind: "cancel" | "rerun", failedOnly = false): Promise<void> {
-    const scope = context();
-    if (!scope || busy.value) return;
-    busy.value = kind;
-    try {
+  const action = useMutation({
+    mutationFn: async (request: RunAction) => {
+      const scope = context();
+      if (!scope) throw new Error(t("api.unauthorized"));
       const response =
-        kind === "cancel"
+        request.kind === "cancel"
           ? await buildsApi.cancel(scope.credentials, buildId)
-          : await buildsApi.rerun(scope.credentials, buildId, failedOnly);
-      haptics.confirm();
-      void snackbar.show({
-        message: t(kind === "cancel" ? "runs.cancelled" : "runs.rerunStarted"),
-      });
+          : await buildsApi.rerun(scope.credentials, buildId, request.failedOnly);
       if (response.build && response.build.id !== buildId)
         await saveBuild(rdb, toBuild(scope.accountId, response.build));
-      await refresh();
-    } catch (cause) {
+    },
+    onSuccess: (_, request) => {
+      haptics.confirm();
+      void snackbar.show({
+        message: t(request.kind === "cancel" ? "runs.cancelled" : "runs.rerunStarted"),
+      });
+      void fetch.refresh();
+    },
+    onError: (cause) => {
       void snackbar.show({ message: failure.describe(cause) });
-    } finally {
-      busy.value = null;
-    }
-  }
+    },
+  });
 
-  onMounted(refresh);
+  function act(request: RunAction): void {
+    if (!action.isPending.value) action.mutate(request);
+  }
 
   return {
     run,
     detail: computed(() => parseBuildDetail(run.value?.detail ?? null)),
     loaded: computed(() => query.data.value !== undefined),
     live,
-    loading,
-    error,
-    busy,
+    loading: fetch.loading,
+    error: fetch.error,
+    busy: computed(() => (action.isPending.value ? (action.variables.value?.kind ?? null) : null)),
     canAct: computed(() => access.allows("developer") && run.value?.kind === "pipeline"),
-    refresh,
-    cancel: () => act("cancel"),
-    rerun: (failedOnly: boolean) => act("rerun", failedOnly),
+    refresh: fetch.refresh,
+    cancel: () => act({ kind: "cancel" }),
+    rerun: (failedOnly: boolean) => act({ kind: "rerun", failedOnly }),
   };
 }

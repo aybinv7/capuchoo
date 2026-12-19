@@ -1,3 +1,4 @@
+import { useMutation } from "@tanstack/vue-query";
 import {
   listRecordingRules,
   removeRecordingRule,
@@ -11,6 +12,7 @@ import { useAccess } from "@/shared/access/useAccess";
 import { recordingApi } from "@/shared/api/recording";
 import { useApiFailure } from "@/shared/composables/api/useApiFailure";
 import { getDatabase, rdb, useReactiveQuery } from "@/shared/database";
+import { useServerFetch } from "@/shared/query/useServerFetch";
 import { credentialsOf } from "@/shared/session/useSession";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
 import type { RecordingDraft } from "../utils/recordingDraft";
@@ -29,9 +31,6 @@ export function useRecordingRules() {
   const snackbar = useSnackbar();
   const haptics = useHaptics();
   const { t } = useI18n();
-  const loading = ref(false);
-  const error = ref<string | null>(null);
-  const busy = ref(false);
 
   const query = useReactiveQuery(
     async () => {
@@ -54,25 +53,20 @@ export function useRecordingRules() {
       : null;
   }
 
-  async function refresh(): Promise<void> {
-    const target = scope();
-    if (!target || loading.value) return;
-    loading.value = true;
-    try {
-      const response = await recordingApi.rules(target.credentials, target.appId);
+  const fetch = useServerFetch({
+    key: () => (app.value ? ["app-settings:rules", app.value.accountId, app.value.id] : null),
+    run: async (signal) => {
+      const target = scope();
+      if (!target) return;
+      const response = await recordingApi.rules({ ...target.credentials, signal }, target.appId);
       await saveRecordingRules(
         rdb,
         target.accountId,
         target.appId,
         (response.rules ?? []).map((row) => toRecordingRule(target.accountId, target.appId, row)),
       );
-      error.value = null;
-    } catch (cause) {
-      error.value = failure.describe(cause);
-    } finally {
-      loading.value = false;
-    }
-  }
+    },
+  });
 
   const rules = computed(() => query.data.value ?? []);
   const appRule = computed(() => rules.value.find((rule) => rule.scope === "app") ?? null);
@@ -99,20 +93,23 @@ export function useRecordingRules() {
     },
   );
 
-  async function run(task: () => Promise<void>, done: string): Promise<boolean> {
-    if (busy.value) return false;
-    busy.value = true;
-    try {
-      await task();
+  const change = useMutation({
+    mutationFn: ({ task }: { task: () => Promise<void>; done: string }) => task(),
+    onSuccess: (_, { done }) => {
       haptics.confirm();
       void snackbar.show({ message: done });
-      return true;
-    } catch (cause) {
+    },
+    onError: (cause) => {
       void snackbar.show({ message: failure.describe(cause) });
-      return false;
-    } finally {
-      busy.value = false;
-    }
+    },
+  });
+
+  function run(task: () => Promise<void>, done: string): Promise<boolean> {
+    if (change.isPending.value) return Promise.resolve(false);
+    return change.mutateAsync({ task, done }).then(
+      () => true,
+      () => false,
+    );
   }
 
   /** Saves the whole draft as one change, merged over whatever else the app layer already sets. */
@@ -161,17 +158,15 @@ export function useRecordingRules() {
     }, t("recording.liveEnded"));
   }
 
-  onMounted(refresh);
-
   return {
     layer,
     overrides,
-    loading,
-    error,
-    busy,
+    loading: fetch.loading,
+    error: fetch.error,
+    busy: change.isPending,
     canEdit: computed(() => access.allows("developer")),
     hasProduction: computed(() => production.data.value === true),
-    refresh,
+    refresh: fetch.refresh,
     saveLayer,
     remove,
     endLive,

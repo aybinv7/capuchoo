@@ -1,24 +1,12 @@
-import { appSyncKey } from "@/shared/sync/appSync";
-import { insightSyncState, syncInsights } from "@/shared/sync/insightSync";
+import { insightSync } from "@/shared/sync/insightSync";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
 
 /** Pull-to-refresh for anything recording saw in the app in context, and whether it is running. */
 export function useInsightRefresh() {
   const { app } = useWorkspace();
-
-  const syncing = computed(() => {
+  const sync = insightSync.use(() => {
     const current = app.value;
-    return (
-      !!current &&
-      insightSyncState.value.running &&
-      insightSyncState.value.key === appSyncKey(current.accountId, current.id)
-    );
+    return current ? [current.accountId, current.id] : null;
   });
-
-  function refresh(): Promise<void> {
-    const current = app.value;
-    return current ? syncInsights(appSyncKey(current.accountId, current.id)) : Promise.resolve();
-  }
-
-  return { syncing, refresh };
+  return { syncing: sync.syncing, refresh: sync.refresh };
 }

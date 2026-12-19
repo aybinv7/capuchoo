@@ -13,6 +13,7 @@ import App from "./App.vue";
 import { selfUpdates } from "./app/selfUpdate.config";
 import { i18n } from "./plugins/i18n.plugin";
 import { m3e } from "./plugins/m3e.plugin";
+import { queryPlugin } from "./plugins/query.plugin";
 import { renderBootstrapError } from "./plugins/bootstrapError";
 import { sqlitePlugin } from "./plugins/sqlite.plugin";
 import { startTheme } from "./shared/composables/theme/useThemeSettings";
@@ -40,6 +41,7 @@ async function bootstrap(): Promise<void> {
   const app = createApp(App);
   app.use(i18n);
   app.use(m3e);
+  app.use(queryPlugin);
   app.mount("#app");
 }
 

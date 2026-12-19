@@ -3,7 +3,7 @@ import { findRecordingStats } from "@/domains/insights/insights.repository";
 import { getDatabase, useReactiveQuery } from "@/shared/database";
 import { useInsightRefresh } from "@/shared/insights/useInsightRefresh";
 import { parseRows } from "@/shared/insights/parseRows";
-import { appSyncKey, syncApp } from "@/shared/sync/appSync";
+import { appSync } from "@/shared/sync/appSync";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
 import { adoptionSlices, type VersionShareRow } from "../utils/adoption";
 
@@ -75,7 +75,7 @@ export function useOverview() {
   async function refresh(): Promise<void> {
     const current = app.value;
     if (!current) return;
-    await Promise.all([syncApp(appSyncKey(current.accountId, current.id)), insights.refresh()]);
+    await Promise.all([appSync.run(current.accountId, current.id), insights.refresh()]);
   }
 
   return {

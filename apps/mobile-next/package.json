@@ -40,6 +40,7 @@
     "@rrweb/replay": "catalog:",
     "@sqlite.org/sqlite-wasm": "3.53.0-build1",
     "@tailwindcss/vite": "^4.3.3",
+    "@tanstack/vue-query": "catalog:",
     "@vueuse/core": "catalog:",
     "framework7": "^9.0.2",
     "framework7-vue": "^9.1.2",

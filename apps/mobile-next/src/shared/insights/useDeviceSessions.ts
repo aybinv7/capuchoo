@@ -1,8 +1,8 @@
 import { toRecordings } from "@/domains/insights/insights.mappers";
 import { listDeviceRecordings, upsertRecordings } from "@/domains/insights/insights.repository";
 import { insightsApi } from "@/shared/api/insights";
-import { useApiFailure } from "@/shared/composables/api/useApiFailure";
 import { getDatabase, rdb, useReactiveQuery } from "@/shared/database";
+import { useServerFetch } from "@/shared/query/useServerFetch";
 import { credentialsOf } from "@/shared/session/useSession";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
 
@@ -14,9 +14,6 @@ import { useWorkspace } from "@/shared/workspace/useWorkspace";
  */
 export function useDeviceSessions(deviceUuid: MaybeRefOrGetter<string | null>, limit?: number) {
   const { app } = useWorkspace();
-  const failure = useApiFailure();
-  const loading = ref(false);
-  const error = ref<string | null>(null);
 
   const query = useReactiveQuery(
     async () => {
@@ -38,37 +35,30 @@ export function useDeviceSessions(deviceUuid: MaybeRefOrGetter<string | null>, l
     },
   );
 
-  async function refresh(): Promise<void> {
-    const current = app.value;
-    const uuid = toValue(deviceUuid);
-    const credentials = current ? credentialsOf(current.accountId) : null;
-    if (!current || !uuid || !credentials || loading.value) return;
-    loading.value = true;
-    try {
-      const page = await insightsApi.sessions(credentials, current.id, {
+  const fetch = useServerFetch({
+    key: () => {
+      const current = app.value;
+      const uuid = toValue(deviceUuid);
+      return current && uuid ? ["device:sessions", current.accountId, current.id, uuid] : null;
+    },
+    run: async (signal) => {
+      const current = app.value;
+      const uuid = toValue(deviceUuid);
+      const credentials = current ? credentialsOf(current.accountId) : null;
+      if (!current || !uuid || !credentials) return;
+      const page = await insightsApi.sessions({ ...credentials, signal }, current.id, {
         deviceId: uuid,
         limit: 100,
       });
       await upsertRecordings(rdb, toRecordings(current.accountId, current.id, [page.sessions]));
-      error.value = null;
-    } catch (cause) {
-      error.value = failure.describe(cause);
-    } finally {
-      loading.value = false;
-    }
-  }
-
-  watch(
-    () => [app.value?.id, toValue(deviceUuid)],
-    () => void refresh(),
-    { immediate: true },
-  );
+    },
+  });
 
   return {
     sessions: computed(() => query.data.value ?? []),
     loaded: computed(() => query.data.value !== null),
-    loading,
-    error,
-    refresh,
+    loading: fetch.loading,
+    error: fetch.error,
+    refresh: fetch.refresh,
   };
 }

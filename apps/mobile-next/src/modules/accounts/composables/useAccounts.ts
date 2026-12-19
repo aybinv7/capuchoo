@@ -11,7 +11,8 @@ import { authApi } from "@/shared/api/auth";
 import { endpointHost } from "@/shared/api/endpoint";
 import { getDatabase, rdb, useReactiveQuery } from "@/shared/database";
 import { credentialsOf, useSession } from "@/shared/session/useSession";
-import { accountSyncState, syncAccount } from "@/shared/sync/accountSync";
+import { forgetAccountQueries } from "@/shared/query/queryClient";
+import { accountSync } from "@/shared/sync/accountSync";
 
 export interface AccountGroup {
   account: Account;
@@ -53,9 +54,8 @@ export function useAccounts() {
     }));
   });
 
-  const syncing = computed(() =>
-    accountSyncState.value.running ? accountSyncState.value.key : null,
-  );
+  const running = accountSync.useRunning();
+  const syncing = computed(() => running.value[0]?.[0] ?? null);
 
   function choose(accountId: string, organizationId: string) {
     session.switchTo(accountId, organizationId);
@@ -63,7 +63,7 @@ export function useAccounts() {
 
   async function refresh(accountId: string) {
     try {
-      await syncAccount(accountId);
+      await accountSync.run(accountId);
     } catch {
       void snackbar.show({ message: t("accounts.syncFailed") });
     }
@@ -89,6 +89,7 @@ export function useAccounts() {
     if (credentials) await authApi.logout(credentials).catch(() => undefined);
     await deleteAccount(rdb, group.account.id);
     await session.forget(group.account.id);
+    forgetAccountQueries(group.account.id);
     void snackbar.show({ message: t("accounts.signOut.done", { host: group.host }) });
   }
 

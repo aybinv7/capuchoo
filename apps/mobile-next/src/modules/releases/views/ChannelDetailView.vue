@@ -162,7 +162,7 @@ import EnvironmentTag from "@/shared/components/catalog/EnvironmentTag.vue";
 import BuildRow from "@/shared/components/catalog/BuildRow.vue";
 import StatTile from "@/shared/components/catalog/StatTile.vue";
 import { formatCount } from "@/shared/utils/format/format";
-import { appSyncKey, syncApp } from "@/shared/sync/appSync";
+import { appSync } from "@/shared/sync/appSync";
 import AdoptionMeter from "../components/AdoptionMeter.vue";
 import HistoryRow from "../components/HistoryRow.vue";
 import { useChannelDetail } from "../composables/useChannelDetail";
@@ -185,13 +185,11 @@ const canAct = computed(
     delivery.blockFor(view.value.channel) === null,
 );
 
-onMounted(() => void detail.loadHistory());
-
 async function refresh(): Promise<void> {
   const current = app.value;
   await Promise.all([
     detail.loadHistory(),
-    current ? syncApp(appSyncKey(current.accountId, current.id)).catch(() => undefined) : null,
+    current ? appSync.run(current.accountId, current.id).catch(() => undefined) : null,
   ]);
 }
 

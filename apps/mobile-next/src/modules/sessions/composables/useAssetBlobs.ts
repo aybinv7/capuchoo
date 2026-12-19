@@ -1,6 +1,6 @@
 import type { SafeArea } from "@capuchoo/core";
 import { rewriteCss, type AssetMap, type RecordingAsset } from "@capuchoo/replay";
-import { requestBytes } from "@/shared/api/binary";
+import { download } from "@/shared/api/binary";
 import type { Credentials } from "@/shared/api/http";
 import { insightsApi } from "@/shared/api/insights";
 
@@ -43,7 +43,7 @@ export async function loadAssetBlobs(
   try {
     await eachLimited(files, PARALLEL, async (asset) => {
       try {
-        const bytes = await requestBytes(credentials, insightsApi.assetPath(asset.id), signal);
+        const bytes = await download(credentials, insightsApi.assetPath(asset.id), signal);
         keep(asset.path, new Blob([bytes], { type: asset.content_type }));
       } catch (error) {
         if (signal.aborted) throw error;
@@ -52,7 +52,7 @@ export async function loadAssetBlobs(
     const plain = new Map(map);
     await eachLimited(stylesheets, PARALLEL, async (asset) => {
       try {
-        const bytes = await requestBytes(credentials, insightsApi.assetPath(asset.id), signal);
+        const bytes = await download(credentials, insightsApi.assetPath(asset.id), signal);
         const css = rewriteCss(new TextDecoder().decode(bytes), asset.path, plain, safeArea);
         keep(asset.path, new Blob([css], { type: "text/css" }));
       } catch (error) {

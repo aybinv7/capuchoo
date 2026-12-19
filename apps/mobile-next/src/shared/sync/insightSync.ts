@@ -1,11 +1,7 @@
-import { createSyncBridge } from "./syncBridge";
-
-const bridge = createSyncBridge("insights");
+import { createSyncQuery } from "./syncQuery";
 
 /**
- * Syncs what recording saw in one app - stats, errors, the latest sessions and reports. Keyed like
- * the app sync, `accountId|appId`, so pull-to-refresh on any insight screen runs the same sync.
+ * Syncs what recording saw in one app - stats, errors, the latest sessions and reports - keyed like
+ * the app sync, so pull-to-refresh on any insight screen runs the same one.
  */
-export const provideInsightSync = bridge.provide;
-export const syncInsights = bridge.run;
-export const insightSyncState = bridge.state;
+export const insightSync = createSyncQuery<[accountId: string, appId: string]>("insights", 60_000);

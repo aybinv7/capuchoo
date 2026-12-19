@@ -36,8 +36,9 @@ the decisions and the plan the rewrite follows.
 
 ## Server facts the client must respect
 
-- Management routes have **no CORS**: keep native HTTP (`CapacitorHttp`), as `shared/api/http.ts`
-  already does.
+- Management routes answer **CORS for any origin, without credentials**, so the app calls them with
+  the WebView's `fetch` and a Bearer token (`shared/api/transport.ts`). A server older than that
+  change refuses the preflight, which the phone can only report as unreachable.
 - A session token belongs to a user **on one server**, not to an org. Switching org needs no
   re-authentication; switching server needs that server's own token.
 - Download links are HMAC-signed, expire after `ARTEFACT_URL_TTL` (1 h), answer **410
@@ -263,8 +264,8 @@ crash the app.
 
 As built in Phase 5: the replay is the dashboard's, not CapuBridge's - CapuBridge plays its own
 `.capu` files, the dashboard plays this server's segments - extracted into `@capuchoo/replay` so the
-two apps run one engine. The phone fetches a recording's assets and segments through native HTTP
-(the replay frame cannot send the Bearer header), hands assets to the frame as blob URLs, and
+two apps run one engine. The phone fetches a recording's assets and segments with `fetch` and the
+Bearer header (the replay frame cannot send it), hands assets to the frame as blob URLs, and
 inflates a segment itself when the transport did not. Stats, grouped errors, the latest hundred
 sessions and the latest fifty reports sync per app into SQLite; an error's sessions sync when its
 page opens; segments are never stored. A report is a session with a note. An error's session opens

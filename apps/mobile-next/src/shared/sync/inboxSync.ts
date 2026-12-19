@@ -1,8 +1,4 @@
-import { createSyncBridge } from "./syncBridge";
+import { createSyncQuery } from "./syncQuery";
 
-const bridge = createSyncBridge("inbox");
-
-/** Syncs one account's inbox: the latest page of its notifications. Keyed by account id. */
-export const provideInboxSync = bridge.provide;
-export const syncInbox = bridge.run;
-export const inboxSyncState = bridge.state;
+/** Syncs one account's inbox: the latest page of its notifications. */
+export const inboxSync = createSyncQuery<[accountId: string]>("inbox", 30_000);

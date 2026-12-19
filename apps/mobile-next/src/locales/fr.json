@@ -551,7 +551,7 @@
       "invalid": "Ce n'est pas une adresse de serveur"
     },
     "errors": {
-      "offline": "{server} est injoignable. Vérifiez l’adresse et votre connexion.",
+      "offline": "{server} est injoignable. Vérifiez l’adresse, votre connexion, et que le serveur exécute une version récente de Capuchoo.",
       "credentials": "E-mail ou mot de passe incorrect.",
       "rateLimited": "Trop de tentatives. Patientez une minute."
     },
@@ -561,6 +561,7 @@
   "api": {
     "unknown": "Une erreur est survenue.",
     "offline": "Le serveur est injoignable.",
+    "timeout": "Le serveur a mis trop de temps à répondre.",
     "unauthorized": "Le serveur vous a déconnecté. Reconnectez-vous.",
     "forbidden": "Votre rôle sur cette application ne le permet pas.",
     "forbiddenOverride": "Le serveur a refusé : votre vrai rôle sur cette application est {role}. Afficher un autre rôle ne change que ce que montre ce téléphone.",

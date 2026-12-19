@@ -85,6 +85,7 @@ catalog:
   "@vueuse/core": ^14.4.0
   "@lucide/vue": ^1.48.0
   "@tanstack/vue-table": ^8.21.3
+  "@tanstack/vue-query": ^5.90.6
   yaml: ^2.9.0
   tweetnacl: ^1.0.3
   "@noble/hashes": ^2.4.0

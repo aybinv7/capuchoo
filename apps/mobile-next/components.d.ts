@@ -107,6 +107,7 @@ declare module 'vue' {
     IMsForward5Rounded: typeof import('~icons/material-symbols/forward5-rounded')['default']
     IMsFullscreenExitRounded: typeof import('~icons/material-symbols/fullscreen-exit-rounded')['default']
     IMsFullscreenRounded: typeof import('~icons/material-symbols/fullscreen-rounded')['default']
+    IMsGppMaybeOutlineRounded: typeof import('~icons/material-symbols/gpp-maybe-outline-rounded')['default']
     IMsHeadsetMicOutlineRounded: typeof import('~icons/material-symbols/headset-mic-outline-rounded')['default']
     IMsHistoryRounded: typeof import('~icons/material-symbols/history-rounded')['default']
     IMsInboxOutlineRounded: typeof import('~icons/material-symbols/inbox-outline-rounded')['default']

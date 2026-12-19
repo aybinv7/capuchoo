@@ -127,6 +127,7 @@ declare global {
   const pluralRule: typeof import('./src/plugins/i18n.plugin').pluralRule
   const provide: typeof import('vue').provide
   const provideLocal: typeof import('@vueuse/core').provideLocal
+  const queryPlugin: typeof import('./src/plugins/query.plugin').queryPlugin
   const reactify: typeof import('@vueuse/core').reactify
   const reactifyObject: typeof import('@vueuse/core').reactifyObject
   const reactive: typeof import('vue').reactive
@@ -655,6 +656,7 @@ declare module 'vue' {
     readonly pluralRule: UnwrapRef<typeof import('./src/plugins/i18n.plugin')['pluralRule']>
     readonly provide: UnwrapRef<typeof import('vue')['provide']>
     readonly provideLocal: UnwrapRef<typeof import('@vueuse/core')['provideLocal']>
+    readonly queryPlugin: UnwrapRef<typeof import('./src/plugins/query.plugin')['queryPlugin']>
     readonly reactify: UnwrapRef<typeof import('@vueuse/core')['reactify']>
     readonly reactifyObject: UnwrapRef<typeof import('@vueuse/core')['reactifyObject']>
     readonly reactive: UnwrapRef<typeof import('vue')['reactive']>

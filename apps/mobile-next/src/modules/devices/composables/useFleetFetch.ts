@@ -1,5 +1,5 @@
-import { useApiFailure } from "@/shared/composables/api/useApiFailure";
 import type { Credentials } from "@/shared/api/http";
+import { useServerFetch } from "@/shared/query/useServerFetch";
 import { credentialsOf } from "@/shared/session/useSession";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
 
@@ -10,42 +10,27 @@ interface FleetContext {
 }
 
 /**
- * A fetch the page runs when it opens and on pull-to-refresh, written to SQLite by `run`. What
- * the screen shows always comes from the reactive query; this only says whether a fetch is under
- * way and why the last one failed, so an offline visit shows the rows it kept and says so.
+ * A devices screen's fetch into SQLite, for the app in context, identified by `scope` - the
+ * screen and whatever else it fetches by. What the screen shows always comes from its reactive
+ * query; this says whether a fetch is under way and why the last one failed.
  */
-export function useFleetFetch(run: (context: FleetContext) => Promise<void>) {
+export function useFleetFetch<T = void>(
+  scope: readonly string[],
+  run: (context: FleetContext) => Promise<T>,
+) {
   const { app } = useWorkspace();
-  const failure = useApiFailure();
-  const loading = ref(false);
-  const error = ref<string | null>(null);
-  let inFlight: Promise<void> | null = null;
 
-  function refresh(): Promise<void> {
-    if (inFlight) return inFlight;
-    const current = app.value;
-    const credentials = current ? credentialsOf(current.accountId) : null;
-    if (!current || !credentials) return Promise.resolve();
-    loading.value = true;
-    error.value = null;
-    inFlight = run({ accountId: current.accountId, appId: current.id, credentials })
-      .catch((cause: unknown) => {
-        error.value = failure.describe(cause);
-      })
-      .finally(() => {
-        loading.value = false;
-        inFlight = null;
+  return useServerFetch<T | undefined>({
+    key: () => (app.value ? ["devices", ...scope, app.value.accountId, app.value.id] : null),
+    run: async (signal) => {
+      const current = app.value;
+      const found = current ? credentialsOf(current.accountId) : null;
+      if (!current || !found) return undefined;
+      return run({
+        accountId: current.accountId,
+        appId: current.id,
+        credentials: { ...found, signal },
       });
-    return inFlight;
-  }
-
-  onMounted(refresh);
-  watch(
-    () => app.value?.id,
-    (next, before) => {
-      if (next && next !== before) void refresh();
     },
-  );
-
-  return { loading, error, refresh };
+  });
 }

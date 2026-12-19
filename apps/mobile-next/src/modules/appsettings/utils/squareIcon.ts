@@ -3,7 +3,7 @@ const QUALITIES = [0.92, 0.85, 0.75, 0.6];
 const BUDGET = 480 * 1024;
 
 export interface SquareIcon {
-  bytes: Uint8Array;
+  bytes: Uint8Array<ArrayBuffer>;
   contentType: "image/webp";
   side: number;
   url: string;

@@ -1,17 +1,26 @@
 import type { Bundle, Channel, NativeBuild } from "@/domains/catalog/catalog.repository";
 import { applyChannelPointers } from "@/domains/catalog/catalog.repository";
 import { useAccess } from "@/shared/access/useAccess";
+import { useMutation } from "@tanstack/vue-query";
 import { catalogApi } from "@/shared/api/catalog";
+import type { Credentials } from "@/shared/api/http";
 import type { ServerChannel } from "@/shared/api/types";
 import { useApiFailure } from "@/shared/composables/api/useApiFailure";
 import { rdb } from "@/shared/database";
 import { credentialsOf } from "@/shared/session/useSession";
-import { appSyncKey, syncApp } from "@/shared/sync/appSync";
+import { queryClient } from "@/shared/query/queryClient";
+import { appSync } from "@/shared/sync/appSync";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
 
 export type Artefact = { kind: "native"; row: NativeBuild } | { kind: "bundle"; row: Bundle };
 
 export type DeliveryBlock = "role" | "prodRole" | "flavour" | "current";
+
+interface ChannelChange {
+  channel: Channel;
+  send: (credentials: Credentials) => Promise<ServerChannel>;
+  done: string;
+}
 
 /**
  * What a developer does to a channel - deliver, roll back, pause, resume - with the rules the
@@ -26,7 +35,6 @@ export function useDelivery() {
   const snackbar = useSnackbar();
   const haptics = useHaptics();
   const failure = useApiFailure();
-  const busy = ref<string | null>(null);
 
   function blockFor(channel: Channel, artefact?: Artefact): DeliveryBlock | null {
     if (!access.allows("developer")) return "role";
@@ -48,41 +56,45 @@ export function useDelivery() {
       : artefact.row.version_name;
   }
 
-  async function settle(response: ServerChannel, message: string): Promise<void> {
-    const current = app.value;
-    if (!current) return;
-    await applyChannelPointers(rdb, current.accountId, {
-      id: response.id,
-      paused: response.paused ? 1 : 0,
-      current_native_id: response.current_native_id ?? null,
-      current_bundle_id: response.current_bundle_id ?? null,
-      updated_at: response.updated_at ?? new Date().toISOString(),
-    });
-    haptics.confirm();
-    void snackbar.show({ message });
-    syncApp(appSyncKey(current.accountId, current.id)).catch(() => undefined);
-  }
-
-  async function run(key: string, action: () => Promise<void>): Promise<boolean> {
-    const current = app.value;
-    if (!current || busy.value) return false;
-    busy.value = key;
-    try {
-      await action();
-      return true;
-    } catch (error) {
+  /**
+   * The server's answer is written at once - the channel's new pointers - so every screen moves
+   * before the next sync; then the app's sync is marked stale and runs again to settle the rest.
+   */
+  const change = useMutation({
+    mutationFn: async ({ send }: ChannelChange) => {
+      const current = app.value;
+      const credentials = current ? credentialsOf(current.accountId) : null;
+      if (!current || !credentials) throw new Error(t("api.unauthorized"));
+      const response = await send(credentials);
+      await applyChannelPointers(rdb, current.accountId, {
+        id: response.id,
+        paused: response.paused ? 1 : 0,
+        current_native_id: response.current_native_id ?? null,
+        current_bundle_id: response.current_bundle_id ?? null,
+        updated_at: response.updated_at ?? new Date().toISOString(),
+      });
+      return current;
+    },
+    onSuccess: (current, { done }) => {
+      haptics.confirm();
+      void snackbar.show({ message: done });
+      void queryClient.invalidateQueries({ queryKey: appSync.key(current.accountId, current.id) });
+    },
+    onError: (error) => {
       void snackbar.show({ message: failure.describe(error) });
-      return false;
-    } finally {
-      busy.value = null;
-    }
-  }
+    },
+  });
 
-  function credentials() {
-    const current = app.value;
-    const found = current ? credentialsOf(current.accountId) : null;
-    if (!found) throw new Error(t("api.unauthorized"));
-    return found;
+  const busy = computed(() =>
+    change.isPending.value ? (change.variables.value?.channel.id ?? null) : null,
+  );
+
+  function run(request: ChannelChange): Promise<boolean> {
+    if (!app.value || change.isPending.value) return Promise.resolve(false);
+    return change.mutateAsync(request).then(
+      () => true,
+      () => false,
+    );
   }
 
   async function deliver(channel: Channel, artefact: Artefact, rollback = false): Promise<boolean> {
@@ -105,19 +117,17 @@ export function useDelivery() {
       destructive: prod || rollback,
     });
     if (!confirmed) return false;
-    return run(channel.id, async () => {
-      const body =
-        artefact.kind === "native"
-          ? { native_id: artefact.row.id, rollback }
-          : { bundle_id: artefact.row.id, rollback };
-      const response = await catalogApi.point(credentials(), channel.id, body);
-      await settle(
-        response,
-        t(rollback ? "delivery.rollback.done" : "delivery.deliver.done", {
-          version: label(artefact),
-          channel: channel.name,
-        }),
-      );
+    const body =
+      artefact.kind === "native"
+        ? { native_id: artefact.row.id, rollback }
+        : { bundle_id: artefact.row.id, rollback };
+    return run({
+      channel,
+      send: (credentials) => catalogApi.point(credentials, channel.id, body),
+      done: t(rollback ? "delivery.rollback.done" : "delivery.deliver.done", {
+        version: label(artefact),
+        channel: channel.name,
+      }),
     });
   }
 
@@ -138,14 +148,13 @@ export function useDelivery() {
       });
       if (!confirmed) return false;
     }
-    return run(channel.id, async () => {
-      const response = pausing
-        ? await catalogApi.pause(credentials(), channel.id)
-        : await catalogApi.resume(credentials(), channel.id);
-      await settle(
-        response,
-        t(pausing ? "delivery.pause.done" : "delivery.resume.done", { channel: channel.name }),
-      );
+    return run({
+      channel,
+      send: (credentials) =>
+        pausing
+          ? catalogApi.pause(credentials, channel.id)
+          : catalogApi.resume(credentials, channel.id),
+      done: t(pausing ? "delivery.pause.done" : "delivery.resume.done", { channel: channel.name }),
     });
   }
 

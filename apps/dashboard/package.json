@@ -20,7 +20,7 @@
     "@lucide/vue": "catalog:",
     "@noble/hashes": "catalog:",
     "@rrweb/replay": "catalog:",
-    "@tanstack/vue-query": "^5.90.6",
+    "@tanstack/vue-query": "catalog:",
     "@tanstack/vue-table": "catalog:",
     "@vue-flow/background": "^1.3.2",
     "@vue-flow/controls": "^1.1.3",

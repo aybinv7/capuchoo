@@ -12,7 +12,7 @@ import {
 } from "@capuchoo/replay";
 import { toRecordings } from "@/domains/insights/insights.mappers";
 import { upsertRecording } from "@/domains/insights/insights.repository";
-import { inflateText, requestBytes } from "@/shared/api/binary";
+import { download, inflateText } from "@/shared/api/binary";
 import type { Credentials } from "@/shared/api/http";
 import { insightsApi } from "@/shared/api/insights";
 import type { RecordingDetailResponse } from "@/shared/api/types";
@@ -83,7 +83,7 @@ export function useSessionPlayback(input: {
     const startFetch = () => {
       const segment = ordered[next++];
       if (!segment) return;
-      const text = requestBytes(
+      const text = download(
         credentials,
         insightsApi.segmentPath(recordingId, segment.seq),
         controller.signal,

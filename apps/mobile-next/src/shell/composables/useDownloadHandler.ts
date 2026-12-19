@@ -7,7 +7,7 @@ import {
   removeDownload,
 } from "@/domains/downloads/downloads.repository";
 import { catalogApi } from "@/shared/api/catalog";
-import { ApiError } from "@/shared/api/http";
+import { ApiError } from "@/shared/api/errors";
 import { rdb } from "@/shared/database";
 import {
   fileKey,

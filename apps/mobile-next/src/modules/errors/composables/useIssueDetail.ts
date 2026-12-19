@@ -1,3 +1,4 @@
+import { useMutation } from "@tanstack/vue-query";
 import { toIssueSessions } from "@/domains/insights/insights.mappers";
 import {
   findIssue,
@@ -9,6 +10,7 @@ import { useAccess } from "@/shared/access/useAccess";
 import { insightsApi } from "@/shared/api/insights";
 import { useApiFailure } from "@/shared/composables/api/useApiFailure";
 import { getDatabase, rdb, useReactiveQuery } from "@/shared/database";
+import { useServerFetch } from "@/shared/query/useServerFetch";
 import { credentialsOf } from "@/shared/session/useSession";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
 
@@ -24,9 +26,6 @@ export function useIssueDetail(issueId: string) {
   const haptics = useHaptics();
   const failure = useApiFailure();
   const { t } = useI18n();
-  const loadingSessions = ref(false);
-  const sessionsError = ref<string | null>(null);
-  const busy = ref(false);
 
   const query = useReactiveQuery(
     async () => {
@@ -46,62 +45,59 @@ export function useIssueDetail(issueId: string) {
     },
   );
 
-  async function loadSessions(): Promise<void> {
-    const current = app.value;
-    const credentials = current ? credentialsOf(current.accountId) : null;
-    if (!current || !credentials) return;
-    loadingSessions.value = true;
-    sessionsError.value = null;
-    try {
-      const response = await insightsApi.issueSessions(credentials, issueId);
+  const sessions = useServerFetch({
+    key: () => (app.value ? ["errors:sessions", app.value.accountId, issueId] : null),
+    run: async (signal) => {
+      const current = app.value;
+      const credentials = current ? credentialsOf(current.accountId) : null;
+      if (!current || !credentials) return;
+      const response = await insightsApi.issueSessions({ ...credentials, signal }, issueId);
       await saveIssueSessions(
         rdb,
         current.accountId,
         issueId,
         toIssueSessions(current.accountId, current.id, issueId, response.sessions ?? []),
       );
-    } catch (error) {
-      sessionsError.value = failure.describe(error);
-    } finally {
-      loadingSessions.value = false;
-    }
-  }
+    },
+  });
 
   const issue = computed(() => query.data.value?.issue ?? null);
   const canResolve = computed(() => access.allows("developer"));
 
-  async function toggleResolved(): Promise<void> {
-    const current = app.value;
-    const row = issue.value;
-    const credentials = current ? credentialsOf(current.accountId) : null;
-    if (!current || !row || !credentials || busy.value) return;
-    const next = row.status === "resolved" ? "open" : "resolved";
-    busy.value = true;
-    try {
+  const status = useMutation({
+    mutationFn: async (next: "open" | "resolved") => {
+      const current = app.value;
+      const credentials = current ? credentialsOf(current.accountId) : null;
+      if (!current || !credentials) throw new Error(t("api.unauthorized"));
       await insightsApi.setIssueStatus(credentials, issueId, next);
       await setIssueStatus(rdb, current.accountId, issueId, next, new Date().toISOString());
+    },
+    onSuccess: (_, next) => {
       haptics.confirm();
       void snackbar.show({
         message: t(next === "resolved" ? "errors.resolved" : "errors.reopened"),
       });
-    } catch (error) {
+    },
+    onError: (error) => {
       void snackbar.show({ message: failure.describe(error) });
-    } finally {
-      busy.value = false;
-    }
-  }
+    },
+  });
 
-  onMounted(loadSessions);
+  function toggleResolved(): void {
+    const row = issue.value;
+    if (!row || status.isPending.value) return;
+    status.mutate(row.status === "resolved" ? "open" : "resolved");
+  }
 
   return {
     issue,
     sessions: computed(() => query.data.value?.sessions ?? []),
     loaded: computed(() => query.data.value !== null),
-    loadingSessions,
-    sessionsError,
+    loadingSessions: sessions.loading,
+    sessionsError: sessions.error,
     canResolve,
-    busy,
+    busy: status.isPending,
     toggleResolved,
-    reload: loadSessions,
+    reload: sessions.refresh,
   };
 }

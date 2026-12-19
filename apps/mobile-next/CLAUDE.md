@@ -60,6 +60,28 @@ the sections of the app in context, filtered by `useAccess()`; the bell on every
 inbox. A local role override is a free switch: every bar shows `RoleMarker` while it holds, and a
 server refusal must be rendered as the role it is, never as a generic failure.
 
+## Talking to a server
+
+`shared/api/` is the only code that calls a server: the WebView's own `fetch`, a Bearer token, no
+cookies (`credentials: "omit"`), a deadline on every call, and an `ApiError` for every failure
+(status 0 for no answer, `kind` saying whether it timed out). The server answers CORS for any origin
+without credentials, which is what lets the phone use `fetch` instead of native HTTP. A call takes
+`{ ...credentials, signal }` so the caller can abandon it.
+
+TanStack Query (`shared/query/queryClient.ts`) decides _when_ calls run - one per key at a time,
+again when stale on return to the foreground or the network, retried only for a failure that could
+go the other way. A query fetches and writes SQLite; what it holds is when it last succeeded.
+
+- The four background syncs (`shared/sync/`: account, app, insights, inbox) are `createSyncQuery`
+  definitions. The shell `provide`s each handler as the query function for its key prefix and drives
+  it; a module only watches (`appSync.use(...)`) or runs one (`appSync.run(...)`).
+- A screen's own fetch into SQLite is `useServerFetch({ key, run })`: it runs on open when stale,
+  never for a page Framework7 keeps out of view, and can poll (`pollEvery`).
+- A write is `useMutation`, which writes the server's answer through `rdb` and invalidates the sync
+  it affects.
+- A playback pipeline, a live ticket or a one-off download stays an ordinary awaited call over the
+  same transport: there is nothing to schedule.
+
 ## Skills and rules
 
 | Skill                 | Reach for it when                                                      |
@@ -106,6 +128,8 @@ a 360dp width and reduced motion, and say plainly whether you have seen it run o
 
 ## What not to do
 
-- Do not add a state library or a data-fetching library; see the notes in `@cavulsqa/reactive-vue`.
+- Do not add a state library. TanStack Query is the one data-fetching library, and it only
+  _schedules_ server calls (see "Talking to a server"); never render a query's answer where a SQLite
+  read belongs.
 - Do not assume the toolchain. Capacitor 8 compiles against **JDK 21**.
 - Do not build for the web. `vp dev` in a browser is for inspection; the target is a device.

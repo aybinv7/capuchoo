@@ -28,7 +28,7 @@ export function useActivityFeed() {
     },
   );
 
-  const fetch = useFleetFetch(async ({ accountId, appId, credentials }) => {
+  const fetch = useFleetFetch(["activity"], async ({ accountId, appId, credentials }) => {
     const page = await fleetApi.activity(credentials, appId);
     await saveActivity(rdb, accountId, appId, toActivity(accountId, appId, page.events ?? []));
   });
@@ -50,6 +50,8 @@ export function useActivityFeed() {
       filter.value === "all" ? all.value : all.value.filter((e) => e.category === filter.value),
     ),
     loaded: computed(() => query.data.value !== null && query.data.value !== undefined),
-    ...fetch,
+    loading: fetch.loading,
+    error: fetch.error,
+    refresh: fetch.refresh,
   };
 }

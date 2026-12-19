@@ -9,7 +9,7 @@ import { CapuchooDevice } from "@/shared/native/device";
 import { pushControl } from "@/shared/push/pushControl";
 import { pushToken } from "@/shared/push/pushToken";
 import { credentialsOf, useSession } from "@/shared/session/useSession";
-import { syncInbox } from "@/shared/sync/inboxSync";
+import { inboxSync } from "@/shared/sync/inboxSync";
 
 const CHANNEL_ID = "capuchoo";
 
@@ -71,7 +71,7 @@ export function usePushHandler(): void {
   async function received(notification: PushNotificationSchema): Promise<void> {
     const place = await placeOf(stringData(notification.data));
     const accountId = place?.accountId ?? session.accountId.value;
-    if (accountId) await syncInbox(accountId).catch(() => undefined);
+    if (accountId) await inboxSync.run(accountId).catch(() => undefined);
   }
 
   const configured: Promise<boolean> = CapuchooDevice.pushConfigured()
@@ -105,7 +105,7 @@ export function usePushHandler(): void {
       const data = stringData(notification.data);
       void (async () => {
         const place = await placeOf(data);
-        if (place) void syncInbox(place.accountId).catch(() => undefined);
+        if (place) void inboxSync.run(place.accountId).catch(() => undefined);
         await openNotification(place, data.kind ?? "", data);
       })();
     }),

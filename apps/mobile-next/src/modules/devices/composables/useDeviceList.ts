@@ -15,7 +15,6 @@ const PAGE = 200;
 export function useDeviceList() {
   const { app } = useWorkspace();
   const term = ref("");
-  const total = ref<number | null>(null);
 
   const query = useReactiveQuery(
     async () => {
@@ -30,22 +29,24 @@ export function useDeviceList() {
     },
   );
 
-  const fetch = useFleetFetch(async ({ accountId, appId, credentials }) => {
+  const fetch = useFleetFetch(["list"], async ({ accountId, appId, credentials }) => {
     const page = await fleetApi.devices(credentials, appId, PAGE);
-    total.value = page.total;
     await saveDevices(
       rdb,
       accountId,
       appId,
       (page.devices ?? []).map((row) => toDevice(accountId, row)),
     );
+    return page.total;
   });
 
   return {
     term,
-    total,
+    total: computed(() => fetch.data.value ?? null),
     devices: computed(() => query.data.value ?? []),
     loaded: computed(() => query.data.value !== null && query.data.value !== undefined),
-    ...fetch,
+    loading: fetch.loading,
+    error: fetch.error,
+    refresh: fetch.refresh,
   };
 }

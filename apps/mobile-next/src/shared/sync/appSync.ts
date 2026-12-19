@@ -1,13 +1,4 @@
-import { createSyncBridge } from "./syncBridge";
+import { createSyncQuery } from "./syncQuery";
 
-const bridge = createSyncBridge("app");
-
-/** The key an app sync runs under: the same app id on two servers is two apps. */
-export function appSyncKey(accountId: string, appId: string): string {
-  return `${accountId}|${appId}`;
-}
-
-/** Syncs one app: its channels with their health, its builds, its stats. */
-export const provideAppSync = bridge.provide;
-export const syncApp = bridge.run;
-export const appSyncState = bridge.state;
+/** Syncs one app - its channels with their health, its builds, its stats - by account and app id. */
+export const appSync = createSyncQuery<[accountId: string, appId: string]>("app", 30_000);

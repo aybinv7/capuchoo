@@ -1,4 +1,4 @@
-import { ApiError } from "@/shared/api/http";
+import { ApiError } from "@/shared/api/errors";
 import { useAccess } from "@/shared/access/useAccess";
 
 /**
@@ -16,6 +16,8 @@ export function useApiFailure() {
     switch (error.failure) {
       case "offline":
         return t("api.offline");
+      case "timeout":
+        return t("api.timeout");
       case "unauthorized":
         return t("api.unauthorized");
       case "forbidden":

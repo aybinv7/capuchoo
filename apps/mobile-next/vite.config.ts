@@ -125,16 +125,6 @@ export default defineConfig(({ mode }) => ({
     port: devPort(mode),
     strictPort: true,
     watch: { ignored: ["**/android/**"] },
-    /**
-     * The management API sends no CORS headers. On a device requests go through native HTTP; in a
-     * browser they go through this proxy, so `vp dev` reaches one server: CAPUCHOO_DEV_SERVER.
-     */
-    proxy: {
-      "/api": {
-        target: process.env.CAPUCHOO_DEV_SERVER ?? "http://localhost:3000",
-        changeOrigin: true,
-      },
-    },
   },
   optimizeDeps: {
     exclude: LINKED,

@@ -551,7 +551,7 @@
       "invalid": "This is not a server address"
     },
     "errors": {
-      "offline": "{server} could not be reached. Check the address and your connection.",
+      "offline": "{server} could not be reached. Check the address and your connection, and that the server runs a current Capuchoo.",
       "credentials": "The email or password is wrong.",
       "rateLimited": "Too many attempts. Wait a minute and try again."
     },
@@ -561,6 +561,7 @@
   "api": {
     "unknown": "Something went wrong.",
     "offline": "The server could not be reached.",
+    "timeout": "The server took too long to answer.",
     "unauthorized": "The server signed you out. Sign in again.",
     "forbidden": "Your role on this app does not allow this.",
     "forbiddenOverride": "The server refused: your real role on this app is {role}. Viewing as another role only changes what this phone shows.",
