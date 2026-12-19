@@ -41,13 +41,17 @@ export const insightsApi = {
   sessions: (
     credentials: Credentials,
     appId: string,
-    options: { limit?: number; reports?: boolean } = {},
-  ) =>
-    request<{ sessions: ServerRecording[]; next_cursor: string | null }>(
+    options: { limit?: number; reports?: boolean; deviceId?: string } = {},
+  ) => {
+    const query = new URLSearchParams({ limit: String(options.limit ?? 100) });
+    if (options.reports) query.set("reports", "true");
+    if (options.deviceId) query.set("device_id", options.deviceId);
+    return request<{ sessions: ServerRecording[]; next_cursor: string | null }>(
       credentials,
       "GET",
-      `/api/apps/${appId}/recordings?limit=${options.limit ?? 100}${options.reports ? "&reports=true" : ""}`,
-    ),
+      `/api/apps/${appId}/recordings?${query.toString()}`,
+    );
+  },
 
   recording: (credentials: Credentials, recordingId: string) =>
     request<RecordingDetailResponse>(credentials, "GET", `/api/recordings/${recordingId}`),

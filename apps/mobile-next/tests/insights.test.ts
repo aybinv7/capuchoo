@@ -11,11 +11,14 @@ import {
   findRecordingStats,
   listIssues,
   listIssueSessions,
+  listDeviceRecordings,
   listRecordings,
+  recordingFacets,
   saveInsights,
   saveIssueSessions,
   setIssueStatus,
   upsertRecording,
+  upsertRecordings,
 } from "../src/domains/insights/insights.repository.js";
 import { buildActivity } from "../src/modules/sessions/composables/useSessionActivity.js";
 import { formatDuration } from "../src/shared/utils/format/format.js";
@@ -247,5 +250,57 @@ describe("session activity", () => {
     expect(formatDuration(760_000)).toBe("12:40");
     expect(formatDuration(3_723_000)).toBe("1:02:03");
     expect(formatDuration(Number.NaN)).toBe("0:00");
+  });
+});
+
+describe("narrowing sessions", () => {
+  const rows = () =>
+    toRecordings(ACCOUNT, APP, [
+      [
+        recording("a", { started_at: "2026-12-18T09:00:00.000Z" }),
+        recording("b", {
+          device_uuid: "dev-uuid-2",
+          device: { model: "Redmi" },
+          version_name: "1.3.0",
+          started_at: "2026-12-18T10:00:00.000Z",
+        }),
+        recording("c", { channel: "staging", started_at: "2026-12-18T11:00:00.000Z" }),
+      ],
+    ]);
+
+  test("a device, a version and a channel each narrow the list, and combine", async () => {
+    const db = await seeded();
+    await upsertRecordings(db, rows());
+    const ids = async (refine: Parameters<typeof listRecordings>[4]) =>
+      (await listRecordings(db, ACCOUNT, APP, "all", refine)).map((row) => row.id);
+    expect(await ids({ deviceUuid: "dev-uuid-1" })).toEqual(["c", "a"]);
+    expect(await ids({ version: "1.3.0" })).toEqual(["b"]);
+    expect(await ids({ deviceUuid: "dev-uuid-1", channel: "prod" })).toEqual(["a"]);
+  });
+
+  test("a device's sessions merge in without dropping the app's, newest first and capped", async () => {
+    const db = await seeded();
+    await upsertRecordings(db, rows());
+    await upsertRecordings(db, toRecordings(ACCOUNT, APP, [[recording("a", { error_count: 2 })]]));
+    const latest = await listDeviceRecordings(db, ACCOUNT, APP, "dev-uuid-1", 1);
+    expect(latest.map((row) => row.id)).toEqual(["c"]);
+    const all = await listDeviceRecordings(db, ACCOUNT, APP, "dev-uuid-1");
+    expect(all.find((row) => row.id === "a")?.error_count).toBe(2);
+    expect(await listRecordings(db, ACCOUNT, APP, "all")).toHaveLength(3);
+  });
+
+  test("the choices count what each keeps", async () => {
+    const db = await seeded();
+    await upsertRecordings(db, rows());
+    const facets = await recordingFacets(db, ACCOUNT, APP);
+    expect(facets.devices.map((row) => [row.uuid, row.sessions])).toEqual([
+      ["dev-uuid-1", 2],
+      ["dev-uuid-2", 1],
+    ]);
+    expect(facets.versions).toEqual([
+      { value: "1.3.0", sessions: 1 },
+      { value: "1.2.0", sessions: 2 },
+    ]);
+    expect(facets.channels.map((row) => row.value).sort()).toEqual(["prod", "staging"]);
   });
 });

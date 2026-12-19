@@ -142,11 +142,19 @@ export function listIssueSessions(
 
 export type RecordingFilter = "all" | "errors" | "reports";
 
+/** Narrows a session list beyond its kind: one device, one build, one channel. */
+export interface RecordingRefine {
+  deviceUuid?: string | null;
+  version?: string | null;
+  channel?: string | null;
+}
+
 export function listRecordings(
   db: Kysely<Database>,
   accountId: string,
   appId: string,
   filter: RecordingFilter,
+  refine: RecordingRefine = {},
 ): Promise<Recording[]> {
   let query = db
     .selectFrom("recording")
@@ -155,7 +163,79 @@ export function listRecordings(
     .where("app_id", "=", appId);
   if (filter === "errors") query = query.where("error_count", ">", 0);
   if (filter === "reports") query = query.where("note", "is not", null);
+  if (refine.deviceUuid) query = query.where("device_uuid", "=", refine.deviceUuid);
+  if (refine.version) query = query.where("version_name", "=", refine.version);
+  if (refine.channel) query = query.where("channel", "=", refine.channel);
   return query.orderBy("started_at", "desc").execute();
+}
+
+export interface RecordingFacets {
+  devices: {
+    uuid: string;
+    device: string;
+    deviceId: string;
+    label: string | null;
+    sessions: number;
+  }[];
+  versions: { value: string; sessions: number }[];
+  channels: { value: string; sessions: number }[];
+}
+
+/**
+ * What the stored sessions can be narrowed by, with how many sessions each choice keeps. A
+ * device's label is its custom id or name when the fleet knows it, else the recorder's model.
+ */
+export async function recordingFacets(
+  db: Kysely<Database>,
+  accountId: string,
+  appId: string,
+): Promise<RecordingFacets> {
+  const scope = db
+    .selectFrom("recording")
+    .where("recording.account_id", "=", accountId)
+    .where("recording.app_id", "=", appId);
+  const [devices, versions, channels] = await Promise.all([
+    scope
+      .leftJoin("device", (join) =>
+        join
+          .onRef("device.account_id", "=", "recording.account_id")
+          .onRef("device.id", "=", "recording.device_uuid"),
+      )
+      .where("recording.device_uuid", "!=", "")
+      .select((eb) => [
+        "recording.device_uuid as uuid",
+        eb.fn.max("recording.device").as("device"),
+        eb.fn.max("recording.device_id").as("deviceId"),
+        eb.fn.max(eb.fn.coalesce("device.custom_id", "device.device_name")).as("label"),
+        eb.fn.countAll<number>().as("sessions"),
+      ])
+      .groupBy("recording.device_uuid")
+      .orderBy("sessions", "desc")
+      .execute(),
+    scope
+      .where("recording.version_name", "is not", null)
+      .select((eb) => ["recording.version_name as value", eb.fn.countAll<number>().as("sessions")])
+      .groupBy("recording.version_name")
+      .orderBy("value", "desc")
+      .execute(),
+    scope
+      .where("recording.channel", "is not", null)
+      .select((eb) => ["recording.channel as value", eb.fn.countAll<number>().as("sessions")])
+      .groupBy("recording.channel")
+      .orderBy("sessions", "desc")
+      .execute(),
+  ]);
+  return {
+    devices: devices.map((row) => ({
+      uuid: row.uuid,
+      device: String(row.device ?? "{}"),
+      deviceId: String(row.deviceId ?? ""),
+      label: row.label ? String(row.label) : null,
+      sessions: Number(row.sessions),
+    })),
+    versions: versions.map((row) => ({ value: String(row.value), sessions: Number(row.sessions) })),
+    channels: channels.map((row) => ({ value: String(row.value), sessions: Number(row.sessions) })),
+  };
 }
 
 export async function findRecording(
@@ -170,6 +250,57 @@ export async function findRecording(
     .where("id", "=", recordingId)
     .executeTakeFirst();
   return row ?? null;
+}
+
+/**
+ * Sessions fetched for one device, merged in beside the app's latest rather than replacing them.
+ * The app's next sync still replaces the whole set, so a device screen fetches again when opened.
+ */
+export async function upsertRecordings(
+  db: Kysely<Database>,
+  rows: readonly RecordingTable[],
+): Promise<void> {
+  for (let i = 0; i < rows.length; i += CHUNK)
+    await db
+      .insertInto("recording")
+      .values(rows.slice(i, i + CHUNK) as RecordingTable[])
+      .onConflict((oc) =>
+        oc.columns(["account_id", "id"]).doUpdateSet((eb) => ({
+          device_uuid: eb.ref("excluded.device_uuid"),
+          version_name: eb.ref("excluded.version_name"),
+          version_code: eb.ref("excluded.version_code"),
+          channel: eb.ref("excluded.channel"),
+          note: eb.ref("excluded.note"),
+          device: eb.ref("excluded.device"),
+          ended_at: eb.ref("excluded.ended_at"),
+          duration_ms: eb.ref("excluded.duration_ms"),
+          segment_count: eb.ref("excluded.segment_count"),
+          size_bytes: eb.ref("excluded.size_bytes"),
+          error_count: eb.ref("excluded.error_count"),
+          finished: eb.ref("excluded.finished"),
+          live: eb.ref("excluded.live"),
+        })),
+      )
+      .execute();
+}
+
+/** One device's sessions, newest first. */
+export function listDeviceRecordings(
+  db: Kysely<Database>,
+  accountId: string,
+  appId: string,
+  deviceUuid: string,
+  limit?: number,
+): Promise<Recording[]> {
+  let query = db
+    .selectFrom("recording")
+    .selectAll()
+    .where("account_id", "=", accountId)
+    .where("app_id", "=", appId)
+    .where("device_uuid", "=", deviceUuid)
+    .orderBy("started_at", "desc");
+  if (limit) query = query.limit(limit);
+  return query.execute();
 }
 
 /** A recording seen only through an issue is kept too, so its replay opens with its facts. */

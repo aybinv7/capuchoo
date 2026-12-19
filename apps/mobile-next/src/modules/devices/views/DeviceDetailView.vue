@@ -71,6 +71,38 @@
         </p>
       </section>
 
+      <section class="flex flex-col gap-2">
+        <h2 class="type-title-small-emphasized m-0 px-2 text-primary">
+          {{ t("devices.sessions.title") }}
+        </h2>
+        <M3List
+          v-if="sessions.sessions.value.length > 0"
+          variant="segmented"
+          :label="t('devices.sessions.title')"
+        >
+          <SessionRow
+            v-for="session in sessions.sessions.value"
+            :key="session.id"
+            :session="session"
+            @open="props.f7router.navigate(`/sessions/${session.id}/`)"
+          />
+          <M3ListItem
+            clickable
+            :headline="t('devices.sessions.all')"
+            @click="props.f7router.navigate(allSessionsPath)"
+          >
+            <template #leading><i-ms-video-library-outline-rounded /></template>
+            <template #trailing><i-ms-chevron-right-rounded class="rtl:-scale-x-100" /></template>
+          </M3ListItem>
+        </M3List>
+        <div v-else-if="sessions.loading.value" class="flex flex-col gap-2" aria-hidden="true">
+          <M3SkeletonBlock v-for="index in 3" :key="index" height="72px" />
+        </div>
+        <p v-else class="type-body-medium m-0 px-2 text-on-surface-variant">
+          {{ sessions.error.value ?? t("devices.sessions.none") }}
+        </p>
+      </section>
+
       <section v-if="facts.length > 0" class="flex flex-col gap-2">
         <h2 class="type-title-small-emphasized m-0 px-2 text-primary">{{ t("devices.facts") }}</h2>
         <FactList :facts="facts" />
@@ -109,6 +141,8 @@
 import type { Router } from "framework7/types";
 import { deviceLabel } from "@/domains/fleet/fleet.mappers";
 import FactList, { type Fact } from "@/shared/components/layout/FactList.vue";
+import SessionRow from "@/shared/components/sessions/SessionRow.vue";
+import { useDeviceSessions } from "@/shared/insights/useDeviceSessions";
 import { formatRelative } from "@/shared/utils/format/format";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
 import DeviceEventRow from "../components/DeviceEventRow.vue";
@@ -118,13 +152,18 @@ import { useDeviceDetail } from "../composables/useDeviceDetail";
 
 const ACTIVE_MS = 86_400_000;
 
-const props = defineProps<{ f7route: Router.Route }>();
+const props = defineProps<{ f7route: Router.Route; f7router: Router.Router }>();
 const { t, locale } = useI18n();
 const { app } = useWorkspace();
 const snackbar = useSnackbar();
 const { copy } = useClipboard({ legacy: true });
 const detail = useDeviceDetail(String(props.f7route.params.id));
 const device = detail.device;
+const deviceUuid = String(props.f7route.params.id);
+const sessions = useDeviceSessions(deviceUuid, 3);
+const allSessionsPath = computed(
+  () => `/sessions/device/${deviceUuid}/?${new URLSearchParams({ label: label.value }).toString()}`,
+);
 
 const label = computed(() => (device.value ? deviceLabel(device.value) : t("devices.device")));
 const active = computed(

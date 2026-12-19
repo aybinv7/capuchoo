@@ -11,6 +11,12 @@
     <NoAppState v-if="!app" :text="t('sessions.empty')" />
     <template v-else>
       <M3PullToRefresh :refresh="list.refresh" :label="t('sessions.refresh')" />
+      <SessionRefine
+        class="pt-3"
+        :facets="list.facets.value"
+        :refine="list.refine.value"
+        @update="list.refine.value = $event"
+      />
       <M3List v-if="list.sessions.value.length > 0" class="pb-24" :label="t('tabs.sessions')">
         <SessionRow
           v-for="session in list.sessions.value"
@@ -19,9 +25,18 @@
           @open="f7router.navigate(`/sessions/${session.id}/`)"
         />
       </M3List>
-      <div v-else-if="!list.loaded.value || list.syncing.value" class="flex justify-center py-16">
-        <M3LoadingIndicator :label="t('sessions.loading')" />
-      </div>
+      <SessionListSkeleton v-else-if="!list.loaded.value || list.syncing.value" />
+      <EmptyState
+        v-else-if="list.refined.value"
+        shape="flower"
+        :headline="t('sessions.refine.none')"
+        :text="t('sessions.refine.noneText')"
+      >
+        <template #icon><i-ms-filter-alt-off-outline-rounded class="size-10" /></template>
+        <M3Button variant="tonal" size="s" @click="list.clearRefine">
+          {{ t("sessions.refine.clear") }}
+        </M3Button>
+      </EmptyState>
       <EmptyState
         v-else
         shape="flower"
@@ -36,7 +51,9 @@
 
 <script setup lang="ts">
 import type { Router } from "framework7/types";
-import SessionRow from "../components/SessionRow.vue";
+import SessionRow from "@/shared/components/sessions/SessionRow.vue";
+import SessionListSkeleton from "../components/SessionListSkeleton.vue";
+import SessionRefine from "../components/SessionRefine.vue";
 import { useSessionList } from "../composables/useSessionList";
 
 const { f7router } = defineProps<{ f7route: Router.Route; f7router: Router.Router }>();

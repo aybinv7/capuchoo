@@ -206,6 +206,22 @@
         "headline": "No problem reports",
         "text": "When someone shakes the phone and describes a problem, it lands here with its replay."
       }
+    },
+    "device": {
+      "title": "Sessions",
+      "none": "No sessions from this phone",
+      "noneText": "It has not recorded one yet, or recording is off for it."
+    },
+    "refine": {
+      "device": "Device",
+      "version": "Version",
+      "channel": "Channel",
+      "anyDevice": "Any device",
+      "anyVersion": "Any version",
+      "anyChannel": "Any channel",
+      "none": "Nothing matches",
+      "noneText": "No stored session fits every filter you set.",
+      "clear": "Clear filters"
     }
   },
   "errors": {
@@ -883,6 +899,11 @@
         "headline": "Nothing lately",
         "text": "Installs, failures and update checks from every device show here."
       }
+    },
+    "sessions": {
+      "title": "Recent sessions",
+      "all": "All sessions of this phone",
+      "none": "This phone has not recorded a session."
     }
   },
   "runs": {

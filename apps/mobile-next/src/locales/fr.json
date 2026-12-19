@@ -206,6 +206,22 @@
         "headline": "Aucun signalement",
         "text": "Quand quelqu'un secoue le téléphone et décrit un problème, il arrive ici avec son replay."
       }
+    },
+    "device": {
+      "title": "Sessions",
+      "none": "Aucune session de ce téléphone",
+      "noneText": "Il n’en a pas encore enregistré, ou l’enregistrement est désactivé pour lui."
+    },
+    "refine": {
+      "device": "Appareil",
+      "version": "Version",
+      "channel": "Canal",
+      "anyDevice": "Tous les appareils",
+      "anyVersion": "Toutes les versions",
+      "anyChannel": "Tous les canaux",
+      "none": "Aucun résultat",
+      "noneText": "Aucune session enregistrée ne correspond à tous vos filtres.",
+      "clear": "Effacer les filtres"
     }
   },
   "errors": {
@@ -883,6 +899,11 @@
         "headline": "Rien récemment",
         "text": "Les installations, échecs et vérifications de tous les appareils apparaissent ici."
       }
+    },
+    "sessions": {
+      "title": "Sessions récentes",
+      "all": "Toutes les sessions de ce téléphone",
+      "none": "Ce téléphone n’a enregistré aucune session."
     }
   },
   "runs": {
