@@ -7,6 +7,7 @@ import {
   toRecordingRule,
 } from "../src/domains/recording/recording.repository.js";
 import { appLayer, parsePatch, withChange } from "../src/domains/recording/recordingPolicy.js";
+import { copyDraft, draftChanges } from "../src/modules/appsettings/utils/recordingDraft.js";
 import { migratedDatabase } from "./support/database.js";
 
 const AT = "2026-12-19T10:00:00.000Z";
@@ -68,5 +69,31 @@ describe("recording rules repository", () => {
 
     await removeRecordingRule(db, ACCOUNT, "r2");
     expect(await listRecordingRules(db, ACCOUNT, APP)).toHaveLength(2);
+  });
+});
+
+describe("recording draft", () => {
+  const saved = {
+    mode: "buffer" as const,
+    triggers: ["error", "shake"] as ("error" | "shake" | "manual" | "app")[],
+    wifiOnly: false,
+  };
+
+  test("an untouched draft has no changes", () => {
+    expect(draftChanges(saved, copyDraft(saved))).toEqual([]);
+  });
+
+  test("names the mode it leaves, the triggers it adds and drops, and the network rule", () => {
+    expect(
+      draftChanges(saved, { mode: "session", triggers: ["error", "manual"], wifiOnly: true }),
+    ).toEqual([
+      { key: "mode", from: "buffer", to: "session" },
+      { key: "triggers", added: ["manual"], removed: ["shake"] },
+      { key: "wifiOnly", to: true },
+    ]);
+  });
+
+  test("the same triggers in another order are not a change", () => {
+    expect(draftChanges(saved, { ...saved, triggers: ["shake", "error"] })).toEqual([]);
   });
 });

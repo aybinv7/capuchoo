@@ -28,11 +28,15 @@
           v-if="live"
           :label="t('recording.endLive')"
           :disabled="props.busy"
-          @click="emit('endLive')"
+          @click="emit('endLive', target)"
         >
           <i-ms-stop-circle-outline-rounded />
         </M3IconButton>
-        <M3IconButton :label="t('recording.remove')" :disabled="props.busy" @click="emit('remove')">
+        <M3IconButton
+          :label="t('recording.remove')"
+          :disabled="props.busy"
+          @click="emit('remove', target)"
+        >
           <i-ms-delete-outline-rounded />
         </M3IconButton>
       </span>
@@ -52,7 +56,7 @@ const props = defineProps<{
   busy: boolean;
   now: number;
 }>();
-const emit = defineEmits<{ remove: []; endLive: [] }>();
+const emit = defineEmits<{ remove: [target: string]; endLive: [target: string] }>();
 const { t, locale } = useI18n();
 
 const live = computed(

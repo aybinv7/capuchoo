@@ -267,8 +267,7 @@
       "noOrganization": "No organization"
     },
     "servers": "Servers",
-    "emptyOrganization": "No app in this organization yet.",
-    "appSettings": "App settings"
+    "emptyOrganization": "No app in this organization yet."
   },
   "accounts": {
     "title": "Servers",
@@ -956,7 +955,7 @@
     "title": "Recording",
     "refresh": "Refresh recording rules",
     "loading": "Fetching the rules",
-    "readOnly": "Only a developer can change what devices record.",
+    "readOnly": "Your role here can see these rules but not change them. Developers can.",
     "default": "Every device",
     "saved": "Saved; devices pick it up within a minute",
     "removed": "Override removed",
@@ -997,6 +996,38 @@
       "shake": "A shake",
       "manual": "A report",
       "app": "The app"
+    },
+    "unsaved": "Unsaved changes · {count}",
+    "discardShort": "Discard",
+    "saving": "Saving",
+    "cancel": "Cancel",
+    "change": {
+      "mode": "Mode: {from} → {to}",
+      "wifiOn": "Upload on Wi-Fi only",
+      "wifiOff": "Upload on any network",
+      "triggerOn": "{trigger} starts an upload",
+      "triggerOff": "{trigger} no longer starts an upload"
+    },
+    "confirm": {
+      "headline": "Change what devices record?",
+      "production": "This applies to every device of {app}, production included, within about a minute.",
+      "everyDevice": "This applies to every device of {app} within about a minute.",
+      "save": "Save",
+      "keepEditing": "Keep editing"
+    },
+    "discard": {
+      "headline": "Discard your changes?",
+      "text": "Devices keep recording as they do now.",
+      "confirm": "Discard",
+      "keep": "Keep editing"
+    },
+    "removeConfirm": {
+      "headline": "Remove the override for {target}?",
+      "text": "It goes back to recording like every other device."
+    },
+    "endLiveConfirm": {
+      "headline": "End live for {target}?",
+      "text": "The stream stops; what was recorded stays."
     }
   }
 }

@@ -283,6 +283,7 @@ declare global {
   const useKeyboard: typeof import('./src/plugins/capacitor/useKeyboard').useKeyboard
   const useLanguagePicker: typeof import('./src/modules/settings/composables/useLanguagePicker').useLanguagePicker
   const useLastChanged: typeof import('@vueuse/core').useLastChanged
+  const useLeaveGuard: typeof import('./src/modules/appsettings/composables/useLeaveGuard').useLeaveGuard
   const useLibrary: typeof import('./src/modules/downloads/composables/useLibrary').useLibrary
   const useLiveStage: typeof import('./src/modules/sessions/composables/useLiveStage').useLiveStage
   const useLiveWatchScreen: typeof import('./src/modules/sessions/composables/useLiveWatchScreen').useLiveWatchScreen
@@ -330,6 +331,8 @@ declare global {
   const useRailFollow: typeof import('./src/modules/sessions/composables/useRailFollow').useRailFollow
   const useRailWindow: typeof import('./src/modules/sessions/composables/useRailWindow').useRailWindow
   const useRecordingAssets: typeof import('./src/modules/sessions/composables/useRecordingAssets').useRecordingAssets
+  const useRecordingDraft: typeof import('./src/modules/appsettings/composables/useRecordingDraft').useRecordingDraft
+  const useRecordingEditor: typeof import('./src/modules/appsettings/composables/useRecordingEditor').useRecordingEditor
   const useRecordingRules: typeof import('./src/modules/appsettings/composables/useRecordingRules').useRecordingRules
   const useReducedMotion: typeof import('@cavulsqa/m3e-vue').useReducedMotion
   const useRefHistory: typeof import('@vueuse/core').useRefHistory
@@ -793,6 +796,7 @@ declare module 'vue' {
     readonly useKeyboard: UnwrapRef<typeof import('./src/plugins/capacitor/useKeyboard')['useKeyboard']>
     readonly useLanguagePicker: UnwrapRef<typeof import('./src/modules/settings/composables/useLanguagePicker')['useLanguagePicker']>
     readonly useLastChanged: UnwrapRef<typeof import('@vueuse/core')['useLastChanged']>
+    readonly useLeaveGuard: UnwrapRef<typeof import('./src/modules/appsettings/composables/useLeaveGuard')['useLeaveGuard']>
     readonly useLibrary: UnwrapRef<typeof import('./src/modules/downloads/composables/useLibrary')['useLibrary']>
     readonly useLiveStage: UnwrapRef<typeof import('./src/modules/sessions/composables/useLiveStage')['useLiveStage']>
     readonly useLiveWatchScreen: UnwrapRef<typeof import('./src/modules/sessions/composables/useLiveWatchScreen')['useLiveWatchScreen']>
@@ -840,6 +844,8 @@ declare module 'vue' {
     readonly useRailFollow: UnwrapRef<typeof import('./src/modules/sessions/composables/useRailFollow')['useRailFollow']>
     readonly useRailWindow: UnwrapRef<typeof import('./src/modules/sessions/composables/useRailWindow')['useRailWindow']>
     readonly useRecordingAssets: UnwrapRef<typeof import('./src/modules/sessions/composables/useRecordingAssets')['useRecordingAssets']>
+    readonly useRecordingDraft: UnwrapRef<typeof import('./src/modules/appsettings/composables/useRecordingDraft')['useRecordingDraft']>
+    readonly useRecordingEditor: UnwrapRef<typeof import('./src/modules/appsettings/composables/useRecordingEditor')['useRecordingEditor']>
     readonly useRecordingRules: UnwrapRef<typeof import('./src/modules/appsettings/composables/useRecordingRules')['useRecordingRules']>
     readonly useReducedMotion: UnwrapRef<typeof import('@cavulsqa/m3e-vue')['useReducedMotion']>
     readonly useRefHistory: UnwrapRef<typeof import('@vueuse/core')['useRefHistory']>

@@ -2,7 +2,7 @@
   <AppPage :title="t('tabs.overview')" :subtitle="app?.name" name="overview">
     <template v-if="app" #actions>
       <M3IconButton
-        :label="t('drawer.appSettings')"
+        :label="t('appSettings.title')"
         @click="props.f7router.navigate('/app-settings/')"
       >
         <i-ms-tune-rounded />

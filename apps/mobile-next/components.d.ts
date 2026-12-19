@@ -198,6 +198,7 @@ declare module 'vue' {
     RecordingModePicker: typeof import('./src/modules/appsettings/components/RecordingModePicker.vue')['default']
     RecordingOverrideRow: typeof import('./src/modules/appsettings/components/RecordingOverrideRow.vue')['default']
     RecordingRulesView: typeof import('./src/modules/appsettings/views/RecordingRulesView.vue')['default']
+    RecordingSaveBar: typeof import('./src/modules/appsettings/components/RecordingSaveBar.vue')['default']
     ReplayControls: typeof import('./src/modules/sessions/components/ReplayControls.vue')['default']
     ReplayLenses: typeof import('./src/modules/sessions/components/ReplayLenses.vue')['default']
     ReplayStage: typeof import('./src/modules/sessions/components/ReplayStage.vue')['default']

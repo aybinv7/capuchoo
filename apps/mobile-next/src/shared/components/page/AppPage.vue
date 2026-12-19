@@ -70,7 +70,7 @@
 
 <script setup lang="ts">
 import type { ComponentPublicInstance } from "vue";
-import { useHideOnScroll } from "@cavulsqa/m3e-vue";
+import { useHideOnScroll, useM3eConfig } from "@cavulsqa/m3e-vue";
 import { SCROLL_BEHAVIOR, type ScrollBehaviorConfig } from "@/app/scroll.config";
 import { useAccess } from "@/shared/access/useAccess";
 import { inboxBadge } from "@/shared/inbox/inboxBadge";
@@ -118,6 +118,7 @@ const page = useTemplateRef<ComponentPublicInstance>("page");
 const pageElement = computed(() => (page.value?.$el as HTMLElement | undefined) ?? null);
 const router = useViewRouter(pageElement);
 
+const { overlays } = useM3eConfig();
 if (props.back) useHiddenNavigation();
 
 const content = shallowRef<HTMLElement | null>(null);
@@ -147,7 +148,9 @@ function leave() {
   setScrollHidden(false);
 }
 
+/** The back button asks the overlay stack first, like Android back: a sheet, or a guard on unsaved work. */
 function goBack() {
+  if (overlays.closeTop()) return;
   router.back();
 }
 
