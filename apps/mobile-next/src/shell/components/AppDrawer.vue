@@ -8,9 +8,14 @@
     @update:open="drawer.set"
   >
     <template #header>
-      <div class="flex w-full items-baseline justify-between px-6 pt-4 pb-3">
-        <span class="type-title-large-emphasized text-on-surface">{{ appName }}</span>
-        <span class="mono type-label-small text-on-surface-variant">{{ version }}</span>
+      <div class="flex w-full items-center gap-3 px-6 pt-4 pb-3">
+        <BrandMark class="size-8 text-on-surface" />
+        <span class="type-title-large-emphasized flex-1 text-on-surface">{{ appName }}</span>
+        <span
+          class="mono type-label-small rounded-full bg-surface-container-high px-2 py-0.5 text-on-surface-variant"
+        >
+          {{ version }}
+        </span>
       </div>
     </template>
 
@@ -21,7 +26,15 @@
         @switch="switcherOpen = true"
       />
 
-      <SectionHeader class="shrink-0" :title="t('drawer.apps')" />
+      <div class="flex shrink-0 items-baseline justify-between px-6 pt-3 pb-1">
+        <span class="type-title-small-emphasized text-primary">{{ t("drawer.apps") }}</span>
+        <span
+          v-if="context.apps.value.length > 0"
+          class="mono type-label-small text-on-surface-variant"
+        >
+          {{ context.apps.value.length }}
+        </span>
+      </div>
       <div class="drawer-body__apps min-h-0 flex-1 overflow-y-auto pb-4">
         <DrawerApps
           :apps="context.apps.value"
@@ -33,17 +46,19 @@
     </div>
 
     <template #footer>
-      <M3List variant="standard" class="pb-2">
-        <M3ListItem :headline="t('drawer.servers')" clickable @click="go('/accounts/')">
-          <template #leading><i-ms-dns-outline-rounded /></template>
-        </M3ListItem>
-        <M3ListItem :headline="t('drawer.downloads')" clickable @click="go('/downloads/')">
-          <template #leading><i-ms-download-rounded /></template>
-        </M3ListItem>
-        <M3ListItem :headline="t('drawer.settings')" clickable @click="go('/settings/')">
-          <template #leading><i-ms-settings-outline-rounded /></template>
-        </M3ListItem>
-      </M3List>
+      <nav class="grid grid-cols-3 gap-2 px-3 pt-2 pb-3" :aria-label="t('drawer.more')">
+        <button
+          v-for="link in LINKS"
+          :key="link.path"
+          v-ripple
+          type="button"
+          class="drawer-link bevel flex flex-col items-center gap-1 rounded-2xl bg-surface-container px-2 py-3 text-on-surface"
+          @click="go(link.path)"
+        >
+          <component :is="link.icon" class="size-6" />
+          <span class="type-label-medium truncate">{{ t(link.label) }}</span>
+        </button>
+      </nav>
     </template>
   </M3SideSheet>
 
@@ -60,7 +75,13 @@
 </template>
 
 <script setup lang="ts">
+import { vRipple } from "@cavulsqa/m3e-vue";
+import { markRaw } from "vue";
+import DnsIcon from "~icons/material-symbols/dns-outline-rounded";
+import DownloadIcon from "~icons/material-symbols/download-rounded";
+import SettingsIcon from "~icons/material-symbols/settings-outline-rounded";
 import { START_TAB } from "@/app/tabs";
+import BrandMark from "@/shared/components/brand/BrandMark.vue";
 import { useSession } from "@/shared/session/useSession";
 import { useDrawerContext } from "../composables/useDrawerContext";
 import AccountSwitcher from "./AccountSwitcher.vue";
@@ -74,6 +95,12 @@ import DrawerApps from "./DrawerApps.vue";
  * Only the apps scroll: the account card above them stays put however many apps an organization
  * has, so the context is never pushed out of sight.
  */
+const LINKS = [
+  { path: "/accounts/", label: "drawer.servers", icon: markRaw(DnsIcon) },
+  { path: "/downloads/", label: "drawer.downloads", icon: markRaw(DownloadIcon) },
+  { path: "/settings/", label: "drawer.settings", icon: markRaw(SettingsIcon) },
+] as const;
+
 const { t } = useI18n();
 const drawer = useDrawer();
 const session = useSession();
@@ -121,5 +148,12 @@ function signInAgain(endpoint: string, email: string) {
 }
 .drawer-body__apps {
   overscroll-behavior: contain;
+}
+.drawer-link {
+  border: 0;
+  width: auto;
+  min-width: 0;
+  font: inherit;
+  cursor: pointer;
 }
 </style>

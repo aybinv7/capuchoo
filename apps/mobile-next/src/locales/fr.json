@@ -283,7 +283,11 @@
       "noOrganization": "Aucune organisation"
     },
     "servers": "Serveurs",
-    "emptyOrganization": "Aucune application dans cette organisation pour le moment."
+    "emptyOrganization": "Aucune application dans cette organisation pour le moment.",
+    "more": "Plus",
+    "searchApps": "Rechercher une app",
+    "clearSearch": "Effacer la recherche",
+    "noAppMatches": "Aucune app ne correspond à « {term} »"
   },
   "accounts": {
     "title": "Serveurs",
@@ -310,7 +314,9 @@
       "confirm": "Se déconnecter",
       "cancel": "Annuler",
       "done": "Déconnecté de {host}"
-    }
+    },
+    "inUse": "Utilisé",
+    "summary": "Serveurs {servers} · Organisations {organizations}"
   },
   "downloads": {
     "title": "Téléchargements",
@@ -532,7 +538,9 @@
       "offline": "{server} est injoignable. Vérifiez l’adresse et votre connexion.",
       "credentials": "E-mail ou mot de passe incorrect.",
       "rateLimited": "Trop de tentatives. Patientez une minute."
-    }
+    },
+    "stepServer": "Serveur",
+    "stepAccount": "Votre compte"
   },
   "api": {
     "unknown": "Une erreur est survenue.",
@@ -1067,5 +1075,8 @@
     "chooseAnother": "En choisir une autre",
     "use": "Utiliser cette icône",
     "uploading": "Envoi"
+  },
+  "identity": {
+    "current": "Actuelle"
   }
 }

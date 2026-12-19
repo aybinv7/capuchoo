@@ -1,6 +1,14 @@
 <template>
   <AppPage :title="t('accounts.title')" name="accounts" back>
-    <div v-if="accounts.groups.value.length > 0" class="flex flex-col gap-3 pt-2 pb-24">
+    <div v-if="accounts.groups.value.length > 0" class="flex flex-col gap-7 pt-1 pb-28">
+      <p class="mono type-label-medium m-0 px-6 text-on-surface-variant">
+        {{
+          t("accounts.summary", {
+            servers: accounts.groups.value.length,
+            organizations: organizationCount,
+          })
+        }}
+      </p>
       <AccountCard
         v-for="group in accounts.groups.value"
         :key="group.account.id"
@@ -45,6 +53,9 @@ const { t } = useI18n();
 const session = useSession();
 const accounts = useAccounts();
 const sheet = useActionSheet();
+const organizationCount = computed(() =>
+  accounts.groups.value.reduce((total, group) => total + group.organizations.length, 0),
+);
 const icons = { logout: markRaw(LogoutIcon), key: markRaw(KeyIcon), sync: markRaw(SyncIcon) };
 
 function addServer() {

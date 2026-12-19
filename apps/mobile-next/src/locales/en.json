@@ -283,7 +283,11 @@
       "noOrganization": "No organization"
     },
     "servers": "Servers",
-    "emptyOrganization": "No app in this organization yet."
+    "emptyOrganization": "No app in this organization yet.",
+    "more": "More",
+    "searchApps": "Search apps",
+    "clearSearch": "Clear search",
+    "noAppMatches": "No app matches “{term}”"
   },
   "accounts": {
     "title": "Servers",
@@ -310,7 +314,9 @@
       "confirm": "Sign out",
       "cancel": "Cancel",
       "done": "Signed out of {host}"
-    }
+    },
+    "inUse": "In use",
+    "summary": "Servers {servers} · Organizations {organizations}"
   },
   "downloads": {
     "title": "Downloads",
@@ -532,7 +538,9 @@
       "offline": "{server} could not be reached. Check the address and your connection.",
       "credentials": "The email or password is wrong.",
       "rateLimited": "Too many attempts. Wait a minute and try again."
-    }
+    },
+    "stepServer": "Server",
+    "stepAccount": "Your account"
   },
   "api": {
     "unknown": "Something went wrong.",
@@ -1067,5 +1075,8 @@
     "chooseAnother": "Choose another",
     "use": "Use this icon",
     "uploading": "Uploading"
+  },
+  "identity": {
+    "current": "Current"
   }
 }

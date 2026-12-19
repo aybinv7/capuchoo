@@ -5,7 +5,7 @@ import { VARIANTS } from "./variants.ts";
 
 /**
  * Writes the logo sources into each flavour's asset directory, where the Capuchoo CLI's build
- * runs @capacitor/assets on them. Edit the geometry in mark.ts, run `pnpm run brand`, commit.
+ * runs @capacitor/assets on them. Edit the geometry in src/shared/brand/markGeometry.ts, run `pnpm run brand`, commit.
  */
 const FLAVOURS = ["dev", "staging", "prod"] as const;
 const appDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");

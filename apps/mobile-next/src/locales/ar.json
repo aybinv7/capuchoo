@@ -283,7 +283,11 @@
       "noOrganization": "بلا منظمة"
     },
     "servers": "الخوادم",
-    "emptyOrganization": "لا توجد تطبيقات في هذه المنظمة بعد."
+    "emptyOrganization": "لا توجد تطبيقات في هذه المنظمة بعد.",
+    "more": "المزيد",
+    "searchApps": "ابحث عن تطبيق",
+    "clearSearch": "مسح البحث",
+    "noAppMatches": "لا يوجد تطبيق يطابق «{term}»"
   },
   "accounts": {
     "title": "الخوادم",
@@ -310,7 +314,9 @@
       "confirm": "تسجيل الخروج",
       "cancel": "إلغاء",
       "done": "تم تسجيل الخروج من {host}"
-    }
+    },
+    "inUse": "قيد الاستخدام",
+    "summary": "الخوادم {servers} · المؤسسات {organizations}"
   },
   "downloads": {
     "title": "التنزيلات",
@@ -532,7 +538,9 @@
       "offline": "تعذّر الوصول إلى {server}. تحقق من العنوان والاتصال.",
       "credentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
       "rateLimited": "محاولات كثيرة. انتظر دقيقة ثم أعد المحاولة."
-    }
+    },
+    "stepServer": "الخادم",
+    "stepAccount": "حسابك"
   },
   "api": {
     "unknown": "حدث خطأ ما.",
@@ -1067,5 +1075,8 @@
     "chooseAnother": "اختيار أخرى",
     "use": "استخدام هذه الأيقونة",
     "uploading": "جارٍ الرفع"
+  },
+  "identity": {
+    "current": "الحالية"
   }
 }

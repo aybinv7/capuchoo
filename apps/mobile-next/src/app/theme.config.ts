@@ -9,6 +9,9 @@ import type { SchemeVariant } from "@cavulsqa/m3e";
  */
 export const BRAND_SEED = "#7a7667";
 
+/** The mark's own orange: the logo is the one colour on screen that is not a signal. */
+export const BRAND_MARK_COLOR = "#DD6B3D";
+
 export const DEFAULT_VARIANT: SchemeVariant = "monochrome";
 
 /**
