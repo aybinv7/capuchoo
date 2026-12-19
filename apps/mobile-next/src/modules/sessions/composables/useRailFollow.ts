@@ -62,6 +62,13 @@ export function useRailFollow(input: {
     centre(true);
   }
 
+  /** Back to following at once, for when the list itself was swapped and nothing should glide. */
+  function recentre(): void {
+    clearIdle();
+    following.value = true;
+    centre(false);
+  }
+
   watch(
     [input.current, following],
     () => {
@@ -80,5 +87,5 @@ export function useRailFollow(input: {
   useEventListener(input.rail, "pointercancel", release, { passive: true });
   onScopeDispose(clearIdle);
 
-  return { following, resume, centre };
+  return { following, resume, recentre, pause: interrupt, centre };
 }

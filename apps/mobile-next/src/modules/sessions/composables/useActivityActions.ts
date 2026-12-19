@@ -67,7 +67,8 @@ export function useActivityActions(
           ),
         ];
       case "error":
-      case "warning": {
+      case "warning":
+      case "log": {
         const list = [
           action(
             "copy",
@@ -94,7 +95,8 @@ export function useActivityActions(
           );
         return list;
       }
-      case "request": {
+      case "request":
+      case "call": {
         const list = [
           action("url", t("replay.copy.url"), t("replay.copy.what.url"), () => current.entry.url),
           action("curl", t("replay.copy.curl"), t("replay.copy.what.curl"), () =>
@@ -116,6 +118,12 @@ export function useActivityActions(
       case "route":
         return [
           action("copy", t("replay.copy.route"), t("replay.copy.what.route"), () => current.title),
+        ];
+      case "change":
+        return [
+          action("copy", t("replay.copy.changes"), t("replay.copy.what.changes"), () =>
+            activityText(current, null),
+          ),
         ];
     }
   });

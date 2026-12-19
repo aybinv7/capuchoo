@@ -2,6 +2,8 @@ import type { StepTarget } from "@capuchoo/core";
 import type { NetworkLaneEntry, ResolvedFrame } from "@capuchoo/replay";
 import { describe, expect, test } from "vite-plus/test";
 import { centredOffset } from "../src/modules/sessions/composables/useRailFollow.js";
+import { windowAround } from "../src/modules/sessions/composables/useRailWindow.js";
+import { timelineMarks } from "../src/modules/sessions/utils/timelineMarks.js";
 import {
   bestLocator,
   curlCommand,
@@ -120,5 +122,34 @@ describe("what a session shares", () => {
     expect(sessionLink("https://capuchoo.test", "a", "r", 0)).toBe(
       "https://capuchoo.test/apps/a/recordings/r",
     );
+  });
+});
+
+describe("the rail's window and the timeline's marks", () => {
+  test("draws a window around the anchor, clamped to the list", () => {
+    expect(windowAround(0, 10, 3)).toEqual({ start: 0, end: 4 });
+    expect(windowAround(50, 100, 3)).toEqual({ start: 47, end: 54 });
+    expect(windowAround(99, 100, 3)).toEqual({ start: 96, end: 100 });
+    expect(windowAround(0, 0, 3)).toEqual({ start: 0, end: 0 });
+  });
+
+  test("merges nearby marks and keeps the worst", () => {
+    const marks = timelineMarks(
+      [
+        { at: 0, kind: "step" },
+        { at: 1000, kind: "warning" },
+        { at: 1001, kind: "error" },
+        { at: 5000, kind: "warning" },
+        { at: 9000, kind: "request" },
+      ],
+      10_000,
+      100,
+    );
+    expect(marks).toEqual([
+      { ratio: 0.1, tone: "error" },
+      { ratio: 0.5, tone: "warning" },
+      { ratio: 0.9, tone: "error" },
+    ]);
+    expect(timelineMarks([{ at: 1, kind: "error" }], 0)).toEqual([]);
   });
 });

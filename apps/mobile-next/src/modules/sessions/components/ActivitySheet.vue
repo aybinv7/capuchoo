@@ -54,13 +54,17 @@
 
       <StepDetails v-if="shown.kind === 'step'" :entry="shown.entry" />
       <ConsoleDetails
-        v-else-if="shown.kind === 'error' || shown.kind === 'warning'"
+        v-else-if="shown.kind === 'error' || shown.kind === 'warning' || shown.kind === 'log'"
         :entry="shown.entry"
         :tone="shown.kind"
         :version="props.version"
         :symbolicated="symbolicated"
       />
-      <RequestDetails v-else-if="shown.kind === 'request'" :entry="shown.entry" />
+      <RequestDetails
+        v-else-if="shown.kind === 'request' || shown.kind === 'call'"
+        :entry="shown.entry"
+      />
+      <DatabaseDetails v-else-if="shown.kind === 'change'" :entry="shown.entry" />
     </div>
   </M3BottomSheet>
 </template>
@@ -74,6 +78,7 @@ import type { Symbolicated } from "../composables/useSourceMaps";
 import { activityText } from "../utils/activityText";
 import { ACTIVITY_ICONS, ACTIVITY_SHAPES, ACTIVITY_TONES } from "./activityKinds";
 import ConsoleDetails from "./ConsoleDetails.vue";
+import DatabaseDetails from "./DatabaseDetails.vue";
 import RequestDetails from "./RequestDetails.vue";
 import StepDetails from "./StepDetails.vue";
 
@@ -106,7 +111,8 @@ watch(
   shown,
   async (item, _, onCleanup) => {
     symbolicated.value = null;
-    if (!item || (item.kind !== "error" && item.kind !== "warning") || !item.entry.stack) return;
+    if (!item || (item.kind !== "error" && item.kind !== "warning" && item.kind !== "log")) return;
+    if (!item.entry.stack) return;
     let stale = false;
     onCleanup(() => (stale = true));
     const result = await props.symbolicate(item.entry.stack);

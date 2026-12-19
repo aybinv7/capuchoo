@@ -45,6 +45,7 @@
         :playing="player.playing.value"
         :speed="player.speed.value"
         :skip-inactive="player.skipInactive.value"
+        :marks="marks"
         @play="player.play"
         @pause="player.pause"
         @seek="player.seek"
@@ -58,11 +59,13 @@
       >
         {{ playback.loaded.value > 0 ? t("replay.partial") : playback.error.value }}
       </p>
-      <StepRail
+      <ReplayLenses
         v-show="!fullscreen"
+        v-model:lens="lenses.lens.value"
         class="shrink-0"
-        :items="activity.items.value"
-        :current="activity.current.value"
+        :items="lenses.items.value"
+        :current="lenses.current.value"
+        :counts="lenses.counts.value"
         :playing="player.playing.value"
         @open="(item: ActivityItem) => (opened = item)"
       />
@@ -99,13 +102,14 @@ import PlaybackBar from "../components/PlaybackBar.vue";
 import ReplayControls from "../components/ReplayControls.vue";
 import ReplayStage from "../components/ReplayStage.vue";
 import SessionInfoSheet from "../components/SessionInfoSheet.vue";
-import StepRail from "../components/StepRail.vue";
-import { useSessionActivity, type ActivityItem } from "../composables/useSessionActivity";
+import ReplayLenses from "../components/ReplayLenses.vue";
+import { useSessionLenses, type ActivityItem } from "../composables/useSessionActivity";
 import { useSessionPlayback } from "../composables/useSessionPlayback";
 import { useReplayFullscreen } from "../composables/useReplayFullscreen";
 import { useShare } from "../composables/useShare";
 import { useSourceMaps } from "../composables/useSourceMaps";
 import { sessionLink } from "../utils/activityText";
+import { timelineMarks } from "../utils/timelineMarks";
 
 const LEAD_IN_MS = 1500;
 
@@ -123,7 +127,8 @@ const playback = useSessionPlayback({
   stage: computed(() => stageView.value?.stage ?? null),
 });
 const player = playback.player;
-const activity = useSessionActivity(playback.lanes, playback.origin, player.time);
+const lenses = useSessionLenses(playback.lanes, playback.origin, player.time);
+const marks = computed(() => timelineMarks(lenses.story.value, playback.duration.value));
 
 const session = computed(() => playback.detail.value?.session ?? null);
 const opened = shallowRef<ActivityItem | null>(null);

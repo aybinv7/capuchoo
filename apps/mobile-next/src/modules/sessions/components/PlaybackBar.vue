@@ -1,16 +1,27 @@
 <template>
   <div class="flex flex-col px-4" dir="ltr">
-    <M3Slider
-      size="xs"
-      :label="t('replay.position')"
-      :min="0"
-      :max="Math.max(1, props.duration)"
-      :step="100"
-      :model-value="props.time"
-      :format="formatDuration"
-      :disabled="props.duration <= 0"
-      @update:model-value="(value: number) => emit('seek', value)"
-    />
+    <div class="relative">
+      <M3Slider
+        size="xs"
+        :label="t('replay.position')"
+        :min="0"
+        :max="Math.max(1, props.duration)"
+        :step="100"
+        :model-value="props.time"
+        :format="formatDuration"
+        :disabled="props.duration <= 0"
+        @update:model-value="(value: number) => emit('seek', value)"
+      />
+      <div class="playback-marks pointer-events-none absolute inset-x-0" aria-hidden="true">
+        <span
+          v-for="(mark, index) in props.marks"
+          :key="index"
+          class="playback-marks__mark"
+          :class="mark.tone === 'error' ? 'bg-rec' : 'bg-warning'"
+          :style="{ insetInlineStart: `${mark.ratio * 100}%` }"
+        />
+      </div>
+    </div>
     <div class="mono type-label-small flex justify-between text-on-surface-variant">
       <span>{{ formatDuration(props.time) }}</span>
       <span>{{ formatDuration(props.duration) }}</span>
@@ -56,6 +67,7 @@
 
 <script setup lang="ts">
 import { formatDuration } from "@/shared/utils/format/format";
+import type { TimelineMark } from "../utils/timelineMarks";
 
 const JUMP_MS = 5000;
 const SPEEDS = [1, 2, 4, 8] as const;
@@ -63,7 +75,8 @@ const SPEEDS = [1, 2, 4, 8] as const;
 /**
  * The transport, laid out as a media player is: the scrubber with its two times under it, then
  * speed, the jump-play-jump cluster in the middle, and skipping idle stretches as a toggle - one row
- * that fits a 360dp screen without wrapping a time onto three lines.
+ * that fits a 360dp screen without wrapping a time onto three lines. Errors and warnings sit on the
+ * track itself as marks in their colour, so where a session broke shows before it plays.
  */
 const props = defineProps<{
   time: number;
@@ -71,6 +84,7 @@ const props = defineProps<{
   playing: boolean;
   speed: number;
   skipInactive: boolean;
+  marks: readonly TimelineMark[];
 }>();
 const emit = defineEmits<{
   play: [];
@@ -91,3 +105,19 @@ const nextSpeed = computed(() => {
   return SPEEDS[(index + 1) % SPEEDS.length]!;
 });
 </script>
+
+<style scoped>
+.playback-marks {
+  top: 50%;
+  height: 0;
+}
+.playback-marks__mark {
+  position: absolute;
+  top: 0;
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1.5px var(--md-sys-color-surface);
+  translate: -50% -50%;
+}
+</style>

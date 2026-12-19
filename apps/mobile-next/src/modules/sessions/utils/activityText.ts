@@ -1,5 +1,10 @@
 import type { StepTarget } from "@capuchoo/core";
-import type { NetworkLaneEntry, ResolvedFrame } from "@capuchoo/replay";
+import type {
+  ChangeValue,
+  DatabaseLaneEntry,
+  NetworkLaneEntry,
+  ResolvedFrame,
+} from "@capuchoo/replay";
 import type { ActivityItem } from "../composables/useSessionActivity";
 
 const PLAIN_ID = /^[A-Za-z_][\w-]*$/;
@@ -51,16 +56,40 @@ export function activityText(item: ActivityItem, frames: readonly ResolvedFrame[
     case "step":
       return `${item.entry.label}\n${bestLocator(item.entry.step.target)}`;
     case "error":
-    case "warning": {
+    case "warning":
+    case "log": {
       const message = item.entry.text.split("\n", 1)[0] ?? item.entry.text;
       if (frames && frames.length > 0) return stackText(message, frames);
       return item.entry.stack ?? item.entry.text;
     }
     case "request":
+    case "call":
       return `${item.entry.method} ${item.entry.url} -> ${item.entry.status ?? item.entry.error ?? "-"}\n\n${curlCommand(item.entry)}`;
     case "route":
       return item.title;
+    case "change":
+      return changeText(item.entry);
   }
+}
+
+/** A recorded value as it would read in SQL: NULL, a number, quoted text, or a blob's size. */
+export function changeValue(value: ChangeValue): string {
+  if (value === undefined) return "";
+  if (value === null) return "NULL";
+  if (value instanceof Uint8Array) return `<blob ${value.length} B>`;
+  if (typeof value === "string") return JSON.stringify(value);
+  return String(value);
+}
+
+/** The writes a database entry carries, one per line, values in column order. */
+export function changeText(entry: DatabaseLaneEntry): string {
+  const lines = entry.changes.map((change) => {
+    const values = (change.new.length > 0 ? change.new : change.old).map(changeValue).join(", ");
+    return `${change.op.toUpperCase()} ${change.table} (${values})`;
+  });
+  if (lines.length === 0) lines.push(`${entry.type ?? entry.kind} ${entry.table ?? ""}`.trim());
+  if (entry.error) lines.push(`error: ${entry.error}`);
+  return lines.join("\n");
 }
 
 /** The session in the dashboard, which is served from the API's own host, opened at `at`. */

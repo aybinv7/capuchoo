@@ -48,15 +48,16 @@ import StackFrames from "./StackFrames.vue";
  */
 const props = defineProps<{
   entry: ConsoleLaneEntry;
-  tone: "error" | "warning";
+  tone: "error" | "warning" | "log";
   version: string;
   symbolicated: Symbolicated | null;
 }>();
 const { t } = useI18n();
 
-const TONE: Record<"error" | "warning", string> = {
+const TONE: Record<"error" | "warning" | "log", string> = {
   error: "bg-rec-container text-on-rec-container",
   warning: "bg-warning-container text-on-warning-container",
+  log: "bg-surface-container text-on-surface",
 };
 
 const STATE_TONE: Record<SymbolicationState, string> = {

@@ -598,14 +598,18 @@
     "recorded": "Recorded",
     "rail": {
       "follow": "Back to now",
-      "openDetails": "Tap for details"
+      "openDetails": "Tap for details",
+      "following": "Following the video"
     },
     "kind": {
       "step": "Step",
       "error": "Error",
       "warning": "Warning",
       "request": "Failed request",
-      "route": "Navigation"
+      "route": "Navigation",
+      "log": "Log",
+      "call": "Request",
+      "change": "Database write"
     },
     "sheet": {
       "playFromHere": "Play from here",
@@ -631,9 +635,11 @@
         "selector": "Selector",
         "label": "Step",
         "route": "Route",
-        "deviceId": "Device ID"
+        "deviceId": "Device ID",
+        "changes": "Changes"
       },
-      "deviceId": "Copy device ID"
+      "deviceId": "Copy device ID",
+      "changes": "Copy changes"
     },
     "stack": {
       "title": "Stack",
@@ -694,6 +700,25 @@
       "deviceId": "Device ID",
       "webview": "WebView",
       "screen": "Screen"
+    },
+    "lens": {
+      "story": "Story",
+      "console": "Console",
+      "network": "Network",
+      "data": "Data",
+      "empty": {
+        "story": "No steps or failures recorded yet.",
+        "console": "Nothing was logged.",
+        "network": "No requests were recorded.",
+        "data": "No database writes were recorded."
+      }
+    },
+    "data": {
+      "database": "Database",
+      "table": "Table",
+      "type": "Kind",
+      "rows": "Rows",
+      "more": "{count} more change | {count} more changes"
     }
   },
   "live": {

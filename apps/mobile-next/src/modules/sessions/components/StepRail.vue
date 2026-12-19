@@ -1,46 +1,40 @@
 <template>
   <section class="step-rail flex flex-col" :aria-label="t('replay.activity')">
-    <header class="step-rail__header flex shrink-0 items-center gap-2 ps-6 pe-3">
-      <span class="type-label-large flex-1 text-on-surface-variant">{{
-        t("replay.activity")
-      }}</span>
-      <M3Button
-        v-if="!follow.following.value && props.items.length > 0"
-        variant="text"
-        size="xs"
-        @click="follow.resume"
+    <header class="step-rail__header flex shrink-0 items-center gap-1 pe-2">
+      <div class="min-w-0 flex-1"><slot name="header" /></div>
+      <M3IconButton
+        toggle
+        :selected="follow.following.value"
+        :disabled="props.items.length === 0"
+        :label="follow.following.value ? t('replay.rail.following') : t('replay.rail.follow')"
+        @update:selected="(on: boolean) => (on ? follow.resume() : follow.pause())"
       >
-        <template #icon><i-ms-my-location-outline-rounded /></template>
-        {{ t("replay.rail.follow") }}
-      </M3Button>
-      <span
-        v-else-if="props.items.length > 0"
-        class="mono type-label-medium pe-3 text-on-surface-variant"
-        dir="ltr"
-      >
-        {{ position }}
-      </span>
+        <i-ms-my-location-rounded v-if="follow.following.value" />
+        <i-ms-my-location-outline-rounded v-else />
+      </M3IconButton>
     </header>
     <div
       v-if="props.items.length > 0"
       ref="rail"
-      class="step-rail__scroller min-h-0 flex-1 overflow-y-auto px-3"
+      class="step-rail__scroller relative min-h-0 flex-1 overflow-y-auto px-3"
     >
+      <div :style="{ height: `${view.before.value}px` }" aria-hidden="true" />
       <StepRailRow
-        v-for="(item, index) in props.items"
-        :key="item.id"
-        :item="item"
-        :index="index"
-        :current="index === props.current"
-        :distance="distanceOf(index)"
-        @activate="emit('open', item)"
+        v-for="row in rows"
+        :key="row.item.id"
+        :item="row.item"
+        :index="row.index"
+        :current="row.index === props.current"
+        :distance="distanceOf(row.index)"
+        @activate="emit('open', row.item)"
       />
+      <div :style="{ height: `${view.after.value}px` }" aria-hidden="true" />
     </div>
     <p
       v-else
       class="type-body-medium m-0 flex min-h-0 flex-1 items-center justify-center px-6 text-on-surface-variant"
     >
-      {{ t("replay.quiet") }}
+      {{ props.empty ?? t("replay.quiet") }}
     </p>
   </section>
 </template>
@@ -48,42 +42,52 @@
 <script setup lang="ts">
 import type { ActivityItem } from "../composables/useSessionActivity";
 import { useRailFollow } from "../composables/useRailFollow";
+import { useRailWindow } from "../composables/useRailWindow";
 import StepRailRow from "./StepRailRow.vue";
 
 /**
- * What happened, kept in step with the video on a dial: the playhead's moment in the middle, the
- * ones before and after turning away around it, so the context reads without scrolling the page.
- * Any row opens its details; jumping is the sheet's to do, so reading never moves the video. Its
- * controls sit in a header of their own - floating over the dial, they caught the taps meant for it.
+ * A lens of the session kept in step with the video on a dial: the playhead's moment in the
+ * middle, the ones before and after turning away around it. Any row opens its details; jumping is
+ * the sheet's to do, so reading never moves the video. Its controls sit in a header of their own -
+ * floating over the dial, they caught the taps meant for it. Only the rows near what is on screen
+ * are drawn, so a console of thousands of lines scrolls like a short list.
  */
 const props = defineProps<{
   items: readonly ActivityItem[];
   current: number;
   playing: boolean;
+  /** What to say when the lens has nothing. */
+  empty?: string;
 }>();
 const emit = defineEmits<{ open: [item: ActivityItem] }>();
 const { t } = useI18n();
 
 const rail = useTemplateRef<HTMLElement>("rail");
-const follow = useRailFollow({
+const current = toRef(() => props.current);
+const follow = useRailFollow({ rail, current, playing: toRef(() => props.playing) });
+const view = useRailWindow({
   rail,
-  current: toRef(() => props.current),
-  playing: toRef(() => props.playing),
+  count: toRef(() => props.items.length),
+  current,
+  following: follow.following,
 });
 
-const position = computed(() => `${props.current + 1} / ${props.items.length}`);
+const rows = computed(() => {
+  const { start, end } = view.range.value;
+  return props.items.slice(start, end).map((item, offset) => ({ item, index: start + offset }));
+});
 
 function distanceOf(index: number): number {
   return props.current < 0 ? Math.min(index + 1, 4) : Math.min(Math.abs(index - props.current), 4);
 }
 
-defineExpose({ resume: follow.resume });
+defineExpose({ resume: follow.resume, recentre: follow.recentre });
 </script>
 
 <style scoped>
 .step-rail {
-  --rail-height: clamp(232px, 32dvh, 300px);
-  --rail-header: 40px;
+  --rail-height: clamp(256px, 36dvh, 340px);
+  --rail-header: 48px;
   height: var(--rail-height);
 }
 .step-rail__header {

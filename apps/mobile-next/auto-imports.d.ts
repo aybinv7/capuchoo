@@ -14,16 +14,21 @@ declare global {
   const Dom7: typeof import('framework7/lite').Dom7
   const EffectScope: typeof import('vue').EffectScope
   const Framework7VueResolver: typeof import('./src/shared/utils/resolvers/resolvers').Framework7VueResolver
+  const LENSES: typeof import('./src/modules/sessions/composables/useSessionActivity').LENSES
   const LENS_ABANDON_PX: typeof import('./src/shared/utils/navigation/tabLens').LENS_ABANDON_PX
   const LENS_CLICK_GUARD_MS: typeof import('./src/shared/utils/navigation/tabLens').LENS_CLICK_GUARD_MS
   const LENS_HOLD_MS: typeof import('./src/shared/utils/navigation/tabLens').LENS_HOLD_MS
   const LENS_SLIDE_PX: typeof import('./src/shared/utils/navigation/tabLens').LENS_SLIDE_PX
   const LIVE_MINUTES: typeof import('./src/modules/sessions/composables/useDeviceLiveSwitch').LIVE_MINUTES
   const LOCALES: typeof import('./src/plugins/i18n.plugin').LOCALES
+  const RAIL_ROW_HEIGHT: typeof import('./src/modules/sessions/composables/useRailWindow').RAIL_ROW_HEIGHT
   const TONE_CLASSES: typeof import('./src/shared/utils/tone').TONE_CLASSES
   const asyncComputed: typeof import('@vueuse/core').asyncComputed
   const autoResetRef: typeof import('@vueuse/core').autoResetRef
   const buildActivity: typeof import('./src/modules/sessions/composables/useSessionActivity').buildActivity
+  const buildConsole: typeof import('./src/modules/sessions/composables/useSessionActivity').buildConsole
+  const buildData: typeof import('./src/modules/sessions/composables/useSessionActivity').buildData
+  const buildNetwork: typeof import('./src/modules/sessions/composables/useSessionActivity').buildNetwork
   const centredOffset: typeof import('./src/modules/sessions/composables/useRailFollow').centredOffset
   const clampCenter: typeof import('./src/shared/utils/navigation/tabLens').clampCenter
   const computed: typeof import('vue').computed
@@ -74,6 +79,7 @@ declare global {
   const hideSplashWhenPageReady: typeof import('./src/plugins/capacitor/useSplashScreen').hideSplashWhenPageReady
   const i18n: typeof import('./src/plugins/i18n.plugin').i18n
   const ignorableWatch: typeof import('@vueuse/core').ignorableWatch
+  const indexAt: typeof import('./src/modules/sessions/composables/useSessionActivity').indexAt
   const initCapacitor: typeof import('./src/plugins/capacitor/index').initCapacitor
   const inject: typeof import('vue').inject
   const injectLocal: typeof import('@vueuse/core').injectLocal
@@ -135,6 +141,7 @@ declare global {
   const refWithControl: typeof import('@vueuse/core').refWithControl
   const renderBootstrapError: typeof import('./src/plugins/bootstrapError').renderBootstrapError
   const request: typeof import('framework7/lite').request
+  const requestFailed: typeof import('./src/modules/sessions/composables/useSessionActivity').requestFailed
   const resolveComponent: typeof import('vue').resolveComponent
   const setLocale: typeof import('./src/plugins/i18n.plugin').setLocale
   const shallowReactive: typeof import('vue').shallowReactive
@@ -316,6 +323,7 @@ declare global {
   const usePushPreferences: typeof import('./src/modules/inbox/composables/usePushPreferences').usePushPreferences
   const useRafFn: typeof import('@vueuse/core').useRafFn
   const useRailFollow: typeof import('./src/modules/sessions/composables/useRailFollow').useRailFollow
+  const useRailWindow: typeof import('./src/modules/sessions/composables/useRailWindow').useRailWindow
   const useRecordingAssets: typeof import('./src/modules/sessions/composables/useRecordingAssets').useRecordingAssets
   const useReducedMotion: typeof import('@cavulsqa/m3e-vue').useReducedMotion
   const useRefHistory: typeof import('@vueuse/core').useRefHistory
@@ -330,6 +338,7 @@ declare global {
   const useScroll: typeof import('@vueuse/core').useScroll
   const useScrollLock: typeof import('@vueuse/core').useScrollLock
   const useSessionActivity: typeof import('./src/modules/sessions/composables/useSessionActivity').useSessionActivity
+  const useSessionLenses: typeof import('./src/modules/sessions/composables/useSessionActivity').useSessionLenses
   const useSessionList: typeof import('./src/modules/sessions/composables/useSessionList').useSessionList
   const useSessionPlayback: typeof import('./src/modules/sessions/composables/useSessionPlayback').useSessionPlayback
   const useSessionStorage: typeof import('@vueuse/core').useSessionStorage
@@ -404,6 +413,7 @@ declare global {
   const watchTriggerable: typeof import('@vueuse/core').watchTriggerable
   const watchWithFilter: typeof import('@vueuse/core').watchWithFilter
   const whenever: typeof import('@vueuse/core').whenever
+  const windowAround: typeof import('./src/modules/sessions/composables/useRailWindow').windowAround
 }
 // for type re-export
 declare global {
@@ -477,7 +487,7 @@ declare global {
   export type { ActivityAction } from './src/modules/sessions/composables/useActivityActions'
   import('./src/modules/sessions/composables/useActivityActions')
   // @ts-ignore
-  export type { ActivitySource, ActivityKind, ActivityItem } from './src/modules/sessions/composables/useSessionActivity'
+  export type { ActivitySource, ActivityKind, ActivityItem, Lens } from './src/modules/sessions/composables/useSessionActivity'
   import('./src/modules/sessions/composables/useSessionActivity')
   // @ts-ignore
   export type { PlaybackPhase } from './src/modules/sessions/composables/useSessionPlayback'
@@ -507,16 +517,21 @@ declare module 'vue' {
     readonly Dom7: UnwrapRef<typeof import('framework7/lite')['Dom7']>
     readonly EffectScope: UnwrapRef<typeof import('vue')['EffectScope']>
     readonly Framework7VueResolver: UnwrapRef<typeof import('./src/shared/utils/resolvers/resolvers')['Framework7VueResolver']>
+    readonly LENSES: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionActivity')['LENSES']>
     readonly LENS_ABANDON_PX: UnwrapRef<typeof import('./src/shared/utils/navigation/tabLens')['LENS_ABANDON_PX']>
     readonly LENS_CLICK_GUARD_MS: UnwrapRef<typeof import('./src/shared/utils/navigation/tabLens')['LENS_CLICK_GUARD_MS']>
     readonly LENS_HOLD_MS: UnwrapRef<typeof import('./src/shared/utils/navigation/tabLens')['LENS_HOLD_MS']>
     readonly LENS_SLIDE_PX: UnwrapRef<typeof import('./src/shared/utils/navigation/tabLens')['LENS_SLIDE_PX']>
     readonly LIVE_MINUTES: UnwrapRef<typeof import('./src/modules/sessions/composables/useDeviceLiveSwitch')['LIVE_MINUTES']>
     readonly LOCALES: UnwrapRef<typeof import('./src/plugins/i18n.plugin')['LOCALES']>
+    readonly RAIL_ROW_HEIGHT: UnwrapRef<typeof import('./src/modules/sessions/composables/useRailWindow')['RAIL_ROW_HEIGHT']>
     readonly TONE_CLASSES: UnwrapRef<typeof import('./src/shared/utils/tone')['TONE_CLASSES']>
     readonly asyncComputed: UnwrapRef<typeof import('@vueuse/core')['asyncComputed']>
     readonly autoResetRef: UnwrapRef<typeof import('@vueuse/core')['autoResetRef']>
     readonly buildActivity: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionActivity')['buildActivity']>
+    readonly buildConsole: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionActivity')['buildConsole']>
+    readonly buildData: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionActivity')['buildData']>
+    readonly buildNetwork: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionActivity')['buildNetwork']>
     readonly centredOffset: UnwrapRef<typeof import('./src/modules/sessions/composables/useRailFollow')['centredOffset']>
     readonly clampCenter: UnwrapRef<typeof import('./src/shared/utils/navigation/tabLens')['clampCenter']>
     readonly computed: UnwrapRef<typeof import('vue')['computed']>
@@ -566,6 +581,7 @@ declare module 'vue' {
     readonly hideSplashWhenPageReady: UnwrapRef<typeof import('./src/plugins/capacitor/useSplashScreen')['hideSplashWhenPageReady']>
     readonly i18n: UnwrapRef<typeof import('./src/plugins/i18n.plugin')['i18n']>
     readonly ignorableWatch: UnwrapRef<typeof import('@vueuse/core')['ignorableWatch']>
+    readonly indexAt: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionActivity')['indexAt']>
     readonly initCapacitor: UnwrapRef<typeof import('./src/plugins/capacitor/index')['initCapacitor']>
     readonly inject: UnwrapRef<typeof import('vue')['inject']>
     readonly injectLocal: UnwrapRef<typeof import('@vueuse/core')['injectLocal']>
@@ -625,6 +641,7 @@ declare module 'vue' {
     readonly refThrottled: UnwrapRef<typeof import('@vueuse/core')['refThrottled']>
     readonly refWithControl: UnwrapRef<typeof import('@vueuse/core')['refWithControl']>
     readonly renderBootstrapError: UnwrapRef<typeof import('./src/plugins/bootstrapError')['renderBootstrapError']>
+    readonly requestFailed: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionActivity')['requestFailed']>
     readonly resolveComponent: UnwrapRef<typeof import('vue')['resolveComponent']>
     readonly setLocale: UnwrapRef<typeof import('./src/plugins/i18n.plugin')['setLocale']>
     readonly shallowReactive: UnwrapRef<typeof import('vue')['shallowReactive']>
@@ -805,6 +822,7 @@ declare module 'vue' {
     readonly usePushPreferences: UnwrapRef<typeof import('./src/modules/inbox/composables/usePushPreferences')['usePushPreferences']>
     readonly useRafFn: UnwrapRef<typeof import('@vueuse/core')['useRafFn']>
     readonly useRailFollow: UnwrapRef<typeof import('./src/modules/sessions/composables/useRailFollow')['useRailFollow']>
+    readonly useRailWindow: UnwrapRef<typeof import('./src/modules/sessions/composables/useRailWindow')['useRailWindow']>
     readonly useRecordingAssets: UnwrapRef<typeof import('./src/modules/sessions/composables/useRecordingAssets')['useRecordingAssets']>
     readonly useReducedMotion: UnwrapRef<typeof import('@cavulsqa/m3e-vue')['useReducedMotion']>
     readonly useRefHistory: UnwrapRef<typeof import('@vueuse/core')['useRefHistory']>
@@ -818,7 +836,7 @@ declare module 'vue' {
     readonly useScriptTag: UnwrapRef<typeof import('@vueuse/core')['useScriptTag']>
     readonly useScroll: UnwrapRef<typeof import('@vueuse/core')['useScroll']>
     readonly useScrollLock: UnwrapRef<typeof import('@vueuse/core')['useScrollLock']>
-    readonly useSessionActivity: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionActivity')['useSessionActivity']>
+    readonly useSessionLenses: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionActivity')['useSessionLenses']>
     readonly useSessionList: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionList')['useSessionList']>
     readonly useSessionPlayback: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionPlayback')['useSessionPlayback']>
     readonly useSessionStorage: UnwrapRef<typeof import('@vueuse/core')['useSessionStorage']>
@@ -893,5 +911,6 @@ declare module 'vue' {
     readonly watchTriggerable: UnwrapRef<typeof import('@vueuse/core')['watchTriggerable']>
     readonly watchWithFilter: UnwrapRef<typeof import('@vueuse/core')['watchWithFilter']>
     readonly whenever: UnwrapRef<typeof import('@vueuse/core')['whenever']>
+    readonly windowAround: UnwrapRef<typeof import('./src/modules/sessions/composables/useRailWindow')['windowAround']>
   }
 }

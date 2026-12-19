@@ -598,14 +598,18 @@
     "recorded": "Enregistrée",
     "rail": {
       "follow": "Revenir au direct",
-      "openDetails": "Toucher pour les détails"
+      "openDetails": "Toucher pour les détails",
+      "following": "Suit la vidéo"
     },
     "kind": {
       "step": "Étape",
       "error": "Erreur",
       "warning": "Avertissement",
       "request": "Requête échouée",
-      "route": "Navigation"
+      "route": "Navigation",
+      "log": "Journal",
+      "call": "Requête",
+      "change": "Écriture en base"
     },
     "sheet": {
       "playFromHere": "Lire à partir d'ici",
@@ -631,9 +635,11 @@
         "selector": "Sélecteur",
         "label": "Étape",
         "route": "Route",
-        "deviceId": "ID de l'appareil"
+        "deviceId": "ID de l'appareil",
+        "changes": "Modifications"
       },
-      "deviceId": "Copier l'ID de l'appareil"
+      "deviceId": "Copier l'ID de l'appareil",
+      "changes": "Copier les modifications"
     },
     "stack": {
       "title": "Pile d'appels",
@@ -694,6 +700,25 @@
       "deviceId": "ID de l'appareil",
       "webview": "WebView",
       "screen": "Écran"
+    },
+    "lens": {
+      "story": "Récit",
+      "console": "Console",
+      "network": "Réseau",
+      "data": "Données",
+      "empty": {
+        "story": "Aucune étape ni aucun échec enregistré pour l'instant.",
+        "console": "Rien n'a été journalisé.",
+        "network": "Aucune requête enregistrée.",
+        "data": "Aucune écriture en base enregistrée."
+      }
+    },
+    "data": {
+      "database": "Base",
+      "table": "Table",
+      "type": "Type",
+      "rows": "Lignes",
+      "more": "{count} autre modification | {count} autres modifications"
     }
   },
   "live": {
