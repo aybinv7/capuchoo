@@ -12,6 +12,10 @@ export const BRAND_SEED = "#7a7667";
 /** The mark's own orange: the logo is the one colour on screen that is not a signal. */
 export const BRAND_MARK_COLOR = "#DD6B3D";
 
+/** The launch surfaces, the same paper and ink the native splash is rendered on. */
+export const BRAND_PAPER = "#F3EEE3";
+export const BRAND_INK = "#1D1B17";
+
 export const DEFAULT_VARIANT: SchemeVariant = "monochrome";
 
 /**

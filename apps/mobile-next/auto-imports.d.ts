@@ -596,8 +596,6 @@ declare module 'vue' {
     readonly getDevice: UnwrapRef<typeof import('framework7/lite')['getDevice']>
     readonly getFramework7AutoImports: UnwrapRef<typeof import('./src/shared/utils/resolvers/resolvers')['getFramework7AutoImports']>
     readonly h: UnwrapRef<typeof import('vue')['h']>
-    readonly hideSplashScreen: UnwrapRef<typeof import('./src/plugins/capacitor/useSplashScreen')['hideSplashScreen']>
-    readonly hideSplashWhenPageReady: UnwrapRef<typeof import('./src/plugins/capacitor/useSplashScreen')['hideSplashWhenPageReady']>
     readonly i18n: UnwrapRef<typeof import('./src/plugins/i18n.plugin')['i18n']>
     readonly ignorableWatch: UnwrapRef<typeof import('@vueuse/core')['ignorableWatch']>
     readonly indexAt: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionActivity')['indexAt']>

@@ -58,21 +58,23 @@
     />
     <M3DialogHost />
     <M3ActionSheetHost />
+    <LaunchSplash :phase="launch.phase.value" />
   </F7App>
 </template>
 
 <script setup lang="ts">
 import { START_TAB, tabs } from "@/app/tabs";
 import { initCapacitor } from "@/plugins/capacitor";
-import { hideSplashWhenPageReady } from "@/plugins/capacitor/useSplashScreen";
 import { framework7Parameters } from "@/plugins/framework7.plugin";
 import AppDrawer from "@/shell/components/AppDrawer.vue";
 import BottomBar from "@/shell/components/BottomBar.vue";
+import LaunchSplash from "@/shell/components/LaunchSplash.vue";
 import { useAccountSyncHandler } from "@/shell/composables/useAccountSyncHandler";
 import { useAppSyncHandler } from "@/shell/composables/useAppSyncHandler";
 import { useDownloadHandler } from "@/shell/composables/useDownloadHandler";
 import { useDrawerSwipe } from "@/shell/composables/useDrawerSwipe";
 import { useInboxHandler } from "@/shell/composables/useInboxHandler";
+import { useLaunchSplash } from "@/shell/composables/useLaunchSplash";
 import { useInsightSyncHandler } from "@/shell/composables/useInsightSyncHandler";
 import { usePushHandler } from "@/shell/composables/usePushHandler";
 import { useSelfUpdateHandler } from "@/shell/composables/useSelfUpdateHandler";
@@ -85,6 +87,8 @@ const { active, show } = useActiveTab();
 const { isVisible, isReserved, setScrollHidden } = useNavigationVisibility();
 const drawer = useDrawer();
 const visibleTabs = useVisibleTabs();
+const launch = useLaunchSplash();
+const reducedMotion = useReducedMotion();
 
 useAccountSyncHandler();
 useWorkspaceResolver();
@@ -144,10 +148,14 @@ function reselect(id: string) {
 }
 
 onMounted(() => {
+  launch.handOver();
   f7ready(async (instance) => {
     useNavigationGuard();
-    await initCapacitor(instance);
-    hideSplashWhenPageReady(instance);
+    try {
+      await initCapacitor(instance);
+    } finally {
+      void launch.play(instance, reducedMotion.value);
+    }
   });
 });
 </script>
