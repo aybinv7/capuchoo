@@ -41,6 +41,16 @@ describe("request", () => {
     expect((init.headers as Record<string, string>)["content-type"]).toBe("application/json");
   });
 
+  it("sends a Blob as-is under its own type", async () => {
+    const fetchMock = respond(200, { changed: true });
+    vi.stubGlobal("fetch", fetchMock);
+    const file = new Blob([new Uint8Array([0x89, 0x50])], { type: "image/png" });
+    await request("/apps/a1/icon", { method: "PUT", body: file });
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(init.body).toBe(file);
+    expect((init.headers as Record<string, string>)["content-type"]).toBe("image/png");
+  });
+
   it("returns undefined for 204", async () => {
     vi.stubGlobal(
       "fetch",

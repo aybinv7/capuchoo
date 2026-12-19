@@ -9,6 +9,12 @@ export interface MeasuredStream {
   digest: () => { sha256: string; bytes: number };
 }
 
+function describeLimit(bytes: number): string {
+  return bytes >= 1048576
+    ? `${Math.round(bytes / 1048576)} MiB`
+    : `${Math.round(bytes / 1024)} KiB`;
+}
+
 export class Meter extends Transform {
   readonly hash = createHash("sha256");
   bytes = 0;
@@ -36,7 +42,7 @@ export class Meter extends Transform {
     }
     this.bytes += chunk.length;
     if (this.bytes > this.maxBytes) {
-      done(tooLarge(`The upload exceeds ${Math.round(this.maxBytes / 1048576)} MiB`));
+      done(tooLarge(`The upload exceeds ${describeLimit(this.maxBytes)}`));
       return;
     }
     this.hash.update(chunk);

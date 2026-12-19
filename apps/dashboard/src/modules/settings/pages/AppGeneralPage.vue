@@ -7,13 +7,16 @@ import { useCurrentApp } from "@/shared/composables/useCurrentApp";
 import { firstRefusal } from "@/shared/lib/gate";
 import { hasOrgRole } from "@/shared/lib/roles";
 import AppGeneralForm from "../components/AppGeneralForm.vue";
+import AppIconCard from "../components/AppIconCard.vue";
 import DeleteAppCard from "../components/DeleteAppCard.vue";
 import IdentifiersCard from "../components/IdentifiersCard.vue";
 import { useAppGeneral } from "../composables/useAppGeneral";
+import { useAppIcon } from "../composables/useAppIcon";
 
 const { appId, app, orgRole } = useCurrentApp();
 const permissions = useAppPermissions();
 const general = useAppGeneral(appId);
+const icon = useAppIcon(appId);
 
 const editable = computed(() => permissions.isAdmin.value);
 const deleteGate = computed(() =>
@@ -42,6 +45,7 @@ const deleteGate = computed(() =>
       :editable="editable"
       :update="general.update"
     />
+    <AppIconCard :app="general.detail.data.value" :editable="editable" :icon="icon" />
     <IdentifiersCard
       :primary="general.detail.data.value.app_id"
       :identifiers="general.identifiers.data.value ?? []"

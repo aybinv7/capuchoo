@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { deleteCookie, setCookie } from "hono/cookie";
 import { keyAppRestriction } from "../auth/principal";
 import { SESSION_COOKIE } from "../auth/tokens";
-import { readJson } from "../http/body";
+import { baseUrl, readJson } from "../http/body";
 import { principal, type AppContext, type AppEnv } from "../http/context";
 import { serializeApp } from "../http/serializers";
 import { sha256Hex } from "../lib/crypto";
@@ -137,7 +137,7 @@ export function authRoutes(): Hono<AppEnv> {
       })),
       apps: apps
         .filter((app) => !restricted || app.id === restricted)
-        .map((app) => serializeApp(app, app.role)),
+        .map((app) => serializeApp(app, app.role, baseUrl(c))),
       credential: {
         type: who.credential.type,
         app_id: restricted,

@@ -8,6 +8,7 @@ import * as recorderHealth from "./0006_recorder_health";
 import * as sourceMaps from "./0007_source_maps";
 import * as recordingIssues from "./0008_recording_issues";
 import * as notifications from "./0009_notifications";
+import * as appIcons from "./0010_app_icons";
 
 /** Every migration, in order. Names are permanent once applied anywhere. */
 export const migrations: Record<string, Migration> = {
@@ -20,4 +21,5 @@ export const migrations: Record<string, Migration> = {
   "0007_source_maps": sourceMaps,
   "0008_recording_issues": recordingIssues,
   "0009_notifications": notifications,
+  "0010_app_icons": appIcons,
 };

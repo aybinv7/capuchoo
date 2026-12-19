@@ -17,6 +17,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import AppIcon from "../../components/AppIcon.vue";
 import { useCurrentApp } from "../../composables/useCurrentApp";
 import { useCurrentOrganization } from "../../composables/useCurrentOrganization";
 import { useSession } from "../../composables/useSession";
@@ -32,14 +33,6 @@ const { organization, organizations, select } = useCurrentOrganization();
 const siblings = computed(() =>
   apps.value.filter((entry) => entry.organization_id === organization.value?.id),
 );
-
-const initials = (name: string) =>
-  name
-    .split(/[\s._-]+/)
-    .map((part) => part[0] ?? "")
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
 
 /** The same page on another app, unless the page is about one entity of this app. */
 function openApp(appId: string) {
@@ -64,12 +57,12 @@ function openOrganization(id: string) {
             size="lg"
             class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
           >
-            <div
+            <AppIcon
               v-if="app"
-              class="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg font-mono text-xs font-semibold"
-            >
-              {{ initials(app.name) }}
-            </div>
+              :name="app.name"
+              :icon-url="app.icon_url"
+              fallback-class="bg-sidebar-primary text-sidebar-primary-foreground"
+            />
             <img v-else :src="logo" alt="" class="size-8 shrink-0 rounded-lg object-contain" />
             <div class="grid flex-1 text-left text-sm leading-tight">
               <span class="truncate font-medium">{{ app?.name ?? "Capuchoo" }}</span>
@@ -96,10 +89,12 @@ function openOrganization(id: string) {
             class="gap-2 p-2"
             @select="openApp(entry.id)"
           >
-            <span
-              class="bg-muted flex size-6 shrink-0 items-center justify-center rounded-md font-mono text-[10px] font-semibold"
-              >{{ initials(entry.name) }}</span
-            >
+            <AppIcon
+              :name="entry.name"
+              :icon-url="entry.icon_url"
+              class="size-6 rounded-md"
+              fallback-class="text-[10px]"
+            />
             <div class="grid min-w-0 flex-1 leading-tight">
               <span class="truncate">{{ entry.name }}</span>
               <span class="text-muted-foreground truncate font-mono text-[11px]">{{

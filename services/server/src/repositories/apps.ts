@@ -115,7 +115,7 @@ export async function createApp(
 export async function updateApp(
   db: Db,
   id: string,
-  patch: Partial<Pick<App, "name" | "icon_url" | "prod_role" | "public_key" | "require_signature">>,
+  patch: Partial<Pick<App, "name" | "prod_role" | "public_key" | "require_signature">>,
 ): Promise<App> {
   return db
     .updateTable("apps")

@@ -4,14 +4,32 @@ import type { App, Bundle, Channel, NativeBuild } from "../db/schema";
 const iso = (value: Date | string | null | undefined): string | null =>
   value ? new Date(value).toISOString() : null;
 
-export function serializeApp(app: App, role?: AppRole | null) {
+const HASH_IN_URL = 16;
+
+/** The query value that names one icon's bytes; a new icon is a new URL, so caches never go stale. */
+export function iconVersion(sha256: string): string {
+  return sha256.slice(0, HASH_IN_URL);
+}
+
+/**
+ * What clients read as `icon_url`: the served upload, absolute so a client on another origin (the
+ * phone app's WebView) can load it, or the external URL an admin set, or nothing.
+ */
+export function appIconUrl(app: App, origin: string): string | null {
+  if (app.icon_sha256) return `${origin}/api/apps/${app.id}/icon?v=${iconVersion(app.icon_sha256)}`;
+  return app.icon_url;
+}
+
+export function serializeApp(app: App, role: AppRole | null | undefined, origin: string) {
   return {
     id: app.id,
     name: app.name,
     app_id: app.app_id,
     platform: app.platform,
     organization_id: app.organization_id,
-    icon_url: app.icon_url ?? undefined,
+    icon_url: appIconUrl(app, origin) ?? undefined,
+    icon_sha256: app.icon_sha256,
+    icon_source: app.icon_source,
     require_signature: app.require_signature,
     has_public_key: Boolean(app.public_key),
     signing_public_key: app.public_key,

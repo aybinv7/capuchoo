@@ -60,7 +60,7 @@
     "topicSeparator": " ",
     "topics": {
       "app": {
-        "description": "List and delete apps, and manage who can publish"
+        "description": "List and delete apps, set their icon, and manage who can publish"
       },
       "auth": {
         "description": "Sign in, and manage this account's API keys"

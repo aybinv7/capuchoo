@@ -1,4 +1,4 @@
-import type { BuildSource, BuildStatus, JobStatus } from "@capuchoo/core";
+import type { AppIconSource, BuildSource, BuildStatus, JobStatus } from "@capuchoo/core";
 import type { ColumnType, Generated, Insertable, Selectable, Updateable } from "kysely";
 
 type Timestamp = ColumnType<Date, Date | string | undefined, Date | string>;
@@ -70,6 +70,10 @@ export interface AppsTable {
   name: string;
   platform: Generated<string>;
   icon_url: string | null;
+  icon_storage_key: string | null;
+  icon_sha256: string | null;
+  icon_content_type: string | null;
+  icon_source: AppIconSource | null;
   public_key: string | null;
   require_signature: Generated<boolean>;
   prod_role: Generated<"admin" | "developer">;

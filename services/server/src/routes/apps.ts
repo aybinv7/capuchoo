@@ -1,7 +1,10 @@
+import { Readable } from "node:stream";
 import {
+  APP_ICON_LIMITS,
   decideAppRegistration,
   describeAppConflict,
   isAppRole,
+  isAppIconSource,
   isFlavour,
   isValidBundleId,
   pemBody,
@@ -11,9 +14,11 @@ import { Hono } from "hono";
 import { requireApp, requireOrgRole } from "../access/app-access";
 import { keyAppRestriction } from "../auth/principal";
 import { WEBHOOK_PREFIX } from "../auth/tokens";
+import { meteredBody } from "../http/binary-body";
 import { baseUrl, queryInt, readJson, requireString } from "../http/body";
 import { principal, type AppContext, type AppEnv } from "../http/context";
 import {
+  iconVersion,
   serializeApp,
   serializeBundle,
   serializeChannel,
@@ -30,6 +35,7 @@ import {
   deleteApp,
   findApp,
   identifierOwner,
+  isUuid,
   listAccessibleApps,
   listIdentifiers,
   listPermissions,
@@ -47,6 +53,8 @@ import {
   upsertIntegration,
 } from "../repositories/integrations";
 import { findUserByEmail } from "../repositories/users";
+import type { App } from "../db/schema";
+import { parseExternalIconUrl, replaceAppIconWithUrl, storeAppIcon } from "../services/app-icons";
 
 function audit(
   c: AppContext,
@@ -70,6 +78,31 @@ function audit(
   });
 }
 
+const etagOf = (sha256: string) => `"${sha256}"`;
+
+/**
+ * Streams a stored icon. A request naming the current hash (`?v=`) needs no credential and may be
+ * cached forever: knowing it means a member already read the app, and a new icon is a new URL. The
+ * phone app relies on that, because an `<img>` cannot carry its Bearer token.
+ */
+async function serveIcon(c: AppContext, app: App, pinned: boolean): Promise<Response> {
+  const sha256 = app.icon_sha256!;
+  let object;
+  try {
+    object = await c.get("deps").storage.get(app.icon_storage_key!);
+  } catch {
+    throw notFound("Icon");
+  }
+  return c.body(Readable.toWeb(object.body) as ReadableStream, 200, {
+    "content-type": app.icon_content_type!,
+    "content-length": String(object.size),
+    etag: etagOf(sha256),
+    "cache-control": pinned ? "public, max-age=31536000, immutable" : "private, no-cache",
+    "cross-origin-resource-policy": "cross-origin",
+    "content-security-policy": "default-src 'none'; sandbox",
+  });
+}
+
 /** Apps and everything configured on one: permissions, identifiers, signing, integrations, remote config. */
 export function appRoutes(): Hono<AppEnv> {
   const router = new Hono<AppEnv>();
@@ -82,13 +115,16 @@ export function appRoutes(): Hono<AppEnv> {
     if (c.req.query("counts") === "1") {
       const counts = await Promise.all(visible.map((app) => appCounts(c.get("deps").db, app.id)));
       return c.json(
-        visible.map((app, index) => ({ ...serializeApp(app, app.role), counts: counts[index] })),
+        visible.map((app, index) => ({
+          ...serializeApp(app, app.role, baseUrl(c)),
+          counts: counts[index],
+        })),
       );
     }
     return c.json(
       apps
         .filter((app) => !restricted || app.id === restricted)
-        .map((app) => serializeApp(app, app.role)),
+        .map((app) => serializeApp(app, app.role, baseUrl(c))),
     );
   });
 
@@ -117,7 +153,7 @@ export function appRoutes(): Hono<AppEnv> {
     if (registration.kind === "conflict")
       throw conflict(describeAppConflict(bundleId), "app_taken");
     if (registration.kind === "adopt" && existing)
-      return c.json({ ...serializeApp(existing, "admin"), adopted: true });
+      return c.json({ ...serializeApp(existing, "admin", baseUrl(c)), adopted: true });
 
     const owner = await identifierOwner(deps.db, bundleId);
     if (owner)
@@ -133,7 +169,7 @@ export function appRoutes(): Hono<AppEnv> {
         platform: typeof body.platform === "string" ? body.platform : "all",
       });
       await audit(c, app, "app.create", "app", app.id, { app_id: bundleId });
-      return c.json(serializeApp(app, "admin"), 201);
+      return c.json(serializeApp(app, "admin", baseUrl(c)), 201);
     } catch (error) {
       if (isUniqueViolation(error)) throw conflict(describeAppConflict(bundleId), "app_taken");
       throw error;
@@ -149,7 +185,11 @@ export function appRoutes(): Hono<AppEnv> {
       "Reading the app",
     );
     const counts = await appCounts(c.get("deps").db, access.app.id);
-    return c.json({ ...serializeApp(access.app, access.role), counts, org_role: access.orgRole });
+    return c.json({
+      ...serializeApp(access.app, access.role, baseUrl(c)),
+      counts,
+      org_role: access.orgRole,
+    });
   });
 
   router.put("/:id", async (c) => {
@@ -160,20 +200,24 @@ export function appRoutes(): Hono<AppEnv> {
       "admin",
       "Editing the app",
     );
+    const deps = c.get("deps");
     const body = await readJson(c, 8 * 1024);
     const patch: Parameters<typeof updateApp>[2] = {};
     if (body.name !== undefined) patch.name = requireString(body.name, "name", 120);
-    if (body.icon_url !== undefined)
-      patch.icon_url = typeof body.icon_url === "string" ? body.icon_url.slice(0, 2000) : null;
+    const iconUrl = body.icon_url === undefined ? undefined : parseExternalIconUrl(body.icon_url);
     if (body.prod_role !== undefined) {
       if (body.prod_role !== "admin" && body.prod_role !== "developer")
         throw badRequest("prod_role must be admin or developer");
       patch.prod_role = body.prod_role;
     }
-    const app = await updateApp(c.get("deps").db, access.app.id, patch);
-    await audit(c, app, "app.update", "app", app.id, patch);
-    c.get("deps").cache.invalidate("identity");
-    return c.json(serializeApp(app, access.role));
+    let app = await updateApp(deps.db, access.app.id, patch);
+    if (iconUrl !== undefined) app = await replaceAppIconWithUrl(deps, app.id, iconUrl);
+    await audit(c, app, "app.update", "app", app.id, {
+      ...patch,
+      ...(iconUrl !== undefined ? { icon_url: iconUrl } : {}),
+    });
+    deps.cache.invalidate("identity");
+    return c.json(serializeApp(app, access.role, baseUrl(c)));
   });
 
   router.delete("/:id", async (c) => {
@@ -183,8 +227,70 @@ export function appRoutes(): Hono<AppEnv> {
     await requireOrgRole(deps.db, who, access.app.organization_id, "admin");
     await audit(c, access.app, "app.delete", "app", access.app.id, { app_id: access.app.app_id });
     await deleteApp(deps.db, access.app.id);
+    const iconKey = access.app.icon_storage_key;
+    if (iconKey) deps.tasks.run("app icon delete", () => deps.storage.delete(iconKey));
     deps.cache.invalidate("identity");
     deps.cache.invalidate(`app:${access.app.id}`);
+    return c.body(null, 204);
+  });
+
+  router.put("/:id/icon", async (c) => {
+    const deps = c.get("deps");
+    const source = c.req.query("source") ?? "dashboard";
+    if (!isAppIconSource(source)) throw badRequest("source must be dashboard or cli", "bad_source");
+    const access = await requireApp(
+      deps.db,
+      principal(c),
+      c.req.param("id"),
+      "admin",
+      "Changing the app icon",
+    );
+    const upload = await storeAppIcon(
+      deps,
+      access.app,
+      meteredBody(c, APP_ICON_LIMITS.maxBytes, null),
+      source,
+    );
+    if (upload.changed)
+      await audit(c, upload.app, "app.icon.update", "app", upload.app.id, {
+        sha256: upload.app.icon_sha256,
+        width: upload.width,
+        height: upload.height,
+        bytes: upload.bytes,
+        source,
+      });
+    return c.json({
+      ...serializeApp(upload.app, access.role, baseUrl(c)),
+      changed: upload.changed,
+    });
+  });
+
+  router.get("/:id/icon", async (c) => {
+    const deps = c.get("deps");
+    const id = c.req.param("id");
+    const version = c.req.query("v");
+    const known = version && isUuid(id) ? await findApp(deps.db, id) : undefined;
+    if (known?.icon_sha256 && version === iconVersion(known.icon_sha256))
+      return serveIcon(c, known, true);
+
+    const access = await requireApp(deps.db, principal(c), id, "viewer", "Reading the app icon");
+    if (!access.app.icon_sha256) throw notFound("Icon");
+    if (c.req.header("if-none-match") === etagOf(access.app.icon_sha256))
+      return c.body(null, 304, { etag: etagOf(access.app.icon_sha256) });
+    return serveIcon(c, access.app, false);
+  });
+
+  router.delete("/:id/icon", async (c) => {
+    const deps = c.get("deps");
+    const access = await requireApp(
+      deps.db,
+      principal(c),
+      c.req.param("id"),
+      "admin",
+      "Removing the app icon",
+    );
+    const app = await replaceAppIconWithUrl(deps, access.app.id, null);
+    await audit(c, app, "app.icon.remove", "app", app.id);
     return c.body(null, 204);
   });
 

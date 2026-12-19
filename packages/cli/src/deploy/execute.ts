@@ -44,6 +44,14 @@ import {
   type VersionRequest,
 } from "./release-version.js";
 import { uploadSourceMaps } from "./source-maps.js";
+import { findFlavourIcon } from "./app-icon-source.js";
+import {
+  describeIcon,
+  planIconSync,
+  serverIcon,
+  uploadIcon,
+  type IconPlan,
+} from "./app-icon-sync.js";
 import { restoreVersionFiles, snapshotVersionFiles } from "./version-guard.js";
 import { runnable } from "../cli/invocation.js";
 
@@ -213,6 +221,29 @@ function describeSeal(seal: Seal, key: ReleaseKey | null): string {
     key && seal.signature ? `signed with ${key.fingerprint}` : "not signed",
   ];
   return parts.filter(Boolean).join(", ");
+}
+
+function describeIconPlan(plan: IconPlan, dryRun: boolean): string {
+  if (plan.action === "skip") return `skipped - ${plan.reason}`;
+  return `${dryRun ? "would upload" : "uploading"} ${plan.icon.file} (${describeIcon(plan.icon)}) - ${plan.reason}`;
+}
+
+/** After the release is accepted, so an icon problem can only ever be a warning. */
+async function syncIcon(
+  plan: IconPlan,
+  cloud: CloudClient,
+  cloudAppId: string,
+  reporter: Reporter,
+  warnings: string[],
+): Promise<void> {
+  if (plan.action === "skip") {
+    if (plan.loud) reporter.note(`app icon ${describeIconPlan(plan, false)}`);
+    return;
+  }
+  const result = await uploadIcon(cloud, cloudAppId, plan.icon);
+  if (result.ok)
+    reporter.note(`app icon ${result.changed ? "updated" : "unchanged"} from ${plan.icon.file}`);
+  else warnings.push(`The app icon was not updated: ${result.reason}`);
 }
 
 export async function executeDeploy(options: DeployCommandOptions): Promise<void> {
@@ -503,6 +534,17 @@ export async function executeDeploy(options: DeployCommandOptions): Promise<void
   });
   request.seal = needsSeal(kind, platform, preflight.key);
 
+  const iconPlan = planIconSync({
+    lookup: findFlavourIcon({
+      appDir,
+      assetPath: flavour.assetPath,
+      declaredAssetPath: flavour.config.assetPath,
+    }),
+    server: serverIcon(profile.apps.find((app) => app.id === project.cloudAppId)),
+    environment,
+    explicit: false,
+  });
+
   const taken = describeTakenVersion({ kind, version, platform, environment, artefacts });
   if (taken && flags["dry-run"])
     process.stderr.write(`${chalk.yellow("!")} ${taken} A real deploy stops here.\n`);
@@ -631,12 +673,16 @@ export async function executeDeploy(options: DeployCommandOptions): Promise<void
         }
       }
 
+      await syncIcon(iconPlan, cloud, project.cloudAppId, reporter, outcome.warnings);
+
       // The OTA archive is a build artefact; the APK is not - it may be needed
       // for a store submission, so it stays.
       if (uploaded && kind === "ota") {
         fs.rmSync(artifact.filePath, { force: true });
       }
     }
+
+    if (flags["dry-run"]) reporter.note(`app icon: ${describeIconPlan(iconPlan, true)}`);
 
     reporter.finish(
       flags["dry-run"]
@@ -675,6 +721,11 @@ export async function executeDeploy(options: DeployCommandOptions): Promise<void
               signingCertSha256: seal.signingCertSha256,
             },
             nativeConfig: outcome.nativeConfigMethod,
+            icon: {
+              action: iconPlan.action,
+              reason: iconPlan.reason,
+              ...(iconPlan.action === "upload" ? { file: iconPlan.icon.file } : {}),
+            },
             skipped: outcome.skipped,
             warnings: outcome.warnings,
           },

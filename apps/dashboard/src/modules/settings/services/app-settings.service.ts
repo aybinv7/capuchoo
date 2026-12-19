@@ -19,6 +19,9 @@ export const fetchAppDetail = (appId: string, signal?: AbortSignal) =>
 export const updateApp = (appId: string, patch: AppPatch) =>
   http.put<AppSummary>(app(appId), patch);
 export const deleteApp = (appId: string) => http.delete(app(appId));
+export const uploadAppIcon = (appId: string, file: Blob) =>
+  http.put<AppSummary & { changed: boolean }>(`${app(appId)}/icon`, file);
+export const removeAppIcon = (appId: string) => http.delete(`${app(appId)}/icon`);
 
 export const fetchIdentifiers = (appId: string, signal?: AbortSignal) =>
   http.get<AppIdentifier[]>(`${app(appId)}/identifiers`, undefined, signal);
