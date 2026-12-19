@@ -427,4 +427,28 @@ export const migrations: MigrationSet = {
         .execute();
     },
   },
+  "008_recording_rules": {
+    up: async (db) => {
+      await db.schema
+        .createTable("recording_rule")
+        .addColumn("account_id", "text", (col) =>
+          col.notNull().references("account.id").onDelete("cascade"),
+        )
+        .addColumn("id", "text", (col) => col.notNull())
+        .addColumn("app_id", "text", (col) => col.notNull())
+        .addColumn("scope", "text", (col) => col.notNull())
+        .addColumn("channel_id", "text")
+        .addColumn("device_uuid", "text")
+        .addColumn("policy", "text", (col) => col.notNull().defaultTo("{}"))
+        .addColumn("live_until", "text")
+        .addColumn("updated_at", "text", (col) => col.notNull())
+        .addPrimaryKeyConstraint("recording_rule_pk", ["account_id", "id"])
+        .execute();
+      await db.schema
+        .createIndex("recording_rule_by_app")
+        .on("recording_rule")
+        .columns(["account_id", "app_id"])
+        .execute();
+    },
+  },
 };

@@ -343,6 +343,21 @@ export interface BuildTable {
   created_at: string;
 }
 
+/** A layer of what devices record: the app's, a channel's or a device's patch over the defaults. */
+export interface RecordingRuleTable {
+  account_id: string;
+  id: string;
+  app_id: string;
+  scope: "app" | "channel" | "device";
+  channel_id: string | null;
+  device_uuid: string | null;
+  /** JSON of the `RecordingPolicyPatch` this layer sets. */
+  policy: string;
+  /** Until then the scope records live; null when it does not. */
+  live_until: string | null;
+  updated_at: string;
+}
+
 export interface Database {
   account: AccountTable;
   organization: OrganizationTable;
@@ -361,4 +376,5 @@ export interface Database {
   device: DeviceTable;
   device_event: DeviceEventTable;
   build: BuildTable;
+  recording_rule: RecordingRuleTable;
 }

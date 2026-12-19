@@ -267,7 +267,8 @@
       "noOrganization": "No organization"
     },
     "servers": "Servers",
-    "emptyOrganization": "No app in this organization yet."
+    "emptyOrganization": "No app in this organization yet.",
+    "appSettings": "App settings"
   },
   "accounts": {
     "title": "Servers",
@@ -937,6 +938,65 @@
     "gone": {
       "headline": "This run is gone",
       "text": "It is no longer among the app’s builds."
+    }
+  },
+  "appSettings": {
+    "title": "App settings",
+    "yourRole": "You are {role} here",
+    "recordingAbout": "What devices record, and when",
+    "server": "Server",
+    "platform": "Platform",
+    "prodRole": "Delivers to prod",
+    "channels": "Channels",
+    "releases": "Releases",
+    "releasesValue": "{natives} native, {bundles} OTA",
+    "dashboardOnly": "Signing keys, identifiers, members and CI are set on the dashboard."
+  },
+  "recording": {
+    "title": "Recording",
+    "refresh": "Refresh recording rules",
+    "loading": "Fetching the rules",
+    "readOnly": "Only a developer can change what devices record.",
+    "default": "Every device",
+    "saved": "Saved; devices pick it up within a minute",
+    "removed": "Override removed",
+    "liveEnded": "Live ended",
+    "overrides": "Overrides",
+    "noOverrides": "No channel or device records differently.",
+    "wifiOnly": "Wi-Fi only",
+    "anyNetwork": "any network",
+    "wifiOnlyAbout": "Recordings upload only on Wi-Fi; on mobile data they wait on the phone.",
+    "liveUntil": "Live until {when}",
+    "endLive": "End live",
+    "remove": "Remove override",
+    "upTo": "up to {mode}",
+    "unknownChannel": "A removed channel",
+    "unknownDevice": "A device",
+    "scope": {
+      "app": "App",
+      "channel": "Channel",
+      "device": "Device"
+    },
+    "mode": {
+      "label": "Default recording",
+      "off": "Off",
+      "buffer": "Buffer",
+      "session": "Session",
+      "live": "Live",
+      "about": {
+        "off": "Nothing is recorded until a trigger fires: an error, a shake, the app asking.",
+        "buffer": "The last minutes are kept on the phone and uploaded only when a trigger fires, so the moments before a crash are there.",
+        "session": "Every session is recorded and uploaded. Heavier on data and storage.",
+        "live": "Streamed as it happens. Set on the dashboard; pick a mode to replace it."
+      }
+    },
+    "triggers": {
+      "title": "Triggers",
+      "about": "What starts an upload when the default records less.",
+      "error": "An error",
+      "shake": "A shake",
+      "manual": "A report",
+      "app": "The app"
     }
   }
 }

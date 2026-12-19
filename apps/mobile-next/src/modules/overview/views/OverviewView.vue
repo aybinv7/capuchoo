@@ -1,5 +1,13 @@
 <template>
   <AppPage :title="t('tabs.overview')" :subtitle="app?.name" name="overview">
+    <template v-if="app" #actions>
+      <M3IconButton
+        :label="t('drawer.appSettings')"
+        @click="props.f7router.navigate('/app-settings/')"
+      >
+        <i-ms-tune-rounded />
+      </M3IconButton>
+    </template>
     <NoAppState v-if="!app" :text="t('overview.empty')" />
     <template v-else>
       <M3PullToRefresh :refresh="overview.refresh" :label="t('overview.refresh')" />

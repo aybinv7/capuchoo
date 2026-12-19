@@ -267,7 +267,8 @@
       "noOrganization": "Aucune organisation"
     },
     "servers": "Serveurs",
-    "emptyOrganization": "Aucune application dans cette organisation pour le moment."
+    "emptyOrganization": "Aucune application dans cette organisation pour le moment.",
+    "appSettings": "Réglages de l’app"
   },
   "accounts": {
     "title": "Serveurs",
@@ -937,6 +938,65 @@
     "gone": {
       "headline": "Cette exécution n’existe plus",
       "text": "Elle ne fait plus partie des builds de l’app."
+    }
+  },
+  "appSettings": {
+    "title": "Réglages de l’app",
+    "yourRole": "Vous êtes {role} ici",
+    "recordingAbout": "Ce que les appareils enregistrent, et quand",
+    "server": "Serveur",
+    "platform": "Plateforme",
+    "prodRole": "Livre en prod",
+    "channels": "Canaux",
+    "releases": "Versions",
+    "releasesValue": "{natives} natives, {bundles} OTA",
+    "dashboardOnly": "Les clés de signature, identifiants, membres et la CI se règlent sur le tableau de bord."
+  },
+  "recording": {
+    "title": "Enregistrement",
+    "refresh": "Actualiser les règles",
+    "loading": "Récupération des règles",
+    "readOnly": "Seul un développeur peut changer ce que les appareils enregistrent.",
+    "default": "Tous les appareils",
+    "saved": "Enregistré ; les appareils l’appliquent dans la minute",
+    "removed": "Exception supprimée",
+    "liveEnded": "Direct arrêté",
+    "overrides": "Exceptions",
+    "noOverrides": "Aucun canal ni appareil n’enregistre autrement.",
+    "wifiOnly": "Wi-Fi uniquement",
+    "anyNetwork": "tout réseau",
+    "wifiOnlyAbout": "Les enregistrements ne partent qu’en Wi-Fi ; en données mobiles ils attendent sur le téléphone.",
+    "liveUntil": "En direct jusqu’à {when}",
+    "endLive": "Arrêter le direct",
+    "remove": "Supprimer l’exception",
+    "upTo": "jusqu’à {mode}",
+    "unknownChannel": "Un canal supprimé",
+    "unknownDevice": "Un appareil",
+    "scope": {
+      "app": "App",
+      "channel": "Canal",
+      "device": "Appareil"
+    },
+    "mode": {
+      "label": "Enregistrement par défaut",
+      "off": "Arrêt",
+      "buffer": "Tampon",
+      "session": "Session",
+      "live": "Direct",
+      "about": {
+        "off": "Rien n’est enregistré tant qu’un déclencheur ne se produit pas : une erreur, une secousse, l’app qui le demande.",
+        "buffer": "Les dernières minutes restent sur le téléphone et ne partent qu’au déclenchement, pour avoir ce qui précède un crash.",
+        "session": "Chaque session est enregistrée et envoyée. Plus lourd en données et en stockage.",
+        "live": "Diffusé en direct. Réglé sur le tableau de bord ; choisissez un mode pour le remplacer."
+      }
+    },
+    "triggers": {
+      "title": "Déclencheurs",
+      "about": "Ce qui lance un envoi quand le mode par défaut enregistre moins.",
+      "error": "Une erreur",
+      "shake": "Une secousse",
+      "manual": "Un signalement",
+      "app": "L’app"
     }
   }
 }

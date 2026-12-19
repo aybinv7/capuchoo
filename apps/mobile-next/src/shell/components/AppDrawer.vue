@@ -34,6 +34,14 @@
 
     <template #footer>
       <M3List variant="standard" class="pb-2">
+        <M3ListItem
+          v-if="context.appId.value"
+          :headline="t('drawer.appSettings')"
+          clickable
+          @click="go('/app-settings/')"
+        >
+          <template #leading><i-ms-tune-rounded /></template>
+        </M3ListItem>
         <M3ListItem :headline="t('drawer.servers')" clickable @click="go('/accounts/')">
           <template #leading><i-ms-dns-outline-rounded /></template>
         </M3ListItem>

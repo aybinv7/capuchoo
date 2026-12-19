@@ -180,6 +180,7 @@ declare global {
   const useAndroidBackButton: typeof import('./src/plugins/capacitor/useAndroidBackButton').useAndroidBackButton
   const useAnimate: typeof import('@vueuse/core').useAnimate
   const useApiFailure: typeof import('./src/shared/composables/api/useApiFailure').useApiFailure
+  const useAppSummary: typeof import('./src/modules/appsettings/composables/useAppSummary').useAppSummary
   const useAppearance: typeof import('./src/modules/settings/composables/useAppearance').useAppearance
   const useArrayDifference: typeof import('@vueuse/core').useArrayDifference
   const useArrayEvery: typeof import('@vueuse/core').useArrayEvery
@@ -329,6 +330,7 @@ declare global {
   const useRailFollow: typeof import('./src/modules/sessions/composables/useRailFollow').useRailFollow
   const useRailWindow: typeof import('./src/modules/sessions/composables/useRailWindow').useRailWindow
   const useRecordingAssets: typeof import('./src/modules/sessions/composables/useRecordingAssets').useRecordingAssets
+  const useRecordingRules: typeof import('./src/modules/appsettings/composables/useRecordingRules').useRecordingRules
   const useReducedMotion: typeof import('@cavulsqa/m3e-vue').useReducedMotion
   const useRefHistory: typeof import('@vueuse/core').useRefHistory
   const useReleaseCatalog: typeof import('./src/modules/releases/composables/useReleaseCatalog').useReleaseCatalog
@@ -688,6 +690,7 @@ declare module 'vue' {
     readonly useAndroidBackButton: UnwrapRef<typeof import('./src/plugins/capacitor/useAndroidBackButton')['useAndroidBackButton']>
     readonly useAnimate: UnwrapRef<typeof import('@vueuse/core')['useAnimate']>
     readonly useApiFailure: UnwrapRef<typeof import('./src/shared/composables/api/useApiFailure')['useApiFailure']>
+    readonly useAppSummary: UnwrapRef<typeof import('./src/modules/appsettings/composables/useAppSummary')['useAppSummary']>
     readonly useAppearance: UnwrapRef<typeof import('./src/modules/settings/composables/useAppearance')['useAppearance']>
     readonly useArrayDifference: UnwrapRef<typeof import('@vueuse/core')['useArrayDifference']>
     readonly useArrayEvery: UnwrapRef<typeof import('@vueuse/core')['useArrayEvery']>
@@ -837,6 +840,7 @@ declare module 'vue' {
     readonly useRailFollow: UnwrapRef<typeof import('./src/modules/sessions/composables/useRailFollow')['useRailFollow']>
     readonly useRailWindow: UnwrapRef<typeof import('./src/modules/sessions/composables/useRailWindow')['useRailWindow']>
     readonly useRecordingAssets: UnwrapRef<typeof import('./src/modules/sessions/composables/useRecordingAssets')['useRecordingAssets']>
+    readonly useRecordingRules: UnwrapRef<typeof import('./src/modules/appsettings/composables/useRecordingRules')['useRecordingRules']>
     readonly useReducedMotion: UnwrapRef<typeof import('@cavulsqa/m3e-vue')['useReducedMotion']>
     readonly useRefHistory: UnwrapRef<typeof import('@vueuse/core')['useRefHistory']>
     readonly useReleaseCatalog: UnwrapRef<typeof import('./src/modules/releases/composables/useReleaseCatalog')['useReleaseCatalog']>
