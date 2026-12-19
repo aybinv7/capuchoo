@@ -3,8 +3,9 @@
 `services/server` (`@capuchoo/server`): Node 22+, Hono, Kysely over PostgreSQL. One process serves
 the device API, the CLI API and the dashboard API. The dashboard is a separate static site whose
 host proxies `/api` here, so it is still same-origin to the browser: the session is an httpOnly
-cookie and there is no CORS. When that proxy rewrites the host (a static-site `/api` rewrite), list
-the dashboard origin in `ALLOWED_ORIGINS`.
+cookie. The management API also answers CORS for any origin without credentials, for the phone app's
+Bearer-token `fetch`; that never lets another origin use the cookie. When that proxy rewrites the
+host (a static-site `/api` rewrite), list the dashboard origin in `ALLOWED_ORIGINS`.
 
 ## Delivery model
 

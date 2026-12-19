@@ -200,11 +200,13 @@ Learned the hard way; each one was a live bug.
   go through `services/server/src/services/delivery.ts`. A request naming a bundle and a native
   build moves both in one transaction, native first, so a gated bundle is judged against the build
   it will run on.
-- **Device endpoints are public, credential-free and CORS-open; everything else is same-origin.**
-  The dashboard is a separate static site, but its host proxies `/api` to the server (Traefik path
-  routing, on Coolify too), so the browser sees one origin: the session is a first-party httpOnly
-  cookie and there is no CORS for the management API. Do not point the dashboard at the server
-  cross-origin; the cookie would become third-party and Safari drops those.
+- **Device endpoints are public, credential-free and CORS-open. The management API is CORS-open too,
+  but never with credentials.** The phone app calls it with `fetch` and a Bearer token; a wildcard
+  origin cannot carry a cookie, so no other page can read a cookie session's answer, and a cookie on
+  a cross-site form post is still refused by the CSRF check. The dashboard is a separate static
+  site, but its host proxies `/api` to the server (Traefik path routing, on Coolify too), so the
+  browser sees one origin and the session is a first-party httpOnly cookie. Do not point the
+  dashboard at the server cross-origin; the cookie would become third-party and Safari drops those.
 - **On a device, updater requests go through native HTTP.** The WebView's `fetch` from
   `https://localhost` hits CORS and mixed-content rules the plugin's own native stack never sees.
 - **Never resolve a promise with a Capacitor plugin proxy.** Every property is a native call, `then`

@@ -41,10 +41,33 @@ describe("CORS", () => {
     expect(check.headers.get("access-control-allow-origin")).toBe("*");
   });
 
-  it("never opens the management API to other origins", async () => {
+  it("opens the management API to the phone's fetch, Bearer only, never with credentials", async () => {
     for (const path of ["/api/auth/login", "/api/apps", "/api/api-keys", "/api/channels/x/point"]) {
-      const response = await preflight(path);
-      expect(response.headers.get("access-control-allow-origin"), path).toBeNull();
+      const response = await ctx.request(path, {
+        method: "OPTIONS",
+        headers: {
+          origin: "https://localhost",
+          "access-control-request-method": "POST",
+          "access-control-request-headers": "authorization,content-type",
+        },
+      });
+      expect(response.status).toBeLessThan(300);
+      expect(response.headers.get("access-control-allow-origin")).toBe("*");
+      expect(response.headers.get("access-control-allow-headers")).toMatch(/authorization/i);
+      expect(response.headers.get("access-control-allow-credentials")).toBeNull();
     }
+    const refused = await ctx.request("/api/auth/me", { headers: { origin: "https://localhost" } });
+    expect(refused.status).toBe(401);
+    expect(refused.headers.get("access-control-allow-origin")).toBe("*");
+    expect(refused.headers.get("access-control-expose-headers")).toMatch(/retry-after/i);
+  });
+
+  it("still refuses a cookie session's write from another origin", async () => {
+    const response = await ctx.request("/api/auth/logout", {
+      method: "POST",
+      headers: { origin: "https://evil.example", cookie: "capuchoo_session=cps_unknown" },
+    });
+    expect(response.status).toBe(403);
+    expect(((await response.json()) as { reason: string }).reason).toBe("csrf");
   });
 });

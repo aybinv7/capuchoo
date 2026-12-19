@@ -54,6 +54,22 @@ const DEVICE_PATHS = [
   "/api/artefacts/*",
 ];
 
+/**
+ * The management API is open to any origin, without credentials. The phone app calls it with
+ * `fetch` from its WebView (`https://localhost`, shared by every Capacitor app, so an allowlist
+ * would protect nothing) and authenticates with a Bearer token no other page holds. A wildcard
+ * origin can never be combined with credentials, so no page elsewhere can read a cookie session's
+ * response or send its cookie with a JSON write; a cookie on a form post is still refused by the
+ * CSRF check in `authenticate`.
+ */
+const MANAGEMENT_CORS = cors({
+  origin: "*",
+  allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowHeaders: ["Authorization", "Content-Type", "Accept"],
+  exposeHeaders: ["Retry-After"],
+  maxAge: 7200,
+});
+
 function clientIp(c: Context<AppEnv>, trustProxy: boolean): string {
   if (trustProxy) {
     const forwarded = c.req.header("x-forwarded-for")?.split(",")[0]?.trim();
@@ -138,6 +154,7 @@ export function createApp(deps: Deps): Hono<AppEnv> {
       maxAge: 86400,
     }),
   );
+  app.use("/api/*", MANAGEMENT_CORS);
   app.use("/api/*", authenticate);
   app.route("/api", deviceRoutes());
   app.route("/api", recordingDeviceRoutes());
