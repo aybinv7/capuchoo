@@ -170,6 +170,7 @@ declare module 'vue' {
     NoAppState: typeof import('./src/shared/components/app/NoAppState.vue')['default']
     NotificationPreferencesView: typeof import('./src/modules/inbox/views/NotificationPreferencesView.vue')['default']
     OverviewView: typeof import('./src/modules/overview/views/OverviewView.vue')['default']
+    PageBar: typeof import('./src/shared/components/page/PageBar.vue')['default']
     PlaybackBar: typeof import('./src/modules/sessions/components/PlaybackBar.vue')['default']
     PushBanner: typeof import('./src/modules/inbox/components/PushBanner.vue')['default']
     ReplayControls: typeof import('./src/modules/sessions/components/ReplayControls.vue')['default']

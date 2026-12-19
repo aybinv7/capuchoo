@@ -71,6 +71,7 @@ import BottomBar from "@/shell/components/BottomBar.vue";
 import { useAccountSyncHandler } from "@/shell/composables/useAccountSyncHandler";
 import { useAppSyncHandler } from "@/shell/composables/useAppSyncHandler";
 import { useDownloadHandler } from "@/shell/composables/useDownloadHandler";
+import { useDrawerSwipe } from "@/shell/composables/useDrawerSwipe";
 import { useInboxHandler } from "@/shell/composables/useInboxHandler";
 import { useInsightSyncHandler } from "@/shell/composables/useInsightSyncHandler";
 import { usePushHandler } from "@/shell/composables/usePushHandler";
@@ -93,6 +94,10 @@ useInboxHandler();
 useInsightSyncHandler();
 usePushHandler();
 useSelfUpdateHandler();
+useDrawerSwipe({
+  enabled: () => !drawer.open.value && (f7?.views?.current?.router?.history.length ?? 2) <= 1,
+  open: drawer.show,
+});
 
 function notificationsMore(count: number) {
   return t("shell.notificationsMore", { count }, count);

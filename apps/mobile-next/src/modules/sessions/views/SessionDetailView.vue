@@ -18,17 +18,11 @@
           @fullscreen="(on: boolean) => (fullscreen = on)"
         >
           <template #actions>
-            <M3IconButton
-              v-if="session"
-              variant="tonal"
-              :label="t('replay.share.session')"
-              @click="shareSession"
-            >
+            <M3IconButton v-if="session" :label="t('replay.share.session')" @click="shareSession">
               <i-ms-share-outline-rounded />
             </M3IconButton>
             <M3IconButton
               v-if="session"
-              variant="tonal"
               :label="session.note ? t('replay.factsWithNote') : t('replay.facts')"
               @click="infoOpen = true"
             >

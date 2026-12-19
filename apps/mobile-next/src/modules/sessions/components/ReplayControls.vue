@@ -1,12 +1,7 @@
 <template>
-  <div class="replay-controls pointer-events-none absolute inset-0">
+  <div class="replay-controls app-chrome pointer-events-none absolute inset-0">
     <div class="replay-controls__top flex items-center justify-between gap-2">
-      <M3IconButton
-        class="pointer-events-auto"
-        variant="tonal"
-        :label="t('shell.back')"
-        @click="emit('back')"
-      >
+      <M3IconButton class="pointer-events-auto" :label="t('shell.back')" @click="emit('back')">
         <i-ms-arrow-back-rounded class="rtl:-scale-x-100" />
       </M3IconButton>
       <div class="pointer-events-auto flex items-center gap-1">
@@ -15,7 +10,6 @@
     </div>
     <M3IconButton
       class="replay-controls__fullscreen pointer-events-auto"
-      variant="tonal"
       :label="props.fullscreen ? t('replay.fullscreen.exit') : t('replay.fullscreen.enter')"
       @click="emit('fullscreen', !props.fullscreen)"
     >
@@ -29,7 +23,8 @@
 /**
  * What floats over the replay in place of an app bar: back and the session's actions in the top
  * corners, beside the recorded phone rather than over it, and the fullscreen switch at the bottom
- * end. Tonal so they read on any frame of the video; the layer between them lets taps through.
+ * end, in the page chrome's material so they read on any frame; the layer between them lets taps
+ * through.
  */
 const props = defineProps<{ fullscreen: boolean }>();
 const emit = defineEmits<{ back: []; fullscreen: [on: boolean] }>();

@@ -21,8 +21,8 @@
       <template #icon><i-ms-dns-outline-rounded class="size-10" /></template>
     </EmptyState>
 
-    <template #fab>
-      <M3Fab :label="t('accounts.add')" :extended="true" @click="addServer">
+    <template #fab="{ extended }">
+      <M3Fab :label="t('accounts.add')" :extended="extended" @click="addServer">
         <i-ms-add-rounded />
       </M3Fab>
     </template>

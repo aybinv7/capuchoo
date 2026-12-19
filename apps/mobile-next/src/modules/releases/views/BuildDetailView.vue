@@ -1,7 +1,7 @@
 <template>
-  <AppPage :title="title" :subtitle="app?.name" name="build" back>
+  <AppPage :title="title" :subtitle="app?.name" name="build" back :heading="false">
     <div v-if="artefact" class="flex flex-col gap-5 px-4 pt-2 pb-28">
-      <header class="flex items-center gap-4">
+      <header class="flex items-center gap-4" data-page-title>
         <M3Shape
           :shape="artefact.kind === 'native' ? 'clover4Leaf' : 'cookie9Sided'"
           class="size-16 shrink-0"
@@ -123,10 +123,10 @@
       <template #icon><i-ms-search-off-rounded class="size-10" /></template>
     </EmptyState>
 
-    <template v-if="artefact && access.allows('developer')" #fab>
+    <template v-if="artefact && access.allows('developer')" #fab="{ extended }">
       <M3Fab
         :label="t('delivery.deliverTo')"
-        extended
+        :extended="extended"
         :disabled="!!delivery.busy.value"
         @click="sheetOpen = true"
       >

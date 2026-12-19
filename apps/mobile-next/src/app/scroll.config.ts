@@ -15,6 +15,6 @@ export interface ScrollBehaviorConfig {
 }
 
 export const SCROLL_BEHAVIOR: ScrollBehaviorConfig = {
-  topAppBar: "enterAlways",
+  topAppBar: "pinned",
   navigationBar: "hideOnScroll",
 };

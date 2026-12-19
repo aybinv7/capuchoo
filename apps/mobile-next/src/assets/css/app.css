@@ -15,5 +15,6 @@
 @import "./theme/framework7.css";
 @import "./base.css";
 @import "./layout/shell.css";
+@import "./layout/chrome.css";
 @import "./layout/transitions.css";
 @import "./layout/container-transform.css";

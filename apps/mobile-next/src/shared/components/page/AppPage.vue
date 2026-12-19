@@ -1,17 +1,43 @@
 <template>
   <F7Page ref="page" :name="props.name" class="app-page" @page:beforeout="leave">
+    <template v-if="props.back && !props.immersive">
+      <PageBar
+        ref="bar"
+        :title="props.title"
+        :subtitle="props.subtitle"
+        :raised="pageBar.raised.value"
+        :revealed="pageBar.revealed.value"
+      >
+        <template #navigation>
+          <M3IconButton :label="t('shell.back')" @click="goBack">
+            <i-ms-arrow-back-rounded class="rtl:-scale-x-100" />
+          </M3IconButton>
+        </template>
+        <template #actions>
+          <RoleMarker
+            v-if="access.overridden.value"
+            :role="access.role.value"
+            @open="openAdvanced"
+          />
+          <slot name="actions" />
+        </template>
+      </PageBar>
+      <div v-if="props.heading !== false" class="px-6 pt-1 pb-4" data-page-title>
+        <h1 class="type-headline-medium m-0 break-words text-on-surface">{{ props.title }}</h1>
+        <p v-if="props.subtitle" class="type-body-medium m-0 text-on-surface-variant">
+          {{ props.subtitle }}
+        </p>
+      </div>
+    </template>
     <M3TopAppBar
-      v-if="!props.immersive"
+      v-if="!props.back && !props.immersive"
       :title="props.title"
       :subtitle="props.subtitle"
-      :variant="props.variant ?? (props.back ? 'small' : 'medium')"
+      :variant="props.variant ?? 'medium'"
       :scroll-behavior="props.scrollBehavior ?? SCROLL_BEHAVIOR.topAppBar"
     >
       <template #navigation>
-        <M3IconButton v-if="props.back" :label="t('shell.back')" @click="goBack">
-          <i-ms-arrow-back-rounded class="rtl:-scale-x-100" />
-        </M3IconButton>
-        <M3IconButton v-else :label="t('shell.openMenu')" @click="drawer.show">
+        <M3IconButton :label="t('shell.openMenu')" @click="drawer.show">
           <i-ms-menu-rounded />
         </M3IconButton>
       </template>
@@ -19,7 +45,6 @@
         <RoleMarker v-if="access.overridden.value" :role="access.role.value" @open="openAdvanced" />
         <slot name="actions" />
         <M3IconButton
-          v-if="!props.back"
           :label="unread > 0 ? t('shell.inboxUnread', { count: unread }, unread) : t('shell.inbox')"
           @click="openInbox"
         >
@@ -35,7 +60,9 @@
     <slot />
 
     <template #fixed>
-      <div v-if="$slots.fab" class="app-page__fab"><slot name="fab" /></div>
+      <div v-if="$slots.fab" class="app-page__fab">
+        <slot name="fab" :extended="pageBar.extended.value" />
+      </div>
       <slot name="fixed" />
     </template>
   </F7Page>
@@ -47,19 +74,24 @@ import { useHideOnScroll } from "@cavulsqa/m3e-vue";
 import { SCROLL_BEHAVIOR, type ScrollBehaviorConfig } from "@/app/scroll.config";
 import { useAccess } from "@/shared/access/useAccess";
 import { inboxBadge } from "@/shared/inbox/inboxBadge";
+import PageBar from "./PageBar.vue";
+import { usePageBar } from "./usePageBar";
 
 /**
  * Every routed screen is an `AppPage`: the Framework7 page (lifecycle, transitions, the scroller)
- * with an M3 top app bar pinned in it. A section root gets the medium flexible bar, the drawer's
- * menu button and the inbox bell; a pushed page (`back`) gets the small bar with a back button and
- * hides the navigation bar for as long as it is mounted. While a local role override is active,
+ * with its bar. A section root gets the medium flexible M3 bar, the drawer's menu button and the
+ * inbox bell. A pushed page (`back`) gets `PageBar` - back and its actions as round chrome
+ * buttons, pinned - over a large title in the content that the bar takes over once it scrolls
+ * away; a page with a hero of its own passes `heading: false` and marks the hero
+ * `data-page-title`. A pushed page hides the navigation bar for as long as it is mounted. While a local role override is active,
  * every bar carries the marker that says so.
  *
  * An `immersive` page has no bar at all: its content runs under the status bar and brings its own
  * way back, for a screen whose subject is a picture - the session replay.
  *
  * Slots: `actions` (trailing icon buttons), `bottom` (tabs or a filter pinned under the bar),
- * default (the content), `fab`, `fixed` (anything else outside the scroller).
+ * default (the content), `fab` (given `extended`, for an extended FAB to collapse on scroll),
+ * `fixed` (anything else outside the scroller).
  *
  * The page root's `class` must stay static. framework7-vue keeps the router's position class in a
  * non-reactive variable, so any re-render of the root's class during a transition writes back a
@@ -72,6 +104,8 @@ const props = defineProps<{
   variant?: "small" | "medium" | "large";
   back?: boolean;
   immersive?: boolean;
+  /** A pushed page's large title; `false` when the page names itself with a hero. */
+  heading?: boolean;
   name?: string;
   scrollBehavior?: ScrollBehaviorConfig["topAppBar"];
 }>();
@@ -87,6 +121,11 @@ const router = useViewRouter(pageElement);
 if (props.back) useHiddenNavigation();
 
 const content = shallowRef<HTMLElement | null>(null);
+const bar = useTemplateRef<ComponentPublicInstance>("bar");
+const pageBar = usePageBar(
+  content,
+  computed(() => (bar.value?.$el as HTMLElement | undefined) ?? null),
+);
 const { setScrollHidden } = useNavigationVisibility();
 const onScreen = () =>
   !!pageElement.value?.classList.contains("page-current") &&

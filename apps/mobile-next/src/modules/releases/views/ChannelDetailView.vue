@@ -4,11 +4,12 @@
     :subtitle="app?.name"
     name="channel"
     back
+    :heading="false"
   >
     <template v-if="view">
       <M3PullToRefresh :refresh="refresh" :label="t('channels.refresh')" />
       <div class="flex flex-col gap-5 px-4 pt-2 pb-10">
-        <header class="flex items-center gap-4">
+        <header class="flex items-center gap-4" data-page-title>
           <M3Shape
             :shape="view.channel.paused ? 'square' : 'cookie9Sided'"
             class="size-16 shrink-0"

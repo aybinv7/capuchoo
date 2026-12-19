@@ -1,0 +1,13 @@
+/*
+ * Page chrome: the round buttons that stand in for an app bar - back, a page's actions, the
+ * replay's controls. They wear the navigation bar's material rather than a tint: the surface it
+ * sits on, edged with the Bench bevel's hairline, so they read over content without glass or
+ * shadow. A filled or selected button keeps its own colour; it means something.
+ */
+@layer utilities {
+  .app-chrome .m3-icon-button:not(.m3-icon-button--filled, .m3-icon-button--selected) {
+    background: var(--md-sys-color-surface-container);
+    box-shadow: var(--app-bevel-strong);
+    color: var(--md-sys-color-on-surface);
+  }
+}
