@@ -38,6 +38,20 @@ export function formatRelative(iso: string, locale: string, now = Date.now()): s
   return "";
 }
 
+/** The local time of day, `14:32` or `2:32 PM` as the locale writes it. */
+export function formatClock(iso: string, locale: string): string {
+  const at = Date.parse(iso);
+  if (Number.isNaN(at)) return "";
+  return new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" }).format(at);
+}
+
+/** A full local date and time, for where the exact moment matters more than how long ago it was. */
+export function formatDateTime(iso: string, locale: string): string {
+  const at = Date.parse(iso);
+  if (Number.isNaN(at)) return "";
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(at);
+}
+
 export function formatCount(value: number, locale: string): string {
   return new Intl.NumberFormat(locale, {
     notation: value >= 10_000 ? "compact" : "standard",

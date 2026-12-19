@@ -1,6 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { Share } from "@capacitor/share";
-import { useCopy } from "./useCopy";
+import { useCopy } from "@/shared/composables/clipboard/useCopy";
 
 export interface ShareContent {
   title: string;

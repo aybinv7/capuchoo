@@ -89,13 +89,8 @@
   "builds": {
     "empty": "Builds for the app you pick, grouped by dev, staging and prod, with what is already downloaded or installed.",
     "title": "Build",
-    "flavours": "Flavours",
     "refresh": "Refresh builds",
     "loading": "Loading builds",
-    "native": "Native · {count}",
-    "nativeLabel": "Native builds",
-    "bundles": "Over the air · {count}",
-    "bundlesLabel": "OTA bundles",
     "none": {
       "headline": "No Android builds yet",
       "text": "Builds uploaded with capuchoo deploy show up here, grouped by flavour."
@@ -120,7 +115,19 @@
     "servedByNone": "No channel serves this build right now.",
     "notes": "Release notes",
     "fingerprints": "Fingerprints",
-    "certificate": "Signing certificate"
+    "certificate": "Signing certificate",
+    "environment": "Environment",
+    "kindShort": {
+      "native": "APK",
+      "bundle": "OTA"
+    },
+    "code": "Build {code}",
+    "liveOn": "Live on {channels}",
+    "notLive": "Not served",
+    "unsignedNote": "This APK is unsigned. Android refuses to install an unsigned release build, so it can be downloaded but not installed.",
+    "sdkLevel": "API {level}",
+    "copy": "Copy {what}",
+    "details": "Details"
   },
   "channels": {
     "empty": "Each channel of the app you pick gets its own page: what it serves, its rollout and its history.",
@@ -509,6 +516,15 @@
     "notifications": {
       "title": "Notifications",
       "summary": "What reaches this phone as a push"
+    },
+    "palette": {
+      "label": "Palette",
+      "note": "Experimental: try how Capuchoo could look.",
+      "bench": "Bench",
+      "capuchoo": "Capuchoo",
+      "sage": "Sage",
+      "harbor": "Harbor",
+      "plum": "Plum"
     }
   },
   "switcher": {

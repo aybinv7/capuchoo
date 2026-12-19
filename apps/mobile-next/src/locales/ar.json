@@ -89,13 +89,8 @@
   "builds": {
     "empty": "إصدارات التطبيق المختار، مجمّعة حسب dev وstaging وprod، مع ما تم تنزيله أو تثبيته.",
     "title": "إصدار",
-    "flavours": "النكهات",
     "refresh": "تحديث الإصدارات",
     "loading": "جارٍ تحميل الإصدارات",
-    "native": "أصلية · {count}",
-    "nativeLabel": "الإصدارات الأصلية",
-    "bundles": "عبر الهواء · {count}",
-    "bundlesLabel": "حزم OTA",
     "none": {
       "headline": "لا توجد إصدارات أندرويد بعد",
       "text": "تظهر هنا الإصدارات المرفوعة عبر capuchoo deploy، مجمّعة حسب النكهة."
@@ -120,7 +115,19 @@
     "servedByNone": "لا تقدم أي قناة هذا الإصدار حاليًا.",
     "notes": "ملاحظات الإصدار",
     "fingerprints": "البصمات",
-    "certificate": "شهادة التوقيع"
+    "certificate": "شهادة التوقيع",
+    "environment": "البيئة",
+    "kindShort": {
+      "native": "APK",
+      "bundle": "OTA"
+    },
+    "code": "البناء {code}",
+    "liveOn": "منشور على {channels}",
+    "notLive": "غير منشور",
+    "unsignedNote": "ملف APK هذا غير موقّع. يرفض Android تثبيت إصدار release غير موقّع، لذا يمكن تنزيله لكن لا يمكن تثبيته.",
+    "sdkLevel": "API {level}",
+    "copy": "نسخ {what}",
+    "details": "التفاصيل"
   },
   "channels": {
     "empty": "لكل قناة من التطبيق المختار صفحتها: ما تقدّمه، نشرها وسجلّها.",
@@ -509,6 +516,15 @@
     "notifications": {
       "title": "الإشعارات",
       "summary": "ما يصل إلى هذا الهاتف كإشعار فوري"
+    },
+    "palette": {
+      "label": "لوحة الألوان",
+      "note": "تجريبي: جرّب مظاهر أخرى لـ Capuchoo.",
+      "bench": "Bench",
+      "capuchoo": "Capuchoo",
+      "sage": "مريمية",
+      "harbor": "مرفأ",
+      "plum": "برقوق"
     }
   },
   "switcher": {

@@ -2,7 +2,7 @@
   <AppPage :title="t('recording.title')" :subtitle="app?.name" name="app-recording" back>
     <BrandPullToRefresh :refresh="rules.refresh" :label="t('recording.refresh')" />
     <div class="flex flex-col gap-6 px-4 pb-32">
-      <M3LinearProgress v-if="rules.loading.value" :label="t('recording.loading')" />
+      <M3LinearProgress v-if="rules.loading.value" :wavy="false" :label="t('recording.loading')" />
       <p v-else-if="rules.error.value" class="type-body-small m-0 px-2 text-rec" role="status">
         {{ rules.error.value }}
       </p>

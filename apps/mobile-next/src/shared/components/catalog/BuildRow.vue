@@ -22,7 +22,14 @@
     <template #default>
       <span class="flex items-center gap-2">
         <span class="mono type-title-small truncate text-on-surface" dir="ltr">{{ title }}</span>
-        <EnvironmentTag :environment="props.flavour" />
+        <EnvironmentTag v-if="props.context === 'catalog'" :environment="props.flavour" />
+        <span
+          v-else
+          class="mono type-label-small inline-flex h-5 shrink-0 items-center rounded-xs bg-surface-container-highest px-1.5 text-on-surface-variant uppercase"
+          >{{
+            t(props.kind === "native" ? "builds.kindShort.native" : "builds.kindShort.bundle")
+          }}</span
+        >
         <i-ms-priority-high-rounded
           v-if="props.required"
           class="size-4 text-warning"
@@ -47,25 +54,32 @@
 </template>
 
 <script setup lang="ts">
-import { formatBytes, formatRelative } from "@/shared/utils/format/format";
+import { formatBytes, formatClock, formatRelative } from "@/shared/utils/format/format";
 
 /**
  * One build, native APK or OTA bundle: the version first, in mono because it is an identifier,
  * then its flavour, then when and how big - and the channels serving it now, in the live signal,
  * because "is this what people run" is the question a build list exists to answer.
+ *
+ * In a `timeline` the environment is already chosen above the list and the day is its section, so
+ * the row names its kind instead and gives the time of day rather than "3 days ago".
  */
-const props = defineProps<{
-  kind: "native" | "bundle";
-  versionName: string;
-  versionCode?: number | null;
-  flavour: "dev" | "staging" | "prod" | null;
-  createdAt: string;
-  sizeBytes: number;
-  channels: readonly string[];
-  required?: boolean;
-  clickable?: boolean;
-  selected?: boolean;
-}>();
+const props = withDefaults(
+  defineProps<{
+    context?: "catalog" | "timeline";
+    kind: "native" | "bundle";
+    versionName: string;
+    versionCode?: number | null;
+    flavour: "dev" | "staging" | "prod" | null;
+    createdAt: string;
+    sizeBytes: number;
+    channels: readonly string[];
+    required?: boolean;
+    clickable?: boolean;
+    selected?: boolean;
+  }>(),
+  { context: "catalog" },
+);
 const emit = defineEmits<{ open: [] }>();
 const { t, locale } = useI18n();
 
@@ -73,8 +87,10 @@ const serving = computed(() => props.channels.length > 0);
 const title = computed(() =>
   props.versionCode != null ? `${props.versionName} (${props.versionCode})` : props.versionName,
 );
-const meta = computed(
-  () =>
-    `${formatRelative(props.createdAt, locale.value)} · ${formatBytes(props.sizeBytes, locale.value)}`,
+const when = computed(() =>
+  props.context === "timeline"
+    ? formatClock(props.createdAt, locale.value)
+    : formatRelative(props.createdAt, locale.value),
 );
+const meta = computed(() => `${when.value} · ${formatBytes(props.sizeBytes, locale.value)}`);
 </script>

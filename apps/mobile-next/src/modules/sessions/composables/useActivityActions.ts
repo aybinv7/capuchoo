@@ -8,7 +8,7 @@ import CurlIcon from "~icons/material-symbols/terminal-rounded";
 import ResponseIcon from "~icons/material-symbols/data-object-rounded";
 import { activityText, bestLocator, curlCommand, stackText } from "../utils/activityText";
 import type { ActivityItem } from "./useSessionActivity";
-import { useCopy } from "./useCopy";
+import { useCopy } from "@/shared/composables/clipboard/useCopy";
 
 export interface ActivityAction {
   key: string;

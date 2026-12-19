@@ -102,7 +102,7 @@ import {
   formatDuration,
   formatRelative,
 } from "@/shared/utils/format/format";
-import { useCopy } from "../composables/useCopy";
+import { useCopy } from "@/shared/composables/clipboard/useCopy";
 import FactList, { type Fact } from "@/shared/components/layout/FactList.vue";
 
 /**

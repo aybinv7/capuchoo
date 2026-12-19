@@ -3,7 +3,7 @@
     <div v-if="props.state.kind === 'downloading'" class="flex flex-col gap-1.5">
       <M3LinearProgress
         :value="props.state.ratio ?? undefined"
-        wavy
+        :wavy="false"
         :label="t('downloads.progress', { percent })"
       />
       <span class="type-label-medium text-on-surface-variant">{{ progressText }}</span>

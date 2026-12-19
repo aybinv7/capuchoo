@@ -2,6 +2,13 @@
   <AppPage :title="t('settings.title')" name="settings" back>
     <SectionHeader :title="t('settings.appearance')" />
     <div class="mx-4 flex flex-col gap-0.5">
+      <PalettePicker
+        :model-value="appearance.settings.value.palette"
+        :label="t('settings.palette.label')"
+        :supporting="t('settings.palette.note')"
+        :options="appearance.paletteOptions.value"
+        @update:model-value="appearance.setPalette"
+      />
       <SettingsChoice
         :model-value="appearance.settings.value.mode"
         :label="t('settings.mode.label')"
@@ -75,6 +82,7 @@
 <script setup lang="ts">
 import { Capacitor } from "@capacitor/core";
 import type { Router } from "framework7/types";
+import PalettePicker from "../components/PalettePicker.vue";
 import SettingsChoice from "../components/SettingsChoice.vue";
 import { useAppearance } from "../composables/useAppearance";
 import { useLanguagePicker } from "../composables/useLanguagePicker";

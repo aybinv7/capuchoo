@@ -12,14 +12,14 @@ import {
   type Ref,
 } from "vue";
 import {
-  BRAND_SEED,
-  DEFAULT_VARIANT,
   EXTRA_COLORS,
   HARMONIZE_EXTRAS,
   MONO_TYPEFACE,
+  PALETTES,
   TYPEFACE,
 } from "@/app/theme.config";
 import { m3e } from "@/plugins/m3e.plugin";
+import { paletteStylesheet } from "@/shared/utils/theme/palette";
 import {
   CONTRAST_LEVELS,
   DEFAULT_THEME,
@@ -29,6 +29,8 @@ import {
 } from "@/shared/utils/theme/themeSettings";
 
 const STORAGE_KEY = "app-theme";
+const GENERATED_STYLE_ID = "m3e-color";
+const PALETTE_STYLE_ID = "app-palette";
 
 interface ThemeState {
   settings: Ref<ThemeSettings>;
@@ -45,18 +47,35 @@ function readJson(raw: string): unknown {
   }
 }
 
+/** The palette's own roles, kept directly after the generated scheme so they win on order alone. */
+function paintPaletteOverrides(css: string): void {
+  let style = document.getElementById(PALETTE_STYLE_ID);
+  if (!style) {
+    style = document.createElement("style");
+    style.id = PALETTE_STYLE_ID;
+  }
+  const generated = document.getElementById(GENERATED_STYLE_ID);
+  if (generated) generated.after(style);
+  else document.head.append(style);
+  style.textContent = css;
+}
+
 function paintColors(settings: ThemeSettings): void {
+  const palette = PALETTES[settings.palette];
   const brand = {
-    seed: BRAND_SEED,
-    variant: DEFAULT_VARIANT,
+    seed: palette.surfaces.seed,
+    variant: palette.surfaces.variant,
     extras: EXTRA_COLORS,
     harmonizeExtras: HARMONIZE_EXTRAS,
   };
+  const contrast = CONTRAST_LEVELS[settings.contrast];
   try {
-    applyColorScheme({ ...brand, contrast: CONTRAST_LEVELS[settings.contrast] });
+    applyColorScheme({ ...brand, contrast });
+    paintPaletteOverrides(paletteStylesheet(palette, contrast));
   } catch (error) {
     console.error("[theme] colour generation failed; falling back to standard contrast", error);
     applyColorScheme(brand);
+    paintPaletteOverrides("");
   }
 }
 
@@ -99,7 +118,7 @@ export function startTheme(): ThemeState {
 
     let frame = 0;
     watch(
-      () => settings.value.contrast,
+      () => [settings.value.contrast, settings.value.palette],
       () => {
         if (frame) return;
         frame = requestAnimationFrame(() => {

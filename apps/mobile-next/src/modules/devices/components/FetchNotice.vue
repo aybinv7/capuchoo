@@ -1,5 +1,5 @@
 <template>
-  <M3LinearProgress v-if="props.loading" class="mx-4" :label="t('devices.loading')" />
+  <M3LinearProgress v-if="props.loading" class="mx-4" :wavy="false" :label="t('devices.loading')" />
   <p
     v-else-if="props.error"
     class="type-body-small m-0 flex items-center gap-2 px-6 text-rec"

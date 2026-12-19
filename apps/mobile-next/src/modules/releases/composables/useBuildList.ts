@@ -1,5 +1,6 @@
-import type { Ref } from "vue";
 import { servingChannels } from "@/domains/catalog/catalog.mappers";
+import type { Bundle, NativeBuild } from "@/domains/catalog/catalog.repository";
+import { groupByDay, newestFirst } from "../utils/timeline";
 import { flavourKey, flavoursPresent, type FlavourKey } from "./useFlavours";
 import { useReleaseCatalog } from "./useReleaseCatalog";
 
@@ -15,54 +16,87 @@ export interface BuildItem {
   channels: string[];
 }
 
+export interface FlavourCount {
+  key: FlavourKey;
+  count: number;
+}
+
+const STORAGE_KEY = "releases:flavour";
+
+function nativeItem(row: NativeBuild): BuildItem {
+  return {
+    kind: "native",
+    id: row.id,
+    versionName: row.version_name,
+    versionCode: row.version_code,
+    flavour: row.flavour,
+    createdAt: row.created_at,
+    sizeBytes: row.size_bytes,
+    required: row.required === 1,
+    channels: servingChannels(row.channels),
+  };
+}
+
+function bundleItem(row: Bundle): BuildItem {
+  return {
+    kind: "bundle",
+    id: row.id,
+    versionName: row.version_name,
+    versionCode: null,
+    flavour: row.flavour,
+    createdAt: row.created_at,
+    sizeBytes: row.size_bytes,
+    required: row.required === 1,
+    channels: servingChannels(row.channels),
+  };
+}
+
 /**
- * The builds screen: which flavours exist, and for the chosen one its native builds and OTA
- * bundles, newest first. The chosen flavour falls back to the first present one, so a stale choice
- * after switching apps never shows an empty list over builds that exist.
+ * The releases screen: one history of native builds and OTA bundles, newest first and grouped by
+ * day, for one environment at a time. The environment is remembered per app, because it is the
+ * first thing a person decides and the last thing they should have to decide again. With no choice
+ * yet - or a choice the app no longer has - it is the environment of the newest build.
  */
-export function useBuildList(chosen: Ref<FlavourKey | null>) {
+export function useBuildList() {
   const releases = useReleaseCatalog();
-
-  const flavours = computed(() =>
-    flavoursPresent([...releases.catalog.value.natives, ...releases.catalog.value.bundles]),
-  );
-  const flavour = computed<FlavourKey | null>(() =>
-    chosen.value && flavours.value.includes(chosen.value)
-      ? chosen.value
-      : (flavours.value[0] ?? null),
+  const remembered = useStorage<Record<string, FlavourKey>>(STORAGE_KEY, {});
+  const appKey = computed(() =>
+    releases.app.value ? `${releases.app.value.accountId}:${releases.app.value.id}` : null,
   );
 
-  const natives = computed<BuildItem[]>(() =>
-    releases.catalog.value.natives
-      .filter((row) => flavourKey(row.flavour) === flavour.value)
-      .map((row) => ({
-        kind: "native",
-        id: row.id,
-        versionName: row.version_name,
-        versionCode: row.version_code,
-        flavour: row.flavour,
-        createdAt: row.created_at,
-        sizeBytes: row.size_bytes,
-        required: row.required === 1,
-        channels: servingChannels(row.channels),
-      })),
+  const all = computed<BuildItem[]>(() =>
+    newestFirst([
+      ...releases.catalog.value.natives.map(nativeItem),
+      ...releases.catalog.value.bundles.map(bundleItem),
+    ]),
   );
 
-  const bundles = computed<BuildItem[]>(() =>
-    releases.catalog.value.bundles
-      .filter((row) => flavourKey(row.flavour) === flavour.value)
-      .map((row) => ({
-        kind: "bundle",
-        id: row.id,
-        versionName: row.version_name,
-        versionCode: null,
-        flavour: row.flavour,
-        createdAt: row.created_at,
-        sizeBytes: row.size_bytes,
-        required: row.required === 1,
-        channels: servingChannels(row.channels),
-      })),
-  );
+  const flavours = computed<FlavourCount[]>(() => {
+    const counts = new Map<FlavourKey, number>();
+    for (const item of all.value) {
+      const key = flavourKey(item.flavour);
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return flavoursPresent(all.value).map((key) => ({ key, count: counts.get(key) ?? 0 }));
+  });
 
-  return { ...releases, flavours, flavour, natives, bundles };
+  const flavour = computed<FlavourKey | null>(() => {
+    const present = flavours.value.map((entry) => entry.key);
+    const chosen = appKey.value ? remembered.value[appKey.value] : undefined;
+    if (chosen && present.includes(chosen)) return chosen;
+    const newest = all.value[0];
+    return newest ? flavourKey(newest.flavour) : null;
+  });
+
+  const timeline = computed(() =>
+    all.value.filter((item) => flavourKey(item.flavour) === flavour.value),
+  );
+  const days = computed(() => groupByDay(timeline.value));
+
+  function choose(key: FlavourKey): void {
+    if (!appKey.value) return;
+    remembered.value = { ...remembered.value, [appKey.value]: key };
+  }
+
+  return { ...releases, flavours, flavour, timeline, days, choose };
 }

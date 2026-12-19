@@ -6,7 +6,11 @@
         {{ formatCount(props.onCurrent, locale) }} / {{ formatCount(props.devices, locale) }}
       </span>
     </div>
-    <M3LinearProgress :value="ratio" :label="t('channels.adoptionLabel', { percent })" />
+    <M3LinearProgress
+      :value="ratio"
+      :wavy="false"
+      :label="t('channels.adoptionLabel', { percent })"
+    />
   </div>
 </template>
 

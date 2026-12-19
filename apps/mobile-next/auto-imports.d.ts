@@ -63,7 +63,9 @@ declare global {
   const flavourKey: typeof import('./src/modules/releases/composables/useFlavours').flavourKey
   const flavoursPresent: typeof import('./src/modules/releases/composables/useFlavours').flavoursPresent
   const formatBytes: typeof import('./src/shared/utils/format/format').formatBytes
+  const formatClock: typeof import('./src/shared/utils/format/format').formatClock
   const formatCount: typeof import('./src/shared/utils/format/format').formatCount
+  const formatDateTime: typeof import('./src/shared/utils/format/format').formatDateTime
   const formatDuration: typeof import('./src/shared/utils/format/format').formatDuration
   const formatPercent: typeof import('./src/shared/utils/format/format').formatPercent
   const formatRelative: typeof import('./src/shared/utils/format/format').formatRelative
@@ -118,6 +120,8 @@ declare global {
   const onUnmounted: typeof import('vue').onUnmounted
   const onUpdated: typeof import('vue').onUpdated
   const onWatcherCleanup: typeof import('vue').onWatcherCleanup
+  const paletteOverrides: typeof import('./src/shared/utils/theme/palette').paletteOverrides
+  const paletteStylesheet: typeof import('./src/shared/utils/theme/palette').paletteStylesheet
   const parseThemeSettings: typeof import('./src/shared/utils/theme/themeSettings').parseThemeSettings
   const pausableWatch: typeof import('@vueuse/core').pausableWatch
   const pluralRule: typeof import('./src/plugins/i18n.plugin').pluralRule
@@ -143,6 +147,7 @@ declare global {
   const request: typeof import('framework7/lite').request
   const requestFailed: typeof import('./src/modules/sessions/composables/useSessionActivity').requestFailed
   const resolveComponent: typeof import('vue').resolveComponent
+  const resolvePalette: typeof import('./src/shared/utils/theme/palette').resolvePalette
   const setLocale: typeof import('./src/plugins/i18n.plugin').setLocale
   const shallowReactive: typeof import('vue').shallowReactive
   const shallowReadonly: typeof import('vue').shallowReadonly
@@ -217,7 +222,7 @@ declare global {
   const useColorMode: typeof import('@vueuse/core').useColorMode
   const useConfirmDialog: typeof import('@vueuse/core').useConfirmDialog
   const useContainerTransform: typeof import('./src/shared/composables/navigation/useContainerTransform').useContainerTransform
-  const useCopy: typeof import('./src/modules/sessions/composables/useCopy').useCopy
+  const useCopy: typeof import('./src/shared/composables/clipboard/useCopy').useCopy
   const useCountdown: typeof import('@vueuse/core').useCountdown
   const useCounter: typeof import('@vueuse/core').useCounter
   const useCssModule: typeof import('vue').useCssModule
@@ -491,7 +496,7 @@ declare global {
   export type { BuildKind } from './src/modules/releases/composables/useBuildDetail'
   import('./src/modules/releases/composables/useBuildDetail')
   // @ts-ignore
-  export type { BuildItem } from './src/modules/releases/composables/useBuildList'
+  export type { BuildItem, FlavourCount } from './src/modules/releases/composables/useBuildList'
   import('./src/modules/releases/composables/useBuildList')
   // @ts-ignore
   export type { ChannelView } from './src/modules/releases/composables/useChannelDetail'
@@ -587,7 +592,9 @@ declare module 'vue' {
     readonly flavourKey: UnwrapRef<typeof import('./src/modules/releases/composables/useFlavours')['flavourKey']>
     readonly flavoursPresent: UnwrapRef<typeof import('./src/modules/releases/composables/useFlavours')['flavoursPresent']>
     readonly formatBytes: UnwrapRef<typeof import('./src/shared/utils/format/format')['formatBytes']>
+    readonly formatClock: UnwrapRef<typeof import('./src/shared/utils/format/format')['formatClock']>
     readonly formatCount: UnwrapRef<typeof import('./src/shared/utils/format/format')['formatCount']>
+    readonly formatDateTime: UnwrapRef<typeof import('./src/shared/utils/format/format')['formatDateTime']>
     readonly formatDuration: UnwrapRef<typeof import('./src/shared/utils/format/format')['formatDuration']>
     readonly formatPercent: UnwrapRef<typeof import('./src/shared/utils/format/format')['formatPercent']>
     readonly formatRelative: UnwrapRef<typeof import('./src/shared/utils/format/format')['formatRelative']>
@@ -641,6 +648,8 @@ declare module 'vue' {
     readonly onUnmounted: UnwrapRef<typeof import('vue')['onUnmounted']>
     readonly onUpdated: UnwrapRef<typeof import('vue')['onUpdated']>
     readonly onWatcherCleanup: UnwrapRef<typeof import('vue')['onWatcherCleanup']>
+    readonly paletteOverrides: UnwrapRef<typeof import('./src/shared/utils/theme/palette')['paletteOverrides']>
+    readonly paletteStylesheet: UnwrapRef<typeof import('./src/shared/utils/theme/palette')['paletteStylesheet']>
     readonly parseThemeSettings: UnwrapRef<typeof import('./src/shared/utils/theme/themeSettings')['parseThemeSettings']>
     readonly pausableWatch: UnwrapRef<typeof import('@vueuse/core')['pausableWatch']>
     readonly pluralRule: UnwrapRef<typeof import('./src/plugins/i18n.plugin')['pluralRule']>
@@ -664,6 +673,7 @@ declare module 'vue' {
     readonly renderBootstrapError: UnwrapRef<typeof import('./src/plugins/bootstrapError')['renderBootstrapError']>
     readonly requestFailed: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionActivity')['requestFailed']>
     readonly resolveComponent: UnwrapRef<typeof import('vue')['resolveComponent']>
+    readonly resolvePalette: UnwrapRef<typeof import('./src/shared/utils/theme/palette')['resolvePalette']>
     readonly setLocale: UnwrapRef<typeof import('./src/plugins/i18n.plugin')['setLocale']>
     readonly shallowReactive: UnwrapRef<typeof import('vue')['shallowReactive']>
     readonly shallowReadonly: UnwrapRef<typeof import('vue')['shallowReadonly']>
@@ -737,7 +747,7 @@ declare module 'vue' {
     readonly useColorMode: UnwrapRef<typeof import('@vueuse/core')['useColorMode']>
     readonly useConfirmDialog: UnwrapRef<typeof import('@vueuse/core')['useConfirmDialog']>
     readonly useContainerTransform: UnwrapRef<typeof import('./src/shared/composables/navigation/useContainerTransform')['useContainerTransform']>
-    readonly useCopy: UnwrapRef<typeof import('./src/modules/sessions/composables/useCopy')['useCopy']>
+    readonly useCopy: UnwrapRef<typeof import('./src/shared/composables/clipboard/useCopy')['useCopy']>
     readonly useCountdown: UnwrapRef<typeof import('@vueuse/core')['useCountdown']>
     readonly useCounter: UnwrapRef<typeof import('@vueuse/core')['useCounter']>
     readonly useCssModule: UnwrapRef<typeof import('vue')['useCssModule']>

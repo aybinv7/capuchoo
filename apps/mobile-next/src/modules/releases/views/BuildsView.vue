@@ -2,9 +2,15 @@
   <AppPage :title="t('tabs.builds')" :subtitle="app?.name" name="builds">
     <template v-if="app" #bottom>
       <M3Tabs v-model="view" variant="primary" :label="t('runs.views')">
-        <M3Tab value="runs" :label="t('runs.tab', { count: runs.runs.value.length })" />
         <M3Tab value="releases" :label="t('runs.releases')" />
+        <M3Tab value="runs" :label="t('runs.tab', { count: runs.runs.value.length })" />
       </M3Tabs>
+      <EnvironmentSwitch
+        v-if="view === 'releases' && list.flavours.value.length > 1"
+        :options="list.flavours.value"
+        :model-value="list.flavour.value"
+        @update:model-value="list.choose"
+      />
     </template>
 
     <NoAppState v-if="!app" :text="t('builds.empty')" />
@@ -36,45 +42,20 @@
       </div>
 
       <template v-else>
-        <div
-          v-if="list.flavours.value.length > 1"
-          class="flex gap-2 overflow-x-auto px-4 pt-3"
-          data-no-drawer-swipe
-        >
-          <M3Chip
-            v-for="key in list.flavours.value"
-            :key="key"
-            kind="filter"
-            :label="t(`environments.${key}`)"
-            :selected="list.flavour.value === key"
-            @update:selected="chosen = key"
-          />
-        </div>
-        <div v-if="list.natives.value.length > 0 || list.bundles.value.length > 0" class="pb-24">
-          <template v-if="list.natives.value.length > 0">
-            <SectionHeader :title="t('builds.native', { count: list.natives.value.length })" />
-            <M3List :label="t('builds.nativeLabel')">
+        <div v-if="list.days.value.length > 0" class="pb-24">
+          <section v-for="day in list.days.value" :key="day.key">
+            <SectionHeader :title="dayHeading(day.key, now, locale)" />
+            <M3List :label="dayHeading(day.key, now, locale)">
               <BuildRow
-                v-for="build in list.natives.value"
-                :key="build.id"
+                v-for="build in day.items"
+                :key="`${build.kind}:${build.id}`"
                 v-bind="rowOf(build)"
+                context="timeline"
                 clickable
                 @open="openBuild(build)"
               />
             </M3List>
-          </template>
-          <template v-if="list.bundles.value.length > 0">
-            <SectionHeader :title="t('builds.bundles', { count: list.bundles.value.length })" />
-            <M3List :label="t('builds.bundlesLabel')">
-              <BuildRow
-                v-for="build in list.bundles.value"
-                :key="build.id"
-                v-bind="rowOf(build)"
-                clickable
-                @open="openBuild(build)"
-              />
-            </M3List>
-          </template>
+          </section>
         </div>
         <ListSkeleton
           v-else-if="list.syncing.value || !list.loaded.value"
@@ -99,22 +80,22 @@ import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue
 import type { Router } from "framework7/types";
 import BuildRow from "@/shared/components/catalog/BuildRow.vue";
 import { useApiFailure } from "@/shared/composables/api/useApiFailure";
+import EnvironmentSwitch from "../components/EnvironmentSwitch.vue";
 import RunRow from "../components/RunRow.vue";
 import { useBuildList, type BuildItem } from "../composables/useBuildList";
 import { useRunList } from "../composables/useRunList";
-import type { FlavourKey } from "../composables/useFlavours";
+import { dayHeading } from "../utils/timeline";
 
 const props = defineProps<{ f7router: Router.Router }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const snackbar = useSnackbar();
 const failure = useApiFailure();
-const chosen = ref<FlavourKey | null>(null);
-const list = useBuildList(chosen);
+const list = useBuildList();
 const app = list.app;
 
 const runs = useRunList();
-const view = ref<"runs" | "releases">("runs");
+const view = ref<"runs" | "releases">("releases");
 const now = useNow({ interval: 30_000 });
 
 function rowOf(build: BuildItem) {

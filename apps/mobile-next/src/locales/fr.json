@@ -89,13 +89,8 @@
   "builds": {
     "empty": "Les builds de l'application choisie, groupés par dev, staging et prod, avec ce qui est déjà téléchargé ou installé.",
     "title": "Build",
-    "flavours": "Saveurs",
     "refresh": "Actualiser les builds",
     "loading": "Chargement des builds",
-    "native": "Natifs · {count}",
-    "nativeLabel": "Builds natifs",
-    "bundles": "À distance · {count}",
-    "bundlesLabel": "Bundles OTA",
     "none": {
       "headline": "Aucun build Android",
       "text": "Les builds envoyés avec capuchoo deploy apparaissent ici, par saveur."
@@ -120,7 +115,19 @@
     "servedByNone": "Aucun canal ne sert ce build pour l'instant.",
     "notes": "Notes de version",
     "fingerprints": "Empreintes",
-    "certificate": "Certificat de signature"
+    "certificate": "Certificat de signature",
+    "environment": "Environnement",
+    "kindShort": {
+      "native": "APK",
+      "bundle": "OTA"
+    },
+    "code": "Build {code}",
+    "liveOn": "En ligne sur {channels}",
+    "notLive": "Non distribué",
+    "unsignedNote": "Cet APK n’est pas signé. Android refuse d’installer une version release non signée : elle peut être téléchargée, pas installée.",
+    "sdkLevel": "API {level}",
+    "copy": "Copier {what}",
+    "details": "Détails"
   },
   "channels": {
     "empty": "Chaque canal de l'application choisie a sa propre page : ce qu'il sert, son déploiement et son historique.",
@@ -509,6 +516,15 @@
     "notifications": {
       "title": "Notifications",
       "summary": "Ce qui arrive sur ce téléphone en push"
+    },
+    "palette": {
+      "label": "Palette",
+      "note": "Expérimental : essayez d’autres apparences pour Capuchoo.",
+      "bench": "Bench",
+      "capuchoo": "Capuchoo",
+      "sage": "Sauge",
+      "harbor": "Port",
+      "plum": "Prune"
     }
   },
   "switcher": {

@@ -55,5 +55,10 @@ export function useBuildDetail(kind: BuildKind, id: string) {
     artefact.value ? servingChannels(artefact.value.row.channels) : [],
   );
 
-  return { app, artefact, channels, serving, loading: query.loading };
+  const servedBy = computed(() => {
+    const names = new Set(serving.value);
+    return channels.value.filter((channel) => names.has(channel.name));
+  });
+
+  return { app, artefact, channels, serving, servedBy, loading: query.loading };
 }

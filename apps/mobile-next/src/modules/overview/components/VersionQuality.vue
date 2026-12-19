@@ -21,6 +21,7 @@
           <M3LinearProgress
             class="w-full"
             :value="rate(row)"
+            :wavy="false"
             :label="t('overview.versions.rate', { version: row.version })"
           />
         </span>
