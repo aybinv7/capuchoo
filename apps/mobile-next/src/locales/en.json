@@ -598,7 +598,6 @@
     "recorded": "Recorded",
     "rail": {
       "follow": "Back to now",
-      "jump": "Tap to jump here",
       "openDetails": "Tap for details"
     },
     "kind": {
@@ -609,8 +608,8 @@
       "route": "Navigation"
     },
     "sheet": {
-      "close": "Close",
-      "playFromHere": "Play from here"
+      "playFromHere": "Play from here",
+      "actions": "Actions"
     },
     "copy": {
       "done": "{what} copied",
@@ -631,8 +630,10 @@
         "response": "Response",
         "selector": "Selector",
         "label": "Step",
-        "route": "Route"
-      }
+        "route": "Route",
+        "deviceId": "Device ID"
+      },
+      "deviceId": "Copy device ID"
     },
     "stack": {
       "title": "Stack",
@@ -675,7 +676,25 @@
       "key": "Key",
       "css": "CSS path"
     },
-    "factsWithNote": "Details, with the reporter's note"
+    "factsWithNote": "Details, with the reporter's note",
+    "fullscreen": {
+      "enter": "Fullscreen",
+      "exit": "Exit fullscreen"
+    },
+    "share": {
+      "session": "Share session",
+      "sessionTitle": "Session on {device}",
+      "moment": "Share",
+      "fallback": "Sharing is unavailable, copying instead"
+    },
+    "info": {
+      "live": "Live now",
+      "duration": "Length",
+      "errors": "Errors",
+      "deviceId": "Device ID",
+      "webview": "WebView",
+      "screen": "Screen"
+    }
   },
   "live": {
     "title": "Live",

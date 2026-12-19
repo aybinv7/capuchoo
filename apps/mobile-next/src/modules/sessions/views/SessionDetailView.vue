@@ -1,29 +1,5 @@
 <template>
-  <AppPage title="" name="session-detail" back>
-    <template #actions>
-      <template v-if="session?.device_uuid">
-        <M3IconButton :label="t('live.watch')" @click="openDevice('live')">
-          <i-ms-sensors-rounded :class="session.live ? 'text-live' : ''" />
-        </M3IconButton>
-        <M3IconButton
-          v-if="access.allows('tester')"
-          :label="t('live.assist')"
-          @click="openDevice('assist')"
-        >
-          <i-ms-support-agent-rounded />
-        </M3IconButton>
-      </template>
-      <M3IconButton
-        v-if="session"
-        :label="session.note ? t('replay.factsWithNote') : t('replay.facts')"
-        @click="infoOpen = true"
-      >
-        <M3Badge :hidden="!session.note">
-          <i-ms-info-outline-rounded />
-        </M3Badge>
-      </M3IconButton>
-    </template>
-
+  <AppPage title="" name="session-detail" back immersive>
     <div class="replay-layout flex min-h-0 flex-1 flex-col gap-1">
       <ReplayStage
         ref="stageView"
@@ -35,7 +11,34 @@
         :has-screen="playback.hasScreen.value"
         :loaded="playback.loaded.value"
         :total="playback.total.value"
-      />
+      >
+        <ReplayControls
+          :fullscreen="fullscreen"
+          @back="f7router.back()"
+          @fullscreen="(on: boolean) => (fullscreen = on)"
+        >
+          <template #actions>
+            <M3IconButton
+              v-if="session"
+              variant="tonal"
+              :label="t('replay.share.session')"
+              @click="shareSession"
+            >
+              <i-ms-share-outline-rounded />
+            </M3IconButton>
+            <M3IconButton
+              v-if="session"
+              variant="tonal"
+              :label="session.note ? t('replay.factsWithNote') : t('replay.facts')"
+              @click="infoOpen = true"
+            >
+              <M3Badge :hidden="!session.note">
+                <i-ms-info-outline-rounded />
+              </M3Badge>
+            </M3IconButton>
+          </template>
+        </ReplayControls>
+      </ReplayStage>
       <PlaybackBar
         :time="player.time.value"
         :duration="playback.duration.value"
@@ -56,11 +59,11 @@
         {{ playback.loaded.value > 0 ? t("replay.partial") : playback.error.value }}
       </p>
       <StepRail
+        v-show="!fullscreen"
         class="shrink-0"
         :items="activity.items.value"
         :current="activity.current.value"
         :playing="player.playing.value"
-        @seek="(at: number) => player.seek(Math.max(0, at - LEAD_IN_MS))"
         @open="(item: ActivityItem) => (opened = item)"
       />
     </div>
@@ -69,6 +72,7 @@
       :item="opened"
       :version="session?.version_name ?? ''"
       :symbolicate="sourceMaps.symbolicate"
+      :link="linkAt"
       @close="opened = null"
       @play="playFrom"
     />
@@ -77,7 +81,9 @@
       v-model:open="infoOpen"
       :title="title"
       :session="session"
-      :recorded="recorded"
+      :can-assist="access.allows('tester')"
+      @share="shareSession"
+      @device="openDevice"
     />
   </AppPage>
 </template>
@@ -90,12 +96,16 @@ import { formatBytes, formatRelative } from "@/shared/utils/format/format";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
 import ActivitySheet from "../components/ActivitySheet.vue";
 import PlaybackBar from "../components/PlaybackBar.vue";
+import ReplayControls from "../components/ReplayControls.vue";
 import ReplayStage from "../components/ReplayStage.vue";
 import SessionInfoSheet from "../components/SessionInfoSheet.vue";
 import StepRail from "../components/StepRail.vue";
 import { useSessionActivity, type ActivityItem } from "../composables/useSessionActivity";
 import { useSessionPlayback } from "../composables/useSessionPlayback";
+import { useReplayFullscreen } from "../composables/useReplayFullscreen";
+import { useShare } from "../composables/useShare";
 import { useSourceMaps } from "../composables/useSourceMaps";
+import { sessionLink } from "../utils/activityText";
 
 const LEAD_IN_MS = 1500;
 
@@ -118,16 +128,38 @@ const activity = useSessionActivity(playback.lanes, playback.origin, player.time
 const session = computed(() => playback.detail.value?.session ?? null);
 const opened = shallowRef<ActivityItem | null>(null);
 const infoOpen = ref(false);
+const fullscreen = useReplayFullscreen();
+const { share } = useShare();
+
+const server = computed(() => {
+  const workspace = app.value;
+  const credentials = workspace ? credentialsOf(workspace.accountId) : null;
+  return workspace && credentials ? { credentials, appId: workspace.id } : null;
+});
 
 const sourceMaps = useSourceMaps(
   computed(() => {
-    const current = session.value;
-    const workspace = app.value;
-    const credentials = workspace ? credentialsOf(workspace.accountId) : null;
-    if (!current?.version_name || !workspace || !credentials) return null;
-    return { credentials, appId: workspace.id, version: current.version_name };
+    const version = session.value?.version_name;
+    return version && server.value ? { ...server.value, version } : null;
   }),
 );
+
+function linkAt(ms?: number): string | undefined {
+  const current = session.value;
+  if (!current || !server.value) return undefined;
+  return sessionLink(server.value.credentials.endpoint, server.value.appId, current.id, ms);
+}
+
+function shareSession(): void {
+  const current = session.value;
+  if (!current) return;
+  const version = current.version_name ? ` · v${current.version_name}` : "";
+  void share({
+    title: t("replay.share.sessionTitle", { device: title.value }),
+    text: `${title.value}${version} · ${recorded.value}`,
+    url: linkAt(player.time.value),
+  });
+}
 
 const title = computed(() => {
   const device = session.value?.device as { model?: unknown } | null | undefined;
@@ -157,6 +189,7 @@ function openDevice(kind: "live" | "assist"): void {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  padding-top: 0;
   padding-bottom: calc(var(--app-bottom-inset) + 8px);
 }
 </style>

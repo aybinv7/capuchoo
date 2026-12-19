@@ -1,30 +1,30 @@
 <template>
-  <div
-    ref="stage"
-    class="replay-stage relative flex w-full items-center justify-center overflow-hidden bg-surface-container-low"
-  >
-    <div
-      v-show="props.state === 'ready' && !backgrounded"
-      dir="ltr"
-      class="replay-stage__frame relative overflow-hidden rounded-xl bg-surface shadow-3"
-      :style="frame"
-    >
-      <div ref="root" class="replay-stage__root absolute inset-0" />
-    </div>
+  <div class="replay-stage relative flex w-full flex-col overflow-hidden bg-surface-container-low">
+    <div ref="stage" class="flex min-h-0 flex-1 items-center justify-center">
+      <div
+        v-show="props.state === 'ready' && !backgrounded"
+        dir="ltr"
+        class="replay-stage__frame relative overflow-hidden rounded-xl bg-surface shadow-3"
+        :style="frame"
+      >
+        <div ref="root" class="replay-stage__root absolute inset-0" />
+      </div>
 
-    <div v-if="message" class="flex max-w-72 flex-col items-center gap-3 px-6 text-center">
-      <M3LoadingIndicator v-if="message.loading" :label="message.title" />
-      <component
-        :is="message.icon"
-        v-else
-        class="size-8 text-on-surface-variant"
-        aria-hidden="true"
-      />
-      <span class="type-title-small text-on-surface">{{ message.title }}</span>
-      <span v-if="message.text" class="type-body-small text-on-surface-variant">{{
-        message.text
-      }}</span>
+      <div v-if="message" class="flex max-w-72 flex-col items-center gap-3 px-6 text-center">
+        <M3LoadingIndicator v-if="message.loading" :label="message.title" />
+        <component
+          :is="message.icon"
+          v-else
+          class="size-8 text-on-surface-variant"
+          aria-hidden="true"
+        />
+        <span class="type-title-small text-on-surface">{{ message.title }}</span>
+        <span v-if="message.text" class="type-body-small text-on-surface-variant">{{
+          message.text
+        }}</span>
+      </div>
     </div>
+    <slot />
   </div>
 </template>
 
@@ -37,8 +37,10 @@ import BrokenIcon from "~icons/material-symbols/warning-outline-rounded";
 import type { PlaybackPhase } from "../composables/useSessionPlayback";
 
 /**
- * The recorded screen, scaled to fit whatever height the screen leaves it, or why there is none: loading, never recorded, the app was
- * behind the lock screen, or the player failed. `root` and `stage` are what the player drives.
+ * The recorded screen, scaled to fit whatever room the page leaves it, or why there is none:
+ * loading, never recorded, the app was behind the lock screen, or the player failed. It runs under
+ * the status bar; `stage` - the box the player measures - starts below it, so the frame never does.
+ * The default slot draws over the whole of it.
  */
 const props = defineProps<{
   state: ReplayerState;
@@ -116,7 +118,8 @@ const message = computed<Message | null>(() => {
 
 <style scoped>
 .replay-stage {
-  min-height: 160px;
+  min-height: 200px;
+  padding-top: env(safe-area-inset-top);
 }
 .replay-stage__root :deep(.replayer-wrapper) {
   transform: scale(var(--replay-scale, 1));

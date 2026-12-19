@@ -598,7 +598,6 @@
     "recorded": "Enregistrée",
     "rail": {
       "follow": "Revenir au direct",
-      "jump": "Toucher pour aller ici",
       "openDetails": "Toucher pour les détails"
     },
     "kind": {
@@ -609,8 +608,8 @@
       "route": "Navigation"
     },
     "sheet": {
-      "close": "Fermer",
-      "playFromHere": "Lire à partir d'ici"
+      "playFromHere": "Lire à partir d'ici",
+      "actions": "Actions"
     },
     "copy": {
       "done": "{what} copié",
@@ -631,8 +630,10 @@
         "response": "Réponse",
         "selector": "Sélecteur",
         "label": "Étape",
-        "route": "Route"
-      }
+        "route": "Route",
+        "deviceId": "ID de l'appareil"
+      },
+      "deviceId": "Copier l'ID de l'appareil"
     },
     "stack": {
       "title": "Pile d'appels",
@@ -675,7 +676,25 @@
       "key": "Touche",
       "css": "Chemin CSS"
     },
-    "factsWithNote": "Détails, avec la note du rapporteur"
+    "factsWithNote": "Détails, avec la note du rapporteur",
+    "fullscreen": {
+      "enter": "Plein écran",
+      "exit": "Quitter le plein écran"
+    },
+    "share": {
+      "session": "Partager la session",
+      "sessionTitle": "Session sur {device}",
+      "moment": "Partager",
+      "fallback": "Partage indisponible, copie à la place"
+    },
+    "info": {
+      "live": "En direct",
+      "duration": "Durée",
+      "errors": "Erreurs",
+      "deviceId": "ID de l'appareil",
+      "webview": "WebView",
+      "screen": "Écran"
+    }
   },
   "live": {
     "title": "En direct",

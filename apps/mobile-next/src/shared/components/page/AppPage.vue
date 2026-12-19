@@ -1,6 +1,7 @@
 <template>
   <F7Page ref="page" :name="props.name" class="app-page" @page:beforeout="leave">
     <M3TopAppBar
+      v-if="!props.immersive"
       :title="props.title"
       :subtitle="props.subtitle"
       :variant="props.variant ?? (props.back ? 'small' : 'medium')"
@@ -54,6 +55,9 @@ import { inboxBadge } from "@/shared/inbox/inboxBadge";
  * hides the navigation bar for as long as it is mounted. While a local role override is active,
  * every bar carries the marker that says so.
  *
+ * An `immersive` page has no bar at all: its content runs under the status bar and brings its own
+ * way back, for a screen whose subject is a picture - the session replay.
+ *
  * Slots: `actions` (trailing icon buttons), `bottom` (tabs or a filter pinned under the bar),
  * default (the content), `fab`, `fixed` (anything else outside the scroller).
  *
@@ -67,6 +71,7 @@ const props = defineProps<{
   subtitle?: string;
   variant?: "small" | "medium" | "large";
   back?: boolean;
+  immersive?: boolean;
   name?: string;
   scrollBehavior?: ScrollBehaviorConfig["topAppBar"];
 }>();

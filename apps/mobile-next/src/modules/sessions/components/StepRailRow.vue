@@ -22,7 +22,7 @@
     <span class="flex min-w-0 flex-1 flex-col text-start">
       <span
         :class="
-          props.current ? 'type-title-small line-clamp-2 break-words' : 'type-body-medium truncate'
+          props.current ? 'type-title-medium line-clamp-2 break-words' : 'type-body-large truncate'
         "
         :dir="props.item.kind === 'step' ? undefined : 'ltr'"
       >
@@ -30,7 +30,7 @@
       </span>
       <span
         v-if="props.current && props.item.detail"
-        class="type-body-small mono truncate opacity-80"
+        class="type-body-medium mono truncate opacity-80"
         dir="ltr"
       >
         {{ props.item.detail }}
@@ -53,8 +53,8 @@ import type { ActivityItem } from "../composables/useSessionActivity";
 import { ACTIVITY_CURRENT, ACTIVITY_ICONS, ACTIVITY_TONES } from "./activityKinds";
 
 /**
- * One moment on the step dial. The playhead's row opens up - its kind's surface, a second line, a
- * chevron that says a tap shows more - and the rest turn away with their distance from the middle.
+ * One moment on the step dial, and a tap target for its details. The playhead's row opens up - its
+ * kind's surface, a second line - and the rest turn away with their distance from the middle.
  */
 const props = defineProps<{
   item: ActivityItem;
@@ -67,10 +67,7 @@ const emit = defineEmits<{ activate: [] }>();
 const { t } = useI18n();
 
 const label = computed(
-  () =>
-    `${props.item.title}, ${formatDuration(props.item.at)}. ${
-      props.current ? t("replay.rail.openDetails") : t("replay.rail.jump")
-    }`,
+  () => `${props.item.title}, ${formatDuration(props.item.at)}. ${t("replay.rail.openDetails")}`,
 );
 </script>
 
@@ -78,10 +75,10 @@ const label = computed(
 .step-row {
   display: flex;
   width: 100%;
-  min-height: 44px;
+  min-height: 52px;
   align-items: center;
-  gap: 12px;
-  padding: 6px 16px;
+  gap: 14px;
+  padding: 8px 16px;
   opacity: max(0.36, calc(1 - var(--step-distance) * 0.2));
   transition:
     opacity var(--md-sys-motion-spring-fast-effects-duration)
@@ -93,6 +90,7 @@ const label = computed(
 }
 .step-row--current {
   opacity: 1;
+  min-height: 64px;
   padding-block: 12px;
 }
 /*
@@ -108,16 +106,16 @@ const label = computed(
 }
 @keyframes step-dial {
   0% {
-    opacity: 0.2;
-    transform: rotateX(-58deg) scale(0.84);
+    opacity: 0.3;
+    transform: rotateX(-38deg) scale(0.92);
   }
   50% {
     opacity: 1;
     transform: none;
   }
   100% {
-    opacity: 0.2;
-    transform: rotateX(58deg) scale(0.84);
+    opacity: 0.3;
+    transform: rotateX(38deg) scale(0.92);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -133,14 +131,14 @@ const label = computed(
 }
 .step-row__badge {
   display: flex;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
 }
 .step-row__badge :deep(svg) {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
 }
 </style>

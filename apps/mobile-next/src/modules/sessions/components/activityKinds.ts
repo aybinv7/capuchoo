@@ -1,3 +1,4 @@
+import type { MaterialShapeName } from "@cavulsqa/m3e";
 import { markRaw, type Component } from "vue";
 import StepIcon from "~icons/material-symbols/touch-app-outline-rounded";
 import ErrorIcon from "~icons/material-symbols/error-outline-rounded";
@@ -31,4 +32,13 @@ export const ACTIVITY_CURRENT: Record<ActivityKind, string> = {
   warning: "bg-warning-container text-on-warning-container",
   request: "bg-rec-container text-on-rec-container",
   route: "bg-surface-container-highest text-on-surface",
+};
+
+/** The kind's shape on the detail sheet: a failure bursts, a step and a route stay calm. */
+export const ACTIVITY_SHAPES: Record<ActivityKind, MaterialShapeName> = {
+  step: "cookie9Sided",
+  error: "burst",
+  warning: "softBurst",
+  request: "cookie4Sided",
+  route: "circle",
 };

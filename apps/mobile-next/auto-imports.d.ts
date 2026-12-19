@@ -168,6 +168,7 @@ declare global {
   const useActionSheet: typeof import('@cavulsqa/m3e-vue').useActionSheet
   const useActiveElement: typeof import('@vueuse/core').useActiveElement
   const useActiveTab: typeof import('./src/shared/composables/navigation/useActiveTab').useActiveTab
+  const useActivityActions: typeof import('./src/modules/sessions/composables/useActivityActions').useActivityActions
   const useAndroidBackButton: typeof import('./src/plugins/capacitor/useAndroidBackButton').useAndroidBackButton
   const useAnimate: typeof import('@vueuse/core').useAnimate
   const useApiFailure: typeof import('./src/shared/composables/api/useApiFailure').useApiFailure
@@ -319,6 +320,7 @@ declare global {
   const useReducedMotion: typeof import('@cavulsqa/m3e-vue').useReducedMotion
   const useRefHistory: typeof import('@vueuse/core').useRefHistory
   const useReleaseCatalog: typeof import('./src/modules/releases/composables/useReleaseCatalog').useReleaseCatalog
+  const useReplayFullscreen: typeof import('./src/modules/sessions/composables/useReplayFullscreen').useReplayFullscreen
   const useResizeObserver: typeof import('@vueuse/core').useResizeObserver
   const useRoleSwitch: typeof import('./src/modules/settings/composables/useRoleSwitch').useRoleSwitch
   const useSSRWidth: typeof import('@vueuse/core').useSSRWidth
@@ -331,7 +333,7 @@ declare global {
   const useSessionList: typeof import('./src/modules/sessions/composables/useSessionList').useSessionList
   const useSessionPlayback: typeof import('./src/modules/sessions/composables/useSessionPlayback').useSessionPlayback
   const useSessionStorage: typeof import('@vueuse/core').useSessionStorage
-  const useShare: typeof import('@vueuse/core').useShare
+  const useShare: typeof import('./src/modules/sessions/composables/useShare').useShare
   const useSignIn: typeof import('./src/modules/accounts/composables/useSignIn').useSignIn
   const useSlots: typeof import('vue').useSlots
   const useSnackbar: typeof import('@cavulsqa/m3e-vue').useSnackbar
@@ -472,11 +474,17 @@ declare global {
   export type { ReleaseCatalog } from './src/modules/releases/composables/useReleaseCatalog'
   import('./src/modules/releases/composables/useReleaseCatalog')
   // @ts-ignore
+  export type { ActivityAction } from './src/modules/sessions/composables/useActivityActions'
+  import('./src/modules/sessions/composables/useActivityActions')
+  // @ts-ignore
   export type { ActivitySource, ActivityKind, ActivityItem } from './src/modules/sessions/composables/useSessionActivity'
   import('./src/modules/sessions/composables/useSessionActivity')
   // @ts-ignore
   export type { PlaybackPhase } from './src/modules/sessions/composables/useSessionPlayback'
   import('./src/modules/sessions/composables/useSessionPlayback')
+  // @ts-ignore
+  export type { ShareContent } from './src/modules/sessions/composables/useShare'
+  import('./src/modules/sessions/composables/useShare')
   // @ts-ignore
   export type { SymbolicationState, Symbolicated } from './src/modules/sessions/composables/useSourceMaps'
   import('./src/modules/sessions/composables/useSourceMaps')
@@ -649,6 +657,7 @@ declare module 'vue' {
     readonly useActionSheet: UnwrapRef<typeof import('@cavulsqa/m3e-vue')['useActionSheet']>
     readonly useActiveElement: UnwrapRef<typeof import('@vueuse/core')['useActiveElement']>
     readonly useActiveTab: UnwrapRef<typeof import('./src/shared/composables/navigation/useActiveTab')['useActiveTab']>
+    readonly useActivityActions: UnwrapRef<typeof import('./src/modules/sessions/composables/useActivityActions')['useActivityActions']>
     readonly useAndroidBackButton: UnwrapRef<typeof import('./src/plugins/capacitor/useAndroidBackButton')['useAndroidBackButton']>
     readonly useAnimate: UnwrapRef<typeof import('@vueuse/core')['useAnimate']>
     readonly useApiFailure: UnwrapRef<typeof import('./src/shared/composables/api/useApiFailure')['useApiFailure']>
@@ -800,6 +809,7 @@ declare module 'vue' {
     readonly useReducedMotion: UnwrapRef<typeof import('@cavulsqa/m3e-vue')['useReducedMotion']>
     readonly useRefHistory: UnwrapRef<typeof import('@vueuse/core')['useRefHistory']>
     readonly useReleaseCatalog: UnwrapRef<typeof import('./src/modules/releases/composables/useReleaseCatalog')['useReleaseCatalog']>
+    readonly useReplayFullscreen: UnwrapRef<typeof import('./src/modules/sessions/composables/useReplayFullscreen')['useReplayFullscreen']>
     readonly useResizeObserver: UnwrapRef<typeof import('@vueuse/core')['useResizeObserver']>
     readonly useRoleSwitch: UnwrapRef<typeof import('./src/modules/settings/composables/useRoleSwitch')['useRoleSwitch']>
     readonly useSSRWidth: UnwrapRef<typeof import('@vueuse/core')['useSSRWidth']>
@@ -812,7 +822,7 @@ declare module 'vue' {
     readonly useSessionList: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionList')['useSessionList']>
     readonly useSessionPlayback: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionPlayback')['useSessionPlayback']>
     readonly useSessionStorage: UnwrapRef<typeof import('@vueuse/core')['useSessionStorage']>
-    readonly useShare: UnwrapRef<typeof import('@vueuse/core')['useShare']>
+    readonly useShare: UnwrapRef<typeof import('./src/modules/sessions/composables/useShare')['useShare']>
     readonly useSignIn: UnwrapRef<typeof import('./src/modules/accounts/composables/useSignIn')['useSignIn']>
     readonly useSlots: UnwrapRef<typeof import('vue')['useSlots']>
     readonly useSnackbar: UnwrapRef<typeof import('@cavulsqa/m3e-vue')['useSnackbar']>

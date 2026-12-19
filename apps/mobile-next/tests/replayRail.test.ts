@@ -2,7 +2,12 @@ import type { StepTarget } from "@capuchoo/core";
 import type { NetworkLaneEntry, ResolvedFrame } from "@capuchoo/replay";
 import { describe, expect, test } from "vite-plus/test";
 import { centredOffset } from "../src/modules/sessions/composables/useRailFollow.js";
-import { bestLocator, curlCommand, stackText } from "../src/modules/sessions/utils/activityText.js";
+import {
+  bestLocator,
+  curlCommand,
+  sessionLink,
+  stackText,
+} from "../src/modules/sessions/utils/activityText.js";
 
 const target = (overrides: Partial<StepTarget> = {}): StepTarget => ({
   tag: "button",
@@ -100,6 +105,20 @@ describe("what a detail sheet copies", () => {
         "    at r (https://localhost/assets/vendor.js:3:4)",
         "    at native",
       ].join("\n"),
+    );
+  });
+});
+
+describe("what a session shares", () => {
+  test("links the dashboard's own player, at the moment when there is one", () => {
+    expect(sessionLink("https://capuchoo.test/", "app 1", "rec-9")).toBe(
+      "https://capuchoo.test/apps/app%201/recordings/rec-9",
+    );
+    expect(sessionLink("https://capuchoo.test", "a", "r", 12_345.6)).toBe(
+      "https://capuchoo.test/apps/a/recordings/r?t=12346",
+    );
+    expect(sessionLink("https://capuchoo.test", "a", "r", 0)).toBe(
+      "https://capuchoo.test/apps/a/recordings/r",
     );
   });
 });

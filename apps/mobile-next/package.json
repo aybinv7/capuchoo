@@ -21,6 +21,7 @@
     "@capacitor/keyboard": "^8.0.0",
     "@capacitor/preferences": "catalog:",
     "@capacitor/push-notifications": "catalog:",
+    "@capacitor/share": "catalog:",
     "@capacitor/splash-screen": "^8.0.0",
     "@capacitor/status-bar": "^8.0.0",
     "@capgo/capacitor-updater": "catalog:",
