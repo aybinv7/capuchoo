@@ -11,9 +11,7 @@
       </M3IconButton>
     </template>
 
-    <div v-if="!detail.loaded.value" class="flex justify-center py-16">
-      <M3LoadingIndicator :label="t('errors.loading')" />
-    </div>
+    <DetailSkeleton v-if="!detail.loaded.value" :label="t('errors.loading')" />
     <EmptyState
       v-else-if="!issue"
       shape="square"
@@ -73,9 +71,11 @@
           "
         />
       </M3List>
-      <div v-else-if="detail.loadingSessions.value" class="flex justify-center py-8">
-        <M3LoadingIndicator :label="t('errors.loading')" />
-      </div>
+      <ListSkeleton
+        v-else-if="detail.loadingSessions.value"
+        :label="t('errors.loading')"
+        :rows="3"
+      />
       <div v-else-if="detail.sessionsError.value" class="flex flex-col items-start gap-2 px-6">
         <p class="type-body-medium m-0 text-on-surface-variant">{{ detail.sessionsError.value }}</p>
         <M3Button variant="tonal" @click="detail.reload">{{ t("errors.retry") }}</M3Button>
@@ -88,6 +88,8 @@
 </template>
 
 <script setup lang="ts">
+import ListSkeleton from "@/shared/components/skeleton/ListSkeleton.vue";
+import DetailSkeleton from "@/shared/components/skeleton/DetailSkeleton.vue";
 import type { Router } from "framework7/types";
 import StatTile from "@/shared/components/catalog/StatTile.vue";
 import { formatCount, formatRelative } from "@/shared/utils/format/format";

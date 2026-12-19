@@ -12,9 +12,7 @@
     <template v-else>
       <BrandPullToRefresh :refresh="overview.refresh" :label="t('overview.refresh')" />
 
-      <div v-if="!overview.loaded.value" class="flex justify-center py-16">
-        <M3LoadingIndicator :label="t('overview.loading')" />
-      </div>
+      <DetailSkeleton v-if="!overview.loaded.value" :label="t('overview.loading')" />
       <div v-else class="flex flex-col gap-2 pb-24">
         <template v-if="delivery || recording">
           <SectionHeader
@@ -155,6 +153,7 @@
 </template>
 
 <script setup lang="ts">
+import DetailSkeleton from "@/shared/components/skeleton/DetailSkeleton.vue";
 import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue";
 import { useAccess } from "@/shared/access/useAccess";
 import StatTile from "@/shared/components/catalog/StatTile.vue";

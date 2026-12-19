@@ -21,9 +21,10 @@
             @open="props.f7router.navigate(`/builds/runs/${$event}/`)"
           />
         </M3List>
-        <div v-else-if="list.syncing.value || !runs.loaded.value" class="flex justify-center py-16">
-          <M3LoadingIndicator :label="t('builds.loading')" />
-        </div>
+        <ListSkeleton
+          v-else-if="list.syncing.value || !runs.loaded.value"
+          :label="t('builds.loading')"
+        />
         <EmptyState
           v-else
           shape="clover4Leaf"
@@ -75,9 +76,10 @@
             </M3List>
           </template>
         </div>
-        <div v-else-if="list.syncing.value || !list.loaded.value" class="flex justify-center py-16">
-          <M3LoadingIndicator :label="t('builds.loading')" />
-        </div>
+        <ListSkeleton
+          v-else-if="list.syncing.value || !list.loaded.value"
+          :label="t('builds.loading')"
+        />
         <EmptyState
           v-else
           shape="cookie6Sided"
@@ -92,6 +94,7 @@
 </template>
 
 <script setup lang="ts">
+import ListSkeleton from "@/shared/components/skeleton/ListSkeleton.vue";
 import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue";
 import type { Router } from "framework7/types";
 import BuildRow from "@/shared/components/catalog/BuildRow.vue";

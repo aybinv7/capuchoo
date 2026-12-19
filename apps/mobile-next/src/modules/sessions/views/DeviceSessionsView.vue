@@ -20,7 +20,10 @@
         @open="props.f7router.navigate(`/sessions/${session.id}/`)"
       />
     </M3List>
-    <SessionListSkeleton v-else-if="!sessions.loaded.value || sessions.loading.value" />
+    <ListSkeleton
+      v-else-if="!sessions.loaded.value || sessions.loading.value"
+      :label="t('sessions.loading')"
+    />
     <EmptyState
       v-else
       shape="flower"
@@ -37,7 +40,7 @@ import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue
 import type { Router } from "framework7/types";
 import SessionRow from "@/shared/components/sessions/SessionRow.vue";
 import { useDeviceSessions } from "@/shared/insights/useDeviceSessions";
-import SessionListSkeleton from "../components/SessionListSkeleton.vue";
+import ListSkeleton from "@/shared/components/skeleton/ListSkeleton.vue";
 
 /**
  * Every session of one phone, pushed from its device page: the Sessions list narrowed to that

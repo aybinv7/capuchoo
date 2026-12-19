@@ -66,6 +66,7 @@
 import { START_TAB, tabs } from "@/app/tabs";
 import { initCapacitor } from "@/plugins/capacitor";
 import { framework7Parameters } from "@/plugins/framework7.plugin";
+import { warmRoutes } from "@/shared/utils/lazyRoute";
 import AppDrawer from "@/shell/components/AppDrawer.vue";
 import BottomBar from "@/shell/components/BottomBar.vue";
 import LaunchSplash from "@/shell/components/LaunchSplash.vue";
@@ -154,7 +155,7 @@ onMounted(() => {
     try {
       await initCapacitor(instance);
     } finally {
-      void launch.play(instance, reducedMotion.value);
+      void launch.play(instance, reducedMotion.value).then(warmRoutes);
     }
   });
 });

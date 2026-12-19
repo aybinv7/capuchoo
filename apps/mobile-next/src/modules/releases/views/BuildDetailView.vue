@@ -116,9 +116,7 @@
         </dl>
       </section>
     </div>
-    <div v-else-if="detail.loading.value" class="flex justify-center py-16">
-      <M3LoadingIndicator :label="t('builds.loading')" />
-    </div>
+    <DetailSkeleton v-else-if="detail.loading.value" :label="t('builds.loading')" />
     <EmptyState v-else :headline="t('builds.gone.headline')" :text="t('builds.gone.text')">
       <template #icon><i-ms-search-off-rounded class="size-10" /></template>
     </EmptyState>
@@ -146,6 +144,7 @@
 </template>
 
 <script setup lang="ts">
+import DetailSkeleton from "@/shared/components/skeleton/DetailSkeleton.vue";
 import type { Router } from "framework7/types";
 import type { Channel } from "@/domains/catalog/catalog.repository";
 import { useAccess } from "@/shared/access/useAccess";

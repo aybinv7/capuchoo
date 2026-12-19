@@ -93,9 +93,7 @@
         <RunSteps :events="document.events" />
       </section>
 
-      <div v-if="!document && detail.loading.value" class="flex justify-center py-8">
-        <M3LoadingIndicator :label="t('runs.loading')" />
-      </div>
+      <ListSkeleton v-if="!document && detail.loading.value" :label="t('runs.loading')" :rows="3" />
 
       <M3List v-if="run.pipeline_url || run.bundle_id || run.native_id" variant="segmented">
         <M3ListItem
@@ -129,6 +127,7 @@
 </template>
 
 <script setup lang="ts">
+import ListSkeleton from "@/shared/components/skeleton/ListSkeleton.vue";
 import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue";
 import type { Router } from "framework7/types";
 import EnvironmentTag from "@/shared/components/catalog/EnvironmentTag.vue";

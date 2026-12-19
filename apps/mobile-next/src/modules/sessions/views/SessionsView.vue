@@ -25,7 +25,10 @@
           @open="f7router.navigate(`/sessions/${session.id}/`)"
         />
       </M3List>
-      <SessionListSkeleton v-else-if="!list.loaded.value || list.syncing.value" />
+      <ListSkeleton
+        v-else-if="!list.loaded.value || list.syncing.value"
+        :label="t('sessions.loading')"
+      />
       <EmptyState
         v-else-if="list.refined.value"
         shape="flower"
@@ -53,7 +56,7 @@
 import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue";
 import type { Router } from "framework7/types";
 import SessionRow from "@/shared/components/sessions/SessionRow.vue";
-import SessionListSkeleton from "../components/SessionListSkeleton.vue";
+import ListSkeleton from "@/shared/components/skeleton/ListSkeleton.vue";
 import SessionRefine from "../components/SessionRefine.vue";
 import { useSessionList } from "../composables/useSessionList";
 

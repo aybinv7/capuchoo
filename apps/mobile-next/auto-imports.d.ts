@@ -410,6 +410,7 @@ declare global {
   const useWindowScroll: typeof import('@vueuse/core').useWindowScroll
   const useWindowSize: typeof import('@vueuse/core').useWindowSize
   const utils: typeof import('framework7/lite').utils
+  const warmRoutes: typeof import('./src/shared/utils/lazyRoute').warmRoutes
   const watch: typeof import('vue').watch
   const watchArray: typeof import('@vueuse/core').watchArray
   const watchAtMost: typeof import('@vueuse/core').watchAtMost
@@ -425,6 +426,7 @@ declare global {
   const watchThrottled: typeof import('@vueuse/core').watchThrottled
   const watchTriggerable: typeof import('@vueuse/core').watchTriggerable
   const watchWithFilter: typeof import('@vueuse/core').watchWithFilter
+  const whenFirstPageReady: typeof import('./src/plugins/capacitor/useSplashScreen').whenFirstPageReady
   const whenever: typeof import('@vueuse/core').whenever
   const windowAround: typeof import('./src/modules/sessions/composables/useRailWindow').windowAround
 }
@@ -596,6 +598,7 @@ declare module 'vue' {
     readonly getDevice: UnwrapRef<typeof import('framework7/lite')['getDevice']>
     readonly getFramework7AutoImports: UnwrapRef<typeof import('./src/shared/utils/resolvers/resolvers')['getFramework7AutoImports']>
     readonly h: UnwrapRef<typeof import('vue')['h']>
+    readonly hideSplashScreen: UnwrapRef<typeof import('./src/plugins/capacitor/useSplashScreen')['hideSplashScreen']>
     readonly i18n: UnwrapRef<typeof import('./src/plugins/i18n.plugin')['i18n']>
     readonly ignorableWatch: UnwrapRef<typeof import('@vueuse/core')['ignorableWatch']>
     readonly indexAt: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionActivity')['indexAt']>
@@ -925,6 +928,7 @@ declare module 'vue' {
     readonly useWindowScroll: UnwrapRef<typeof import('@vueuse/core')['useWindowScroll']>
     readonly useWindowSize: UnwrapRef<typeof import('@vueuse/core')['useWindowSize']>
     readonly utils: UnwrapRef<typeof import('framework7/lite')['utils']>
+    readonly warmRoutes: UnwrapRef<typeof import('./src/shared/utils/lazyRoute')['warmRoutes']>
     readonly watch: UnwrapRef<typeof import('vue')['watch']>
     readonly watchArray: UnwrapRef<typeof import('@vueuse/core')['watchArray']>
     readonly watchAtMost: UnwrapRef<typeof import('@vueuse/core')['watchAtMost']>
@@ -940,6 +944,7 @@ declare module 'vue' {
     readonly watchThrottled: UnwrapRef<typeof import('@vueuse/core')['watchThrottled']>
     readonly watchTriggerable: UnwrapRef<typeof import('@vueuse/core')['watchTriggerable']>
     readonly watchWithFilter: UnwrapRef<typeof import('@vueuse/core')['watchWithFilter']>
+    readonly whenFirstPageReady: UnwrapRef<typeof import('./src/plugins/capacitor/useSplashScreen')['whenFirstPageReady']>
     readonly whenever: UnwrapRef<typeof import('@vueuse/core')['whenever']>
     readonly windowAround: UnwrapRef<typeof import('./src/modules/sessions/composables/useRailWindow')['windowAround']>
   }

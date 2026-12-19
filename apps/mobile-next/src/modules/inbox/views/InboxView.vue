@@ -33,9 +33,10 @@
         </M3List>
       </template>
     </div>
-    <div v-else-if="inbox.loading.value || inbox.syncing.value" class="flex justify-center py-16">
-      <M3LoadingIndicator :label="t('inbox.loading')" />
-    </div>
+    <ListSkeleton
+      v-else-if="inbox.loading.value || inbox.syncing.value"
+      :label="t('inbox.loading')"
+    />
     <EmptyState
       v-else
       shape="softBurst"
@@ -48,6 +49,7 @@
 </template>
 
 <script setup lang="ts">
+import ListSkeleton from "@/shared/components/skeleton/ListSkeleton.vue";
 import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue";
 import type { Router } from "framework7/types";
 import InboxRow from "../components/InboxRow.vue";

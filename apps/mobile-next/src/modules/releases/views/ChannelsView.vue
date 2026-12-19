@@ -18,12 +18,10 @@
           </div>
         </template>
       </div>
-      <div
+      <ListSkeleton
         v-else-if="releases.syncing.value || !releases.loaded.value"
-        class="flex justify-center py-16"
-      >
-        <M3LoadingIndicator :label="t('channels.loading')" />
-      </div>
+        :label="t('channels.loading')"
+      />
       <EmptyState
         v-else
         shape="cookie6Sided"
@@ -37,6 +35,7 @@
 </template>
 
 <script setup lang="ts">
+import ListSkeleton from "@/shared/components/skeleton/ListSkeleton.vue";
 import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue";
 import type { Router } from "framework7/types";
 import type { Channel } from "@/domains/catalog/catalog.repository";

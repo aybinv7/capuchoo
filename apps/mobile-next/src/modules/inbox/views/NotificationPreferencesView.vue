@@ -5,9 +5,10 @@
     </p>
     <PushBanner :permission="push" @enable="pushControl.enable" />
 
-    <div v-if="prefs.loading.value && !prefs.preferences.value" class="flex justify-center py-16">
-      <M3LoadingIndicator :label="t('inbox.loading')" />
-    </div>
+    <DetailSkeleton
+      v-if="prefs.loading.value && !prefs.preferences.value"
+      :label="t('inbox.loading')"
+    />
     <EmptyState
       v-else-if="prefs.error.value"
       shape="square"
@@ -48,6 +49,7 @@
 </template>
 
 <script setup lang="ts">
+import DetailSkeleton from "@/shared/components/skeleton/DetailSkeleton.vue";
 import { pushControl } from "@/shared/push/pushControl";
 import PushBanner from "../components/PushBanner.vue";
 import { usePushPreferences } from "../composables/usePushPreferences";

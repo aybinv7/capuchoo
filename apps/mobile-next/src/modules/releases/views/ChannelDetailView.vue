@@ -135,18 +135,18 @@
               :latest="index === 0"
             />
           </M3Timeline>
-          <div v-else-if="detail.historyLoading.value" class="flex justify-center py-6">
-            <M3LoadingIndicator :label="t('channels.history.loading')" />
-          </div>
+          <ListSkeleton
+            v-else-if="detail.historyLoading.value"
+            :label="t('channels.history.loading')"
+            :rows="3"
+          />
           <p v-else class="type-body-medium px-1 text-on-surface-variant">
             {{ t("channels.history.none") }}
           </p>
         </section>
       </div>
     </template>
-    <div v-else-if="detail.loading.value" class="flex justify-center py-16">
-      <M3LoadingIndicator :label="t('channels.loading')" />
-    </div>
+    <DetailSkeleton v-else-if="detail.loading.value" :label="t('channels.loading')" />
     <EmptyState v-else :headline="t('channels.gone.headline')" :text="t('channels.gone.text')">
       <template #icon><i-ms-search-off-rounded class="size-10" /></template>
     </EmptyState>
@@ -154,6 +154,8 @@
 </template>
 
 <script setup lang="ts">
+import ListSkeleton from "@/shared/components/skeleton/ListSkeleton.vue";
+import DetailSkeleton from "@/shared/components/skeleton/DetailSkeleton.vue";
 import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue";
 import type { Router } from "framework7/types";
 import EnvironmentTag from "@/shared/components/catalog/EnvironmentTag.vue";

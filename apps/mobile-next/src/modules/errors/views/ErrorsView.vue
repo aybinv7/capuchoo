@@ -18,9 +18,10 @@
           @open="f7router.navigate(`/errors/${issue.id}/`)"
         />
       </M3List>
-      <div v-else-if="!list.loaded.value || list.syncing.value" class="flex justify-center py-16">
-        <M3LoadingIndicator :label="t('errors.loading')" />
-      </div>
+      <ListSkeleton
+        v-else-if="!list.loaded.value || list.syncing.value"
+        :label="t('errors.loading')"
+      />
       <EmptyState
         v-else
         :shape="list.filter.value === 'unresolved' ? 'sunny' : 'circle'"
@@ -34,6 +35,7 @@
 </template>
 
 <script setup lang="ts">
+import ListSkeleton from "@/shared/components/skeleton/ListSkeleton.vue";
 import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue";
 import type { Router } from "framework7/types";
 import IssueRow from "../components/IssueRow.vue";
