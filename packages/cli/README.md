@@ -37,7 +37,7 @@ $ npm install -g @capuchoo/cli
 $ capuchoo COMMAND
 running command...
 $ capuchoo (--version)
-@capuchoo/cli/0.16.0 win32-x64 node-v24.21.0
+@capuchoo/cli/0.17.0 win32-x64 node-v26.15.1
 $ capuchoo --help [COMMAND]
 USAGE
   $ capuchoo COMMAND
@@ -52,6 +52,8 @@ USAGE
 
 - [`capuchoo app delete [APPID]`](#capuchoo-app-delete-appid)
 - [`capuchoo app grant EMAIL ROLE`](#capuchoo-app-grant-email-role)
+- [`capuchoo app icon`](#capuchoo-app-icon)
+- [`capuchoo app identifier [ACTION] [BUNDLEID]`](#capuchoo-app-identifier-action-bundleid)
 - [`capuchoo app identifiers [ACTION] [BUNDLEID]`](#capuchoo-app-identifiers-action-bundleid)
 - [`capuchoo app list`](#capuchoo-app-list)
 - [`capuchoo app revoke EMAIL`](#capuchoo-app-revoke-email)
@@ -112,7 +114,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/app/delete.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/app/delete.ts)_
+[src/commands/app/delete.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/app/delete.ts)_
 
 ## `capuchoo app grant EMAIL ROLE`
 
@@ -136,7 +138,71 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/app/grant.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/app/grant.ts)_
+[src/commands/app/grant.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/app/grant.ts)_
+
+## `capuchoo app icon`
+
+Set the app's icon from a flavour's launcher artwork
+
+```
+USAGE
+  $ capuchoo app icon [--flavour prod|staging|dev | --file <value>] [--dry-run] [--json]
+
+FLAGS
+  --dry-run           Check the icon, upload nothing
+  --file=<value>      Upload this PNG, JPEG or WebP instead
+  --flavour=<option>  [default: prod] Whose asset directory to take icon-only.png from
+                      <options: prod|staging|dev>
+  --json              Machine-readable output
+
+DESCRIPTION
+  Set the app's icon from a flavour's launcher artwork
+
+EXAMPLES
+  $ capuchoo app icon
+
+  $ capuchoo app icon --flavour dev
+
+  $ capuchoo app icon --file assets/store-icon.png
+
+  $ capuchoo app icon --dry-run
+```
+
+_See code:
+[src/commands/app/icon.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/app/icon.ts)_
+
+## `capuchoo app identifier [ACTION] [BUNDLEID]`
+
+List, add or remove the bundle identifiers this app ships under
+
+```
+USAGE
+  $ capuchoo app identifier [ACTION] [BUNDLEID] [--flavour prod|staging|dev] [--platform android|ios|all] [-y]
+
+ARGUMENTS
+  [ACTION]    (list|add|remove) [default: list] list, add or remove
+  [BUNDLEID]  Bundle identifier, for add and remove
+
+FLAGS
+  -y, --yes                Skip the confirmation
+      --flavour=<option>   Which flavour ships under it. Omit when every flavour does, which turns the gate off.
+                           <options: prod|staging|dev>
+      --platform=<option>  android, ios, or all
+                           <options: android|ios|all>
+
+DESCRIPTION
+  List, add or remove the bundle identifiers this app ships under
+
+ALIASES
+  $ capuchoo app identifier
+
+EXAMPLES
+  $ capuchoo app identifiers
+
+  $ capuchoo app identifiers add com.acme.app.dev --flavour dev
+
+  $ capuchoo app identifiers remove com.acme.app.dev
+```
 
 ## `capuchoo app identifiers [ACTION] [BUNDLEID]`
 
@@ -160,6 +226,9 @@ FLAGS
 DESCRIPTION
   List, add or remove the bundle identifiers this app ships under
 
+ALIASES
+  $ capuchoo app identifier
+
 EXAMPLES
   $ capuchoo app identifiers
 
@@ -169,7 +238,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/app/identifiers.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/app/identifiers.ts)_
+[src/commands/app/identifiers.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/app/identifiers.ts)_
 
 ## `capuchoo app list`
 
@@ -187,7 +256,7 @@ DESCRIPTION
 ```
 
 _See code:
-[src/commands/app/list.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/app/list.ts)_
+[src/commands/app/list.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/app/list.ts)_
 
 ## `capuchoo app revoke EMAIL`
 
@@ -211,7 +280,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/app/revoke.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/app/revoke.ts)_
+[src/commands/app/revoke.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/app/revoke.ts)_
 
 ## `capuchoo app roles`
 
@@ -229,7 +298,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/app/roles.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/app/roles.ts)_
+[src/commands/app/roles.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/app/roles.ts)_
 
 ## `capuchoo auth issue`
 
@@ -255,7 +324,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/auth/issue.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/auth/issue.ts)_
+[src/commands/auth/issue.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/auth/issue.ts)_
 
 ## `capuchoo auth keys`
 
@@ -273,7 +342,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/auth/keys.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/auth/keys.ts)_
+[src/commands/auth/keys.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/auth/keys.ts)_
 
 ## `capuchoo auth login`
 
@@ -297,7 +366,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/auth/login.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/auth/login.ts)_
+[src/commands/auth/login.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/auth/login.ts)_
 
 ## `capuchoo auth logout`
 
@@ -312,7 +381,7 @@ DESCRIPTION
 ```
 
 _See code:
-[src/commands/auth/logout.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/auth/logout.ts)_
+[src/commands/auth/logout.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/auth/logout.ts)_
 
 ## `capuchoo auth revoke ID`
 
@@ -336,7 +405,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/auth/revoke.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/auth/revoke.ts)_
+[src/commands/auth/revoke.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/auth/revoke.ts)_
 
 ## `capuchoo auth whoami`
 
@@ -354,7 +423,7 @@ DESCRIPTION
 ```
 
 _See code:
-[src/commands/auth/whoami.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/auth/whoami.ts)_
+[src/commands/auth/whoami.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/auth/whoami.ts)_
 
 ## `capuchoo channel create [NAME]`
 
@@ -389,7 +458,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/channel/create.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/channel/create.ts)_
+[src/commands/channel/create.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/channel/create.ts)_
 
 ## `capuchoo channel delete [NAME]`
 
@@ -415,7 +484,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/channel/delete.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/channel/delete.ts)_
+[src/commands/channel/delete.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/channel/delete.ts)_
 
 ## `capuchoo channel history CHANNEL`
 
@@ -437,7 +506,7 @@ DESCRIPTION
 ```
 
 _See code:
-[src/commands/channel/history.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/channel/history.ts)_
+[src/commands/channel/history.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/channel/history.ts)_
 
 ## `capuchoo channel list`
 
@@ -455,7 +524,7 @@ DESCRIPTION
 ```
 
 _See code:
-[src/commands/channel/list.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/channel/list.ts)_
+[src/commands/channel/list.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/channel/list.ts)_
 
 ## `capuchoo channel pause CHANNEL`
 
@@ -477,7 +546,7 @@ DESCRIPTION
 ```
 
 _See code:
-[src/commands/channel/pause.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/channel/pause.ts)_
+[src/commands/channel/pause.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/channel/pause.ts)_
 
 ## `capuchoo channel point CHANNEL`
 
@@ -515,7 +584,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/channel/point.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/channel/point.ts)_
+[src/commands/channel/point.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/channel/point.ts)_
 
 ## `capuchoo channel resume CHANNEL`
 
@@ -536,7 +605,7 @@ DESCRIPTION
 ```
 
 _See code:
-[src/commands/channel/resume.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/channel/resume.ts)_
+[src/commands/channel/resume.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/channel/resume.ts)_
 
 ## `capuchoo ci init`
 
@@ -553,19 +622,18 @@ FLAGS
       --app-dir=<value>         GitHub only: the app's directory from the repository root [default: the current
                                 directory's]
       --clients=<value>         Comma-separated clients; each can be delivered prod on its prod-<client> channel
-      --default-branch=<value>  GitHub only: the branch that rehearses against prod [default: origin/HEAD, else
-                                main]
+      --default-branch=<value>  GitHub only: the branch that rehearses against prod [default: origin/HEAD, else main]
       --dev-branch=<value>      [default: dev] Branch that publishes to the dev channel
       --github                  Generate .github/workflows/capuchoo.yml
       --gitlab                  Generate .gitlab-ci.yml
       --json                    Machine-readable output
-      --output=<value>          Where to write the file [default: .github/workflows/capuchoo.yml at the repository
-                                root, or .gitlab-ci.yml here]
+      --output=<value>          Where to write the file [default: .github/workflows/capuchoo.yml at the repository root,
+                                or .gitlab-ci.yml here]
       --staging-branch=<value>  [default: staging] Branch that publishes to the staging channel
 
 DESCRIPTION
-  Write a GitHub Actions workflow or a GitLab pipeline that publishes each release branch to its channel and
-  delivers prod to each client
+  Write a GitHub Actions workflow or a GitLab pipeline that publishes each release branch to its channel and delivers
+  prod to each client
 
 EXAMPLES
   $ capuchoo ci init --github
@@ -580,7 +648,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/ci/init.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/ci/init.ts)_
+[src/commands/ci/init.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/ci/init.ts)_
 
 ## `capuchoo config list`
 
@@ -598,7 +666,7 @@ DESCRIPTION
 ```
 
 _See code:
-[src/commands/config/list.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/config/list.ts)_
+[src/commands/config/list.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/config/list.ts)_
 
 ## `capuchoo config set KEY VALUE`
 
@@ -622,7 +690,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/config/set.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/config/set.ts)_
+[src/commands/config/set.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/config/set.ts)_
 
 ## `capuchoo deploy native`
 
@@ -675,7 +743,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/deploy/native.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/deploy/native.ts)_
+[src/commands/deploy/native.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/deploy/native.ts)_
 
 ## `capuchoo deploy ota`
 
@@ -717,7 +785,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/deploy/ota.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/deploy/ota.ts)_
+[src/commands/deploy/ota.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/deploy/ota.ts)_
 
 ## `capuchoo doctor`
 
@@ -735,7 +803,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/doctor.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/doctor.ts)_
+[src/commands/doctor.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/doctor.ts)_
 
 ## `capuchoo help [COMMAND]`
 
@@ -756,7 +824,7 @@ DESCRIPTION
 ```
 
 _See code:
-[@oclif/plugin-help](https://github.com/oclif/plugin-help/blob/6.2.58/src/commands/help.ts)_
+[@oclif/plugin-help](https://github.com/oclif/plugin-help/blob/7.0.10/src/commands/help.ts)_
 
 ## `capuchoo init`
 
@@ -765,25 +833,28 @@ Set this app up to receive updates, from nothing to verified
 ```
 USAGE
   $ capuchoo init [-l | -c] [--name <value> ] [--app-id <value>] [--org <value> ] [--channel <value>] [-f]
-    [-y] [--dry-run] [--native] [--skip-telemetry] [--skip-sync] [--skip <value>...] [--only <value>...] [--prove]
+    [-y] [--dry-run] [--native] [--flavour-ids shared|suffixed] [--skip-telemetry] [--skip-sync] [--skip <value>...]
+    [--only <value>...] [--prove]
 
 FLAGS
-  -c, --create           Create a new app instead of asking
-  -f, --force            Overwrite an existing project.json
-  -l, --link             Link an existing app instead of asking
-  -y, --yes              Apply every change without asking
-      --app-id=<value>   Bundle identifier of the app, e.g. com.company.app
-      --channel=<value>  Create this channel after linking, e.g. staging
-      --dry-run          Report the wiring changes without writing (needs a linked directory)
-      --name=<value>     Name of the app to create (default: this directory's name)
-      --native           Also install what downloading and installing an APK needs
-      --only=<value>...  Run only these steps (verify always runs unless skipped)
-      --org=<value>      Organization to create the app in, by name or id
-      --prove            Publish a release and wait for a device to take it
-      --skip=<value>...  Steps to leave out: credentials, link, identifiers, channels, packages, env, code, verify,
-                         publish, confirm
-      --skip-sync        Do not run cap sync after installing
-      --skip-telemetry   Do not install @capacitor/device
+  -c, --create                Create a new app instead of asking
+  -f, --force                 Overwrite an existing project.json
+  -l, --link                  Link an existing app instead of asking
+  -y, --yes                   Apply every change without asking
+      --app-id=<value>        Bundle identifier of the app, e.g. com.company.app
+      --channel=<value>       Create this channel after linking, e.g. staging
+      --dry-run               Report the wiring changes without writing (needs a linked directory)
+      --flavour-ids=<option>  How created flavour env files name the app: shared (one id) or suffixed (.dev, .staging)
+                              <options: shared|suffixed>
+      --name=<value>          Name of the app to create (default: this directory's name)
+      --native                Also install what downloading and installing an APK needs
+      --only=<value>...       Run only these steps (verify always runs unless skipped)
+      --org=<value>           Organization to create the app in, by name or id
+      --prove                 Publish a release and wait for a device to take it
+      --skip=<value>...       Steps to leave out: credentials, link, channels, packages, env, identifiers, code, verify,
+                              publish, confirm
+      --skip-sync             Do not run cap sync after installing
+      --skip-telemetry        Do not install @capacitor/device
 
 DESCRIPTION
   Set this app up to receive updates, from nothing to verified
@@ -804,7 +875,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/init.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/init.ts)_
+[src/commands/init.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/init.ts)_
 
 ## `capuchoo keys init`
 
@@ -835,7 +906,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/keys/init.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/keys/init.ts)_
+[src/commands/keys/init.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/keys/init.ts)_
 
 ## `capuchoo keys show`
 
@@ -853,7 +924,7 @@ DESCRIPTION
 ```
 
 _See code:
-[src/commands/keys/show.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/keys/show.ts)_
+[src/commands/keys/show.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/keys/show.ts)_
 
 ## `capuchoo menu`
 
@@ -873,7 +944,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/menu.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/menu.ts)_
+[src/commands/menu.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/menu.ts)_
 
 ## `capuchoo org create [NAME]`
 
@@ -899,7 +970,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/org/create.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/org/create.ts)_
+[src/commands/org/create.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/org/create.ts)_
 
 ## `capuchoo org invite EMAIL ROLE`
 
@@ -924,7 +995,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/org/invite.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/org/invite.ts)_
+[src/commands/org/invite.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/org/invite.ts)_
 
 ## `capuchoo org list`
 
@@ -942,7 +1013,7 @@ DESCRIPTION
 ```
 
 _See code:
-[src/commands/org/list.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/org/list.ts)_
+[src/commands/org/list.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/org/list.ts)_
 
 ## `capuchoo org members`
 
@@ -963,7 +1034,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/org/members.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/org/members.ts)_
+[src/commands/org/members.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/org/members.ts)_
 
 ## `capuchoo release list`
 
@@ -988,7 +1059,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/release/list.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/release/list.ts)_
+[src/commands/release/list.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/release/list.ts)_
 
 ## `capuchoo setup`
 
@@ -997,25 +1068,28 @@ Set this app up to receive updates, from nothing to verified
 ```
 USAGE
   $ capuchoo setup [-l | -c] [--name <value> ] [--app-id <value>] [--org <value> ] [--channel <value>] [-f]
-    [-y] [--dry-run] [--native] [--skip-telemetry] [--skip-sync] [--skip <value>...] [--only <value>...] [--prove]
+    [-y] [--dry-run] [--native] [--flavour-ids shared|suffixed] [--skip-telemetry] [--skip-sync] [--skip <value>...]
+    [--only <value>...] [--prove]
 
 FLAGS
-  -c, --create           Create a new app instead of asking
-  -f, --force            Overwrite an existing project.json
-  -l, --link             Link an existing app instead of asking
-  -y, --yes              Apply every change without asking
-      --app-id=<value>   Bundle identifier of the app, e.g. com.company.app
-      --channel=<value>  Create this channel after linking, e.g. staging
-      --dry-run          Report the wiring changes without writing (needs a linked directory)
-      --name=<value>     Name of the app to create (default: this directory's name)
-      --native           Also install what downloading and installing an APK needs
-      --only=<value>...  Run only these steps (verify always runs unless skipped)
-      --org=<value>      Organization to create the app in, by name or id
-      --prove            Publish a release and wait for a device to take it
-      --skip=<value>...  Steps to leave out: credentials, link, identifiers, channels, packages, env, code, verify,
-                         publish, confirm
-      --skip-sync        Do not run cap sync after installing
-      --skip-telemetry   Do not install @capacitor/device
+  -c, --create                Create a new app instead of asking
+  -f, --force                 Overwrite an existing project.json
+  -l, --link                  Link an existing app instead of asking
+  -y, --yes                   Apply every change without asking
+      --app-id=<value>        Bundle identifier of the app, e.g. com.company.app
+      --channel=<value>       Create this channel after linking, e.g. staging
+      --dry-run               Report the wiring changes without writing (needs a linked directory)
+      --flavour-ids=<option>  How created flavour env files name the app: shared (one id) or suffixed (.dev, .staging)
+                              <options: shared|suffixed>
+      --name=<value>          Name of the app to create (default: this directory's name)
+      --native                Also install what downloading and installing an APK needs
+      --only=<value>...       Run only these steps (verify always runs unless skipped)
+      --org=<value>           Organization to create the app in, by name or id
+      --prove                 Publish a release and wait for a device to take it
+      --skip=<value>...       Steps to leave out: credentials, link, channels, packages, env, identifiers, code, verify,
+                              publish, confirm
+      --skip-sync             Do not run cap sync after installing
+      --skip-telemetry        Do not install @capacitor/device
 
 DESCRIPTION
   Set this app up to receive updates, from nothing to verified
@@ -1063,7 +1137,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/unlink.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/unlink.ts)_
+[src/commands/unlink.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/unlink.ts)_
 
 ## `capuchoo version bump TYPE`
 
@@ -1090,7 +1164,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/version/bump.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/version/bump.ts)_
+[src/commands/version/bump.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/version/bump.ts)_
 
 ## `capuchoo version sync`
 
@@ -1116,5 +1190,5 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/version/sync.ts](https://github.com/aybinv7/capuchoo/blob/v0.16.0/src/commands/version/sync.ts)_
+[src/commands/version/sync.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/version/sync.ts)_
 <!-- commandsstop -->

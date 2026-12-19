@@ -1,3 +1,4 @@
+import type { AppIconSource } from "./app-icon.js";
 import type { Environment, Platform } from "./update-contract.js";
 
 /** Shapes returned by the authenticated `/api/*` endpoints. */
@@ -16,7 +17,12 @@ export interface CloudApp {
   platform: string;
   organization_id: string;
   created_at: string;
+  /** Absolute. For an uploaded icon it carries the content hash, so a new icon is a new URL. */
   icon_url?: string;
+  /** sha256 of the uploaded icon; absent when the app has none or only an external URL. */
+  icon_sha256?: string | null;
+  /** Who uploaded the icon: an admin in the dashboard, or a deploy. */
+  icon_source?: AppIconSource | null;
 }
 
 export interface CloudChannel {

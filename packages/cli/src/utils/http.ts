@@ -118,25 +118,47 @@ function messageFrom(body: unknown, fallback: string): string {
  */
 const WAKE_TIMEOUT_MS = 90_000;
 
+/** A body sent as bytes rather than JSON, under its own content type. */
+export interface RawBody {
+  bytes: Uint8Array<ArrayBuffer>;
+  contentType: string;
+}
+
+type RequestBody = { body?: unknown; raw?: RawBody };
+
+function encodeBody(options: RequestBody): {
+  headers: Record<string, string>;
+  body?: string | Uint8Array<ArrayBuffer>;
+} {
+  if (options.raw)
+    return {
+      headers: { "Content-Type": options.raw.contentType },
+      body: options.raw.bytes,
+    };
+  if (options.body === undefined) return { headers: {} };
+  return {
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(options.body),
+  };
+}
+
 async function attempt<T>(
   method: "GET" | "POST" | "PUT" | "DELETE",
   url: string,
-  options: HttpOptions & { body?: unknown },
+  options: HttpOptions & RequestBody,
   timeoutMs: number,
 ): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
+    const encoded = encodeBody(options);
     const response = await fetch(url, {
       method,
-      headers: {
-        Authorization: `Bearer ${options.apiKey}`,
-        ...(options.body === undefined ? {} : { "Content-Type": "application/json" }),
-      },
+      headers: { Authorization: `Bearer ${options.apiKey}`, ...encoded.headers },
       // The key is omitted entirely rather than set to undefined: a GET with a
       // body is invalid, and some runtimes reject it outright.
-      ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
+      ...(encoded.body === undefined ? {} : { body: encoded.body }),
       signal: controller.signal,
     });
 
@@ -179,7 +201,7 @@ async function attempt<T>(
 async function request<T>(
   method: "GET" | "POST" | "PUT" | "DELETE",
   url: string,
-  options: HttpOptions & { body?: unknown },
+  options: HttpOptions & RequestBody,
 ): Promise<T> {
   const timeoutMs = options.timeoutMs ?? 30_000;
 
@@ -203,6 +225,10 @@ export function post<T>(pathname: string, body: unknown, options: HttpOptions): 
 
 export function put<T>(pathname: string, body: unknown, options: HttpOptions): Promise<T> {
   return request<T>("PUT", `${options.endpoint}${pathname}`, { ...options, body });
+}
+
+export function putBytes<T>(pathname: string, raw: RawBody, options: HttpOptions): Promise<T> {
+  return request<T>("PUT", `${options.endpoint}${pathname}`, { ...options, raw });
 }
 
 /** A 204 is the success case here, so the caller gets nothing back. */

@@ -44,12 +44,14 @@ async function readPayload(response: Response): Promise<unknown> {
 /**
  * The only function that talks to the server. The session is the httpOnly cookie, sent because the
  * dashboard and the API share an origin; the browser adds `Origin` to writes, which the server's
- * CSRF check requires.
+ * CSRF check requires. A `Blob` body is sent as-is under its own type; anything else as JSON.
  */
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = "GET", body, query, signal } = options;
   const headers: Record<string, string> = { accept: "application/json" };
-  if (body !== undefined) headers["content-type"] = "application/json";
+  const binary = body instanceof Blob;
+  if (body !== undefined)
+    headers["content-type"] = binary ? body.type || "application/octet-stream" : "application/json";
 
   let response: Response;
   try {
@@ -57,7 +59,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
       method,
       credentials: "same-origin",
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : binary ? body : JSON.stringify(body),
       signal,
     });
   } catch (cause) {

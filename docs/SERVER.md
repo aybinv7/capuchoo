@@ -97,6 +97,37 @@ NDJSON, metadata in `x-capuchoo-recording`), `POST /api/recording/assets` (raw f
 `DELETE /api/recording-rules/:id`, `GET /api/devices/:id/recording-policy`. A stored segment emits a
 `recording` live event. The design is in [RECORDING.md](./RECORDING.md).
 
+## App icons
+
+`icon_url` is the one field clients read. It is either the uploaded icon, served by this server, or
+an external `http(s)` URL an admin set through `PUT /api/apps/:id` (`{ icon_url }`). Setting one
+clears the other.
+
+| Method | Path                    | Who                     | Body / result                                                    |
+| ------ | ----------------------- | ----------------------- | ---------------------------------------------------------------- |
+| PUT    | `/api/apps/:id/icon`    | app admin               | raw image bytes, `?source=dashboard\|cli` → app + `changed`      |
+| GET    | `/api/apps/:id/icon?v=` | anyone holding the hash | the image, `public, max-age=31536000, immutable`                 |
+| GET    | `/api/apps/:id/icon`    | viewer                  | the image, `private, no-cache`, `ETag`, `304` on `If-None-Match` |
+| DELETE | `/api/apps/:id/icon`    | app admin               | → `204`                                                          |
+
+The rule is `inspectAppIcon` in `@capuchoo/core`, shared with the CLI: a static PNG, JPEG or WebP,
+square, 48 to 1024 px a side, at most 512 KiB. The format comes from the bytes, never the declared
+content type. SVG is refused, because it can carry script and sanitising it needs a parser core will
+not depend on. The bytes go through the storage driver below, under `app-icons/<app>/<uuid>.<ext>`.
+The row keeps `icon_sha256`, `icon_content_type` and `icon_source`. A replaced or removed icon's
+blob is deleted after the row moves.
+
+Serialized apps carry an absolute `icon_url` (`PUBLIC_URL/api/apps/:id/icon?v=<sha256[0:16]>`),
+`icon_sha256` and `icon_source`. A new icon is a new URL, so caches never serve a stale one. A
+request carrying the current `v` needs no credential, and the phone app relies on that: an `<img>`
+cannot send a Bearer token. Knowing the hash means a member already read the app, and an old hash
+stops working once the icon changes. Uploading bytes the app already has stores nothing and only
+records the new `source`.
+
+`icon_source` is who set it: `dashboard` or `cli`. A deploy uploads the flavour's icon only when the
+app has none, or on a prod deploy over an icon a deploy set. It never replaces one an admin chose.
+`capuchoo app icon` replaces it on purpose.
+
 ## Storage
 
 `STORAGE_DRIVER=fs` (default, `STORAGE_DIR`), `s3` (any S3-compatible: MinIO, R2) or `postgres`

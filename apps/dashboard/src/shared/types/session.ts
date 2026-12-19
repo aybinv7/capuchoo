@@ -1,6 +1,6 @@
-import type { AppRole, Environment } from "@capuchoo/core";
+import type { AppIconSource, AppRole, Environment } from "@capuchoo/core";
 
-export type { AppRole, Environment };
+export type { AppIconSource, AppRole, Environment };
 export type OrgRole = "owner" | "admin" | "member";
 export type ProdRole = "admin" | "developer";
 
@@ -25,6 +25,8 @@ export interface AppSummary {
   platform: string;
   organization_id: string;
   icon_url?: string;
+  icon_sha256?: string | null;
+  icon_source?: AppIconSource | null;
   require_signature: boolean;
   has_public_key: boolean;
   prod_role: ProdRole;

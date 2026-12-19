@@ -325,3 +325,17 @@ export {
   type VersionSessions,
   type VersionSpike,
 } from "./recording-quality.js";
+
+export {
+  APP_ICON_CONTENT_TYPES,
+  APP_ICON_EXTENSIONS,
+  APP_ICON_LIMITS,
+  APP_ICON_SOURCES,
+  inspectAppIcon,
+  isAppIconSource,
+  type AppIconFormat,
+  type AppIconInfo,
+  type AppIconInspection,
+  type AppIconProblem,
+  type AppIconSource,
+} from "./app-icon.js";

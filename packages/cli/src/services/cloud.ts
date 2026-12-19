@@ -1,4 +1,5 @@
 import type {
+  AppIconSource,
   AppRole,
   CloudApp,
   CloudOrganization,
@@ -6,7 +7,17 @@ import type {
   Environment,
   UserProfile,
 } from "@capuchoo/core";
-import { HttpError, del, get, post, put, uploadArtifact, type HttpOptions } from "../utils/http.js";
+import {
+  HttpError,
+  del,
+  get,
+  post,
+  put,
+  putBytes,
+  uploadArtifact,
+  type HttpOptions,
+  type RawBody,
+} from "../utils/http.js";
 import type {
   AppArtefacts,
   AppRecord,
@@ -285,6 +296,15 @@ export class CloudClient {
     return put<unknown>(
       `/api/apps/${encodeURIComponent(cloudAppId)}/source-maps?${query.toString()}`,
       map,
+      this.options,
+    );
+  }
+
+  /** Stores an app's icon; uploading the bytes it already has changes nothing but `source`. */
+  uploadAppIcon(cloudAppId: string, icon: RawBody, source: AppIconSource) {
+    return putBytes<AppRecord & { changed: boolean }>(
+      `/api/apps/${encodeURIComponent(cloudAppId)}/icon?source=${source}`,
+      icon,
       this.options,
     );
   }

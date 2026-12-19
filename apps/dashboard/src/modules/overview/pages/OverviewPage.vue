@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import ErrorNotice from "@/shared/components/ErrorNotice.vue";
 import PageContainer from "@/shared/components/PageContainer.vue";
+import AppIcon from "@/shared/components/AppIcon.vue";
 import PageHeader from "@/shared/components/PageHeader.vue";
 import StackedBars from "@/shared/components/charts/StackedBars.vue";
 import type { BarSeries } from "@/shared/components/charts/types";
@@ -149,6 +150,9 @@ function setDays(value: unknown) {
       title="Overview"
       :description="`How ${app?.name ?? 'this app'} reaches its devices, and how it behaves once it runs there.`"
     >
+      <template v-if="app" #leading>
+        <AppIcon :name="app.name" :icon-url="app.icon_url" class="size-12 rounded-xl" />
+      </template>
       <template #actions>
         <ToggleGroup
           :model-value="String(days)"
