@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col px-4" dir="ltr">
-    <div class="relative">
+    <div class="relative" @pointerdown.capture="grab">
       <M3Slider
         size="xs"
         :label="t('replay.position')"
@@ -90,10 +90,29 @@ const emit = defineEmits<{
   play: [];
   pause: [];
   seek: [ms: number];
+  scrubStart: [];
+  scrubEnd: [];
   speed: [value: number];
   skip: [value: boolean];
 }>();
 const { t } = useI18n();
+
+const dragging = shallowRef(false);
+
+function grab(): void {
+  if (props.duration <= 0) return;
+  dragging.value = true;
+  emit("scrubStart");
+}
+
+function release(): void {
+  if (!dragging.value) return;
+  dragging.value = false;
+  emit("scrubEnd");
+}
+
+useEventListener(window, "pointerup", release);
+useEventListener(window, "pointercancel", release);
 
 function toggle(): void {
   if (props.playing) emit("pause");

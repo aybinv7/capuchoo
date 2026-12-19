@@ -350,6 +350,7 @@ declare global {
   const useScriptTag: typeof import('@vueuse/core').useScriptTag
   const useScroll: typeof import('@vueuse/core').useScroll
   const useScrollLock: typeof import('@vueuse/core').useScrollLock
+  const useScrubber: typeof import('./src/modules/sessions/composables/useScrubber').useScrubber
   const useSessionActivity: typeof import('./src/modules/sessions/composables/useSessionActivity').useSessionActivity
   const useSessionLenses: typeof import('./src/modules/sessions/composables/useSessionActivity').useSessionLenses
   const useSessionList: typeof import('./src/modules/sessions/composables/useSessionList').useSessionList
@@ -869,6 +870,7 @@ declare module 'vue' {
     readonly useScriptTag: UnwrapRef<typeof import('@vueuse/core')['useScriptTag']>
     readonly useScroll: UnwrapRef<typeof import('@vueuse/core')['useScroll']>
     readonly useScrollLock: UnwrapRef<typeof import('@vueuse/core')['useScrollLock']>
+    readonly useScrubber: UnwrapRef<typeof import('./src/modules/sessions/composables/useScrubber')['useScrubber']>
     readonly useSessionLenses: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionActivity')['useSessionLenses']>
     readonly useSessionList: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionList')['useSessionList']>
     readonly useSessionPlayback: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionPlayback')['useSessionPlayback']>

@@ -34,7 +34,7 @@
         </ReplayControls>
       </ReplayStage>
       <PlaybackBar
-        :time="player.time.value"
+        :time="scrubber.time.value"
         :duration="playback.duration.value"
         :playing="player.playing.value"
         :speed="player.speed.value"
@@ -42,7 +42,9 @@
         :marks="marks"
         @play="player.play"
         @pause="player.pause"
-        @seek="player.seek"
+        @seek="scrubber.move"
+        @scrub-start="scrubber.begin"
+        @scrub-end="scrubber.end"
         @speed="player.setSpeed"
         @skip="player.setSkipInactive"
       />
@@ -98,6 +100,7 @@ import ReplayStage from "../components/ReplayStage.vue";
 import SessionInfoSheet from "../components/SessionInfoSheet.vue";
 import ReplayLenses from "../components/ReplayLenses.vue";
 import { useSessionLenses, type ActivityItem } from "../composables/useSessionActivity";
+import { useScrubber } from "../composables/useScrubber";
 import { useSessionPlayback } from "../composables/useSessionPlayback";
 import { useReplayFullscreen } from "../composables/useReplayFullscreen";
 import { useShare } from "../composables/useShare";
@@ -121,6 +124,7 @@ const playback = useSessionPlayback({
   stage: computed(() => stageView.value?.stage ?? null),
 });
 const player = playback.player;
+const scrubber = useScrubber(player);
 const lenses = useSessionLenses(playback.lanes, playback.origin, player.time);
 const marks = computed(() => timelineMarks(lenses.story.value, playback.duration.value));
 
