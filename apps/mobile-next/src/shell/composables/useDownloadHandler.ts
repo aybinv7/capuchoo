@@ -19,6 +19,7 @@ import {
 } from "@/shared/downloads/downloadBridge";
 import { installEvents } from "@/shared/downloads/installEvents";
 import { CapuchooDevice, deviceAvailable, failureCode } from "@/shared/native/device";
+import { useActiveTab } from "@/shared/composables/navigation/useActiveTab";
 import { credentialsOf } from "@/shared/session/useSession";
 
 const now = () => new Date().toISOString();
@@ -30,10 +31,14 @@ const now = () => new Date().toISOString();
  * link that expires mid-file is re-fetched once and the same part resumes. A cancel leaves the
  * part on disk and the row paused, so Resume continues where it stopped; Delete removes both.
  * Downloads that were running when the app died come back paused - never silently restarted.
+ *
+ * Each download also lives in a system notification. Its Resume reopens the app - only the app can
+ * fetch a fresh link - and lands here to continue the same part; any other tap opens the library.
  */
 export function useDownloadHandler(): void {
   const handles: Promise<PluginListenerHandle>[] = [];
   const keyToRow = new Map<string, DownloadKey>();
+  const tabs = useActiveTab();
 
   if (deviceAvailable()) {
     pauseInterrupted(rdb, now()).catch((error: unknown) => {
@@ -45,6 +50,13 @@ export function useDownloadHandler(): void {
           reportProgress(event.key, { bytes: event.bytes, total: event.total });
       }),
       CapuchooDevice.addListener("installStatus", (event) => installEvents.record(event)),
+      CapuchooDevice.addListener("downloadAction", (event) => {
+        tabs.open(tabs.active.value, "/downloads/");
+        if (event.action === "resume")
+          resumeFromNotification(event.key).catch((error: unknown) => {
+            console.warn("[downloads] could not resume from the notification", error);
+          });
+      }),
     );
   }
 
@@ -54,7 +66,24 @@ export function useDownloadHandler(): void {
     return (await catalogApi.nativeDownload(credentials, key.artefactId)).url;
   }
 
-  async function fetchFile(key: DownloadKey, expectedSha256: string | null): Promise<void> {
+  function parseFileKey(file: string): DownloadKey | null {
+    const at = file.lastIndexOf("|");
+    return at > 0 ? { accountId: file.slice(0, at), artefactId: file.slice(at + 1) } : null;
+  }
+
+  async function resumeFromNotification(file: string): Promise<void> {
+    const key = parseFileKey(file);
+    if (!key || keyToRow.has(file)) return;
+    const row = await findDownload(rdb, key.accountId, key.artefactId);
+    if (!row || (row.status !== "paused" && row.status !== "failed")) return;
+    await fetchFile(key, row.expected_sha256, `${row.app_name} ${row.version_name}`);
+  }
+
+  async function fetchFile(
+    key: DownloadKey,
+    expectedSha256: string | null,
+    title: string,
+  ): Promise<void> {
     const file = fileKey(key);
     keyToRow.set(file, key);
     await markDownload(rdb, key.accountId, key.artefactId, { status: "downloading" }, now());
@@ -66,6 +95,7 @@ export function useDownloadHandler(): void {
             key: file,
             url: await link(key),
             expectedSha256: expectedSha256 ?? undefined,
+            title,
           });
           await markDownload(
             rdb,
@@ -129,7 +159,7 @@ export function useDownloadHandler(): void {
       );
       const row = await findDownload(rdb, request.accountId, request.artefactId);
       if (!row || row.status === "ready" || row.status === "downloading") return;
-      await fetchFile(request, row.expected_sha256);
+      await fetchFile(request, row.expected_sha256, `${request.appName} ${request.versionName}`);
     },
 
     async cancel(key) {

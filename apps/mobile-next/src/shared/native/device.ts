@@ -42,13 +42,25 @@ export interface InstallEvent {
   message?: string;
 }
 
+/** A tap on a download's notification: open the library, or resume where it stopped. */
+export interface DownloadNotificationAction {
+  action: "open" | "resume";
+  key: string;
+}
+
 /** The reasons a download call rejects with, as the plugin's `code`. */
 export type DownloadFailure = "expired" | "checksum" | "cancelled" | "failed";
 
 interface CapuchooDevicePlugin {
   packages(options: { packageNames: string[] }): Promise<{ packages: InstalledPackage[] }>;
   open(options: { packageName: string }): Promise<{ opened: boolean }>;
-  download(options: { key: string; url: string; expectedSha256?: string }): Promise<DownloadedFile>;
+  /** `title` names the download in its system notification. */
+  download(options: {
+    key: string;
+    url: string;
+    expectedSha256?: string;
+    title?: string;
+  }): Promise<DownloadedFile>;
   cancelDownload(options: { key: string }): Promise<void>;
   deleteDownload(options: { key: string }): Promise<{ deleted: boolean }>;
   files(options: { keys: string[] }): Promise<{ files: LibraryFile[]; freeBytes: number }>;
@@ -64,6 +76,10 @@ interface CapuchooDevicePlugin {
   addListener(
     event: "installStatus",
     listener: (event: InstallEvent) => void,
+  ): Promise<PluginListenerHandle>;
+  addListener(
+    event: "downloadAction",
+    listener: (event: DownloadNotificationAction) => void,
   ): Promise<PluginListenerHandle>;
 }
 

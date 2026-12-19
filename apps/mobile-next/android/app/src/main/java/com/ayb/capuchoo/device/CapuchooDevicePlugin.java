@@ -13,6 +13,9 @@ import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.File;
 import java.lang.ref.WeakReference;
+import java.util.Iterator;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.json.JSONArray;
@@ -29,12 +32,62 @@ public class CapuchooDevicePlugin extends Plugin {
     private static volatile String pendingPackage = null;
 
     private final ExecutorService work = Executors.newFixedThreadPool(3);
+    private final Set<String> active = ConcurrentHashMap.newKeySet();
     private ApkLibrary library;
+    private DownloadNotifications notifier;
 
     @Override
     public void load() {
         current = new WeakReference<>(this);
         library = new ApkLibrary(getContext());
+        notifier = new DownloadNotifications(getContext());
+        if (getActivity() != null) handleNotificationIntent(getActivity().getIntent());
+    }
+
+    @Override
+    protected void handleOnNewIntent(Intent intent) {
+        handleNotificationIntent(intent);
+    }
+
+    static DownloadNotifications notifications() {
+        CapuchooDevicePlugin plugin = current.get();
+        return plugin != null ? plugin.notifier : null;
+    }
+
+    static void cancelFromNotification(String key) {
+        CapuchooDevicePlugin plugin = current.get();
+        if (plugin != null) plugin.library.cancel(key);
+    }
+
+    /**
+     * A tap on a download's notification opens the app with what it asked for; the app hears it as
+     * `downloadAction`, kept until a listener takes it so a cold start does not lose it.
+     */
+    private void handleNotificationIntent(Intent intent) {
+        if (intent == null) return;
+        String action = intent.getStringExtra(DownloadNotifications.EXTRA_ACTION);
+        String key = intent.getStringExtra(DownloadNotifications.EXTRA_KEY);
+        if (action == null || key == null) return;
+        intent.removeExtra(DownloadNotifications.EXTRA_ACTION);
+        intent.removeExtra(DownloadNotifications.EXTRA_KEY);
+        JSObject payload = new JSObject();
+        payload.put("action", action);
+        payload.put("key", key);
+        notifyListeners("downloadAction", payload, true);
+    }
+
+    private void started(String key, String title) {
+        notifier.begin(key, title);
+        boolean first = active.isEmpty();
+        active.add(key);
+        if (first) DownloadService.hold(getContext(), key);
+    }
+
+    private void stopped(String key) {
+        active.remove(key);
+        Iterator<String> next = active.iterator();
+        if (next.hasNext()) DownloadService.hold(getContext(), next.next());
+        else DownloadService.release(getContext());
     }
 
     @Override
@@ -85,22 +138,35 @@ public class CapuchooDevicePlugin extends Plugin {
             return;
         }
         String expected = call.getString("expectedSha256");
+        String title = call.getString("title");
+        started(key, title);
         work.execute(() -> {
             try {
-                call.resolve(library.download(key, url, expected, (k, bytes, total) -> {
+                JSObject result = library.download(key, url, expected, (k, bytes, total) -> {
                     JSObject progress = new JSObject();
                     progress.put("key", k);
                     progress.put("bytes", bytes);
                     progress.put("total", total);
                     notifyListeners("downloadProgress", progress);
-                }));
+                    notifier.showProgress(k, bytes, total);
+                });
+                stopped(key);
+                notifier.showReady(key);
+                call.resolve(result);
             } catch (ApkLibrary.ExpiredLink expired) {
+                stopped(key);
+                notifier.clear(key);
                 call.reject(expired.getMessage(), "expired", expired);
             } catch (SecurityException mismatch) {
+                stopped(key);
+                notifier.showFailed(key, mismatch.getMessage());
                 call.reject(mismatch.getMessage(), "checksum", mismatch);
             } catch (Exception error) {
-                String code = "cancelled".equals(error.getMessage()) ? "cancelled" : "failed";
-                call.reject(error.getMessage(), code, error);
+                boolean cancelled = "cancelled".equals(error.getMessage());
+                stopped(key);
+                if (cancelled) notifier.showPaused(key);
+                else notifier.showFailed(key, error.getMessage());
+                call.reject(error.getMessage(), cancelled ? "cancelled" : "failed", error);
             }
         });
     }
@@ -120,6 +186,7 @@ public class CapuchooDevicePlugin extends Plugin {
             return;
         }
         library.cancel(key);
+        notifier.clear(key);
         JSObject result = new JSObject();
         result.put("deleted", library.delete(key));
         call.resolve(result);
