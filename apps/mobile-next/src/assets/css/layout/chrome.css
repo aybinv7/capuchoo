@@ -3,11 +3,49 @@
  * replay's controls. They wear the navigation bar's material rather than a tint: the surface it
  * sits on, edged with the Bench bevel's hairline, so they read over content without glass or
  * shadow. A filled or selected button keeps its own colour; it means something.
+ *
+ * Once content scrolls under a header, the header takes the surface and fades into the content
+ * below it, the way the bottom bar fades into what is above it - one gradient, no band of a
+ * different tone and no rule. A tab row under a bar carries the fade instead of the bar.
  */
 @layer utilities {
   .app-chrome .m3-icon-button:not(.m3-icon-button--filled, .m3-icon-button--selected) {
     background: var(--md-sys-color-surface-container);
     box-shadow: var(--app-bevel-strong);
     color: var(--md-sys-color-on-surface);
+  }
+}
+
+@layer utilities {
+  :root {
+    --app-chrome-fade: 32px;
+  }
+
+  .app-page .m3-app-bar[data-scrolled],
+  .app-page .m3-app-bar-bottom[data-scrolled] {
+    background: var(--md-sys-color-surface);
+  }
+
+  .app-page .m3-app-bar::after,
+  .app-page .m3-app-bar-bottom::after {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: var(--app-chrome-fade);
+    background: linear-gradient(to top, transparent, var(--md-sys-color-surface));
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
+      var(--md-sys-motion-spring-fast-effects);
+  }
+
+  .app-page .m3-app-bar[data-scrolled]::after,
+  .app-page .m3-app-bar-bottom[data-scrolled]::after {
+    opacity: 1;
+  }
+
+  .app-page .m3-app-bar:has(+ .m3-app-bar-bottom)::after {
+    display: none;
   }
 }

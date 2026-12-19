@@ -42,16 +42,26 @@ const props = defineProps<{
   z-index: 20;
   padding-top: env(safe-area-inset-top);
   background: transparent;
-  box-shadow: inset 0 -1px 0 0 transparent;
-  transition:
-    background-color var(--md-sys-motion-spring-fast-effects-duration)
-      var(--md-sys-motion-spring-fast-effects),
-    box-shadow var(--md-sys-motion-spring-fast-effects-duration)
-      var(--md-sys-motion-spring-fast-effects);
+  transition: background-color var(--md-sys-motion-spring-fast-effects-duration)
+    var(--md-sys-motion-spring-fast-effects);
+}
+.page-bar::after {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: var(--app-chrome-fade);
+  background: linear-gradient(to top, transparent, var(--md-sys-color-surface));
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-spring-fast-effects-duration)
+    var(--md-sys-motion-spring-fast-effects);
 }
 .page-bar--raised {
   background: var(--md-sys-color-surface);
-  box-shadow: inset 0 -1px 0 0 var(--md-sys-color-outline-variant);
+}
+.page-bar--raised::after {
+  opacity: 1;
 }
 .page-bar__row {
   display: flex;
