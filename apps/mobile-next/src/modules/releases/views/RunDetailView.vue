@@ -1,6 +1,6 @@
 <template>
   <AppPage :title="headline" :subtitle="app?.name" name="run" back :heading="false">
-    <M3PullToRefresh :refresh="detail.refresh" :label="t('runs.refresh')" />
+    <BrandPullToRefresh :refresh="detail.refresh" :label="t('runs.refresh')" />
 
     <div v-if="run" class="flex flex-col gap-5 px-4 pt-2 pb-10">
       <header class="flex items-start gap-4" data-page-title>
@@ -129,6 +129,7 @@
 </template>
 
 <script setup lang="ts">
+import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue";
 import type { Router } from "framework7/types";
 import EnvironmentTag from "@/shared/components/catalog/EnvironmentTag.vue";
 import EmptyState from "@/shared/components/layout/EmptyState.vue";

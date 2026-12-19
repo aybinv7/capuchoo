@@ -9,7 +9,7 @@
 
     <NoAppState v-if="!app" :text="t('errors.empty')" />
     <template v-else>
-      <M3PullToRefresh :refresh="list.refresh" :label="t('errors.refresh')" />
+      <BrandPullToRefresh :refresh="list.refresh" :label="t('errors.refresh')" />
       <M3List v-if="list.issues.value.length > 0" class="pb-24" :label="t('tabs.errors')">
         <IssueRow
           v-for="issue in list.issues.value"
@@ -34,6 +34,7 @@
 </template>
 
 <script setup lang="ts">
+import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue";
 import type { Router } from "framework7/types";
 import IssueRow from "../components/IssueRow.vue";
 import { useIssueList } from "../composables/useIssueList";

@@ -1,6 +1,6 @@
 <template>
   <AppPage :title="t('devices.title')" :subtitle="app?.name" name="devices" back>
-    <M3PullToRefresh :refresh="list.refresh" :label="t('devices.refresh')" />
+    <BrandPullToRefresh :refresh="list.refresh" :label="t('devices.refresh')" />
     <div class="flex flex-col gap-3 pb-10">
       <div class="px-4">
         <M3SearchBar
@@ -44,6 +44,7 @@
 </template>
 
 <script setup lang="ts">
+import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue";
 import type { Router } from "framework7/types";
 import EmptyState from "@/shared/components/layout/EmptyState.vue";
 import { formatCount } from "@/shared/utils/format/format";

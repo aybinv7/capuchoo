@@ -1,6 +1,6 @@
 <template>
   <AppPage :title="t('sessions.device.title')" :subtitle="deviceName" name="device-sessions" back>
-    <M3PullToRefresh :refresh="sessions.refresh" :label="t('sessions.refresh')" />
+    <BrandPullToRefresh :refresh="sessions.refresh" :label="t('sessions.refresh')" />
     <p
       v-if="sessions.error.value && sessions.sessions.value.length > 0"
       class="type-body-small m-0 px-6 pb-2 text-rec"
@@ -33,6 +33,7 @@
 </template>
 
 <script setup lang="ts">
+import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue";
 import type { Router } from "framework7/types";
 import SessionRow from "@/shared/components/sessions/SessionRow.vue";
 import { useDeviceSessions } from "@/shared/insights/useDeviceSessions";

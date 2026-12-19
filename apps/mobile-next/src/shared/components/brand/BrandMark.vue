@@ -1,12 +1,16 @@
 <template>
   <svg
     class="brand-mark"
-    :class="{ 'brand-mark--draw': props.animated }"
+    :class="{
+      'brand-mark--draw': props.animated && props.progress === undefined,
+      'brand-mark--scrub': props.progress !== undefined,
+      'brand-mark--armed': props.progress !== undefined && props.progress >= 1,
+    }"
     viewBox="0 0 200 200"
     role="img"
     :aria-label="props.label"
     :aria-hidden="props.label ? undefined : 'true'"
-    :style="{ '--brand-mark-arc': BRAND_MARK_COLOR }"
+    :style="scrubStyle"
   >
     <path
       class="brand-mark__arc"
@@ -33,11 +37,22 @@ import { markGeometry } from "@/shared/brand/markGeometry";
 
 /**
  * The Capuchoo mark in the app's own ink: orange arc and arrow, a dot in `currentColor` so it is
- * ink on paper and paper on ink. `animated` draws it the way an update lands - the arc sweeps,
- * the arrow pops at its end, the dot settles - once; reduced motion shows it drawn.
+ * ink on paper and paper on ink. `animated` draws it once the way an update lands - the arc
+ * sweeps, the arrow pops at its end, the dot settles. `progress` (0..1) instead hands the drawing
+ * to a gesture: the arc follows it and the arrow pops only at 1, the moment a pull is armed.
+ * Reduced motion shows it drawn.
  */
-const props = defineProps<{ label?: string; animated?: boolean }>();
+const props = defineProps<{ label?: string; animated?: boolean; progress?: number }>();
 const mark = markGeometry();
+
+const scrubStyle = computed(() => {
+  const style: Record<string, string> = { "--brand-mark-arc": BRAND_MARK_COLOR };
+  if (props.progress === undefined) return style;
+  const progress = Math.min(1, Math.max(0, props.progress));
+  style["--brand-mark-offset"] = String(1 - progress);
+  style["--brand-mark-dot"] = String(Math.min(1, progress * 1.8));
+  return style;
+});
 </script>
 
 <style scoped>
@@ -66,6 +81,21 @@ const mark = markGeometry();
   transform: scale(0);
   animation: brand-mark-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 200ms forwards;
 }
+.brand-mark--scrub .brand-mark__arc {
+  stroke-dasharray: 1;
+  stroke-dashoffset: var(--brand-mark-offset);
+}
+.brand-mark--scrub .brand-mark__dot {
+  transform: scale(var(--brand-mark-dot));
+}
+.brand-mark--scrub .brand-mark__arrow {
+  transform: scale(0);
+  transition: transform 160ms cubic-bezier(0.3, 0, 0.8, 0.15);
+}
+.brand-mark--armed .brand-mark__arrow {
+  transform: scale(1);
+  transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
 @keyframes brand-mark-sweep {
   to {
     stroke-dashoffset: 0;
@@ -83,6 +113,9 @@ const mark = markGeometry();
     animation: none;
     stroke-dashoffset: 0;
     transform: none;
+  }
+  .brand-mark--scrub .brand-mark__arrow {
+    transition: none;
   }
 }
 </style>

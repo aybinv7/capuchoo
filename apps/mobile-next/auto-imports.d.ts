@@ -327,6 +327,7 @@ declare global {
   const usePreferredReducedMotion: typeof import('@vueuse/core').usePreferredReducedMotion
   const usePreferredReducedTransparency: typeof import('@vueuse/core').usePreferredReducedTransparency
   const usePrevious: typeof import('@vueuse/core').usePrevious
+  const usePullGesture: typeof import('./src/shared/composables/gesture/usePullGesture').usePullGesture
   const usePushPreferences: typeof import('./src/modules/inbox/composables/usePushPreferences').usePushPreferences
   const useRafFn: typeof import('@vueuse/core').useRafFn
   const useRailFollow: typeof import('./src/modules/sessions/composables/useRailFollow').useRailFollow
@@ -432,6 +433,9 @@ declare global {
   // @ts-ignore
   export type { Component, Slot, Slots, ComponentPublicInstance, ComputedRef, DirectiveBinding, ExtractDefaultPropTypes, ExtractPropTypes, ExtractPublicPropTypes, InjectionKey, PropType, Ref, ShallowRef, MaybeRef, MaybeRefOrGetter, VNode, WritableComputedRef } from 'vue'
   import('vue')
+  // @ts-ignore
+  export type { PullGestureOptions } from './src/shared/composables/gesture/usePullGesture'
+  import('./src/shared/composables/gesture/usePullGesture')
   // @ts-ignore
   export type { ActiveTab } from './src/shared/composables/navigation/useActiveTab'
   import('./src/shared/composables/navigation/useActiveTab')
@@ -841,6 +845,7 @@ declare module 'vue' {
     readonly usePreferredReducedMotion: UnwrapRef<typeof import('@vueuse/core')['usePreferredReducedMotion']>
     readonly usePreferredReducedTransparency: UnwrapRef<typeof import('@vueuse/core')['usePreferredReducedTransparency']>
     readonly usePrevious: UnwrapRef<typeof import('@vueuse/core')['usePrevious']>
+    readonly usePullGesture: UnwrapRef<typeof import('./src/shared/composables/gesture/usePullGesture')['usePullGesture']>
     readonly usePushPreferences: UnwrapRef<typeof import('./src/modules/inbox/composables/usePushPreferences')['usePushPreferences']>
     readonly useRafFn: UnwrapRef<typeof import('@vueuse/core')['useRafFn']>
     readonly useRailFollow: UnwrapRef<typeof import('./src/modules/sessions/composables/useRailFollow')['useRailFollow']>

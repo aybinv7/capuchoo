@@ -28,6 +28,7 @@ declare module 'vue' {
     AssistStatus: typeof import('./src/modules/sessions/components/AssistStatus.vue')['default']
     AssistView: typeof import('./src/modules/sessions/views/AssistView.vue')['default']
     BrandMark: typeof import('./src/shared/components/brand/BrandMark.vue')['default']
+    BrandPullToRefresh: typeof import('./src/shared/components/brand/BrandPullToRefresh.vue')['default']
     BuildDetailView: typeof import('./src/modules/releases/views/BuildDetailView.vue')['default']
     BuildRow: typeof import('./src/shared/components/catalog/BuildRow.vue')['default']
     BuildsView: typeof import('./src/modules/releases/views/BuildsView.vue')['default']

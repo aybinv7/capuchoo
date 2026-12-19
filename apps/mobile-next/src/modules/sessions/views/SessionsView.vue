@@ -10,7 +10,7 @@
 
     <NoAppState v-if="!app" :text="t('sessions.empty')" />
     <template v-else>
-      <M3PullToRefresh :refresh="list.refresh" :label="t('sessions.refresh')" />
+      <BrandPullToRefresh :refresh="list.refresh" :label="t('sessions.refresh')" />
       <SessionRefine
         class="pt-3"
         :facets="list.facets.value"
@@ -50,6 +50,7 @@
 </template>
 
 <script setup lang="ts">
+import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue";
 import type { Router } from "framework7/types";
 import SessionRow from "@/shared/components/sessions/SessionRow.vue";
 import SessionListSkeleton from "../components/SessionListSkeleton.vue";

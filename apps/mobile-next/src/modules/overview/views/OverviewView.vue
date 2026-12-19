@@ -10,7 +10,7 @@
     </template>
     <NoAppState v-if="!app" :text="t('overview.empty')" />
     <template v-else>
-      <M3PullToRefresh :refresh="overview.refresh" :label="t('overview.refresh')" />
+      <BrandPullToRefresh :refresh="overview.refresh" :label="t('overview.refresh')" />
 
       <div v-if="!overview.loaded.value" class="flex justify-center py-16">
         <M3LoadingIndicator :label="t('overview.loading')" />
@@ -155,6 +155,7 @@
 </template>
 
 <script setup lang="ts">
+import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue";
 import { useAccess } from "@/shared/access/useAccess";
 import StatTile from "@/shared/components/catalog/StatTile.vue";
 import { useActiveTab } from "@/shared/composables/navigation/useActiveTab";

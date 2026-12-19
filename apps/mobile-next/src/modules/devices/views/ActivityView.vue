@@ -1,6 +1,6 @@
 <template>
   <AppPage :title="t('devices.activity.title')" :subtitle="app?.name" name="device-activity" back>
-    <M3PullToRefresh :refresh="feed.refresh" :label="t('devices.refresh')" />
+    <BrandPullToRefresh :refresh="feed.refresh" :label="t('devices.refresh')" />
     <div class="flex flex-col gap-3 pb-10">
       <div class="flex gap-2 overflow-x-auto px-4" data-no-drawer-swipe>
         <M3Chip
@@ -41,6 +41,7 @@
 </template>
 
 <script setup lang="ts">
+import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue";
 import type { Router } from "framework7/types";
 import EmptyState from "@/shared/components/layout/EmptyState.vue";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";

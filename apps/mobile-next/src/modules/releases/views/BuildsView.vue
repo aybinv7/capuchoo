@@ -9,7 +9,7 @@
 
     <NoAppState v-if="!app" :text="t('builds.empty')" />
     <template v-else>
-      <M3PullToRefresh :refresh="refresh" :label="t('builds.refresh')" />
+      <BrandPullToRefresh :refresh="refresh" :label="t('builds.refresh')" />
 
       <div v-if="view === 'runs'" class="pt-2 pb-24">
         <M3List v-if="runs.runs.value.length > 0" :label="t('runs.title')">
@@ -92,6 +92,7 @@
 </template>
 
 <script setup lang="ts">
+import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue";
 import type { Router } from "framework7/types";
 import BuildRow from "@/shared/components/catalog/BuildRow.vue";
 import { useApiFailure } from "@/shared/composables/api/useApiFailure";

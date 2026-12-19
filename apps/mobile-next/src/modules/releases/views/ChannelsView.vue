@@ -2,7 +2,7 @@
   <AppPage :title="t('tabs.channels')" :subtitle="app?.name" name="channels">
     <NoAppState v-if="!app" :text="t('channels.empty')" />
     <template v-else>
-      <M3PullToRefresh :refresh="refresh" :label="t('channels.refresh')" />
+      <BrandPullToRefresh :refresh="refresh" :label="t('channels.refresh')" />
       <div v-if="groups.length > 0" class="flex flex-col gap-2 pb-24">
         <template v-for="group in groups" :key="group.key">
           <SectionHeader :title="t(`channels.groups.${group.key}`)" />
@@ -37,6 +37,7 @@
 </template>
 
 <script setup lang="ts">
+import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue";
 import type { Router } from "framework7/types";
 import type { Channel } from "@/domains/catalog/catalog.repository";
 import { useApiFailure } from "@/shared/composables/api/useApiFailure";

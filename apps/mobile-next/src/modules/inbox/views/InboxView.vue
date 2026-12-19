@@ -16,7 +16,7 @@
       </M3IconButton>
     </template>
 
-    <M3PullToRefresh :refresh="inbox.refresh" :label="t('inbox.refresh')" />
+    <BrandPullToRefresh :refresh="inbox.refresh" :label="t('inbox.refresh')" />
     <PushBanner :permission="inbox.push.value" @enable="inbox.enablePush" />
 
     <div v-if="inbox.days.value.length > 0" class="flex flex-col pb-10">
@@ -48,6 +48,7 @@
 </template>
 
 <script setup lang="ts">
+import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue";
 import type { Router } from "framework7/types";
 import InboxRow from "../components/InboxRow.vue";
 import PushBanner from "../components/PushBanner.vue";

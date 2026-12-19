@@ -5,7 +5,7 @@
         <i-ms-content-copy-outline-rounded />
       </M3IconButton>
     </template>
-    <M3PullToRefresh :refresh="detail.refresh" :label="t('devices.refresh')" />
+    <BrandPullToRefresh :refresh="detail.refresh" :label="t('devices.refresh')" />
 
     <div class="flex flex-col gap-5 px-4 pt-2 pb-10">
       <header v-if="device" class="flex items-center gap-4" data-page-title>
@@ -138,6 +138,7 @@
 </template>
 
 <script setup lang="ts">
+import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue";
 import type { Router } from "framework7/types";
 import { deviceLabel } from "@/domains/fleet/fleet.mappers";
 import FactList, { type Fact } from "@/shared/components/layout/FactList.vue";

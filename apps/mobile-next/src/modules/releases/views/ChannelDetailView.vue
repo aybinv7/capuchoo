@@ -7,7 +7,7 @@
     :heading="false"
   >
     <template v-if="view">
-      <M3PullToRefresh :refresh="refresh" :label="t('channels.refresh')" />
+      <BrandPullToRefresh :refresh="refresh" :label="t('channels.refresh')" />
       <div class="flex flex-col gap-5 px-4 pt-2 pb-10">
         <header class="flex items-center gap-4" data-page-title>
           <M3Shape
@@ -154,6 +154,7 @@
 </template>
 
 <script setup lang="ts">
+import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue";
 import type { Router } from "framework7/types";
 import EnvironmentTag from "@/shared/components/catalog/EnvironmentTag.vue";
 import BuildRow from "@/shared/components/catalog/BuildRow.vue";
