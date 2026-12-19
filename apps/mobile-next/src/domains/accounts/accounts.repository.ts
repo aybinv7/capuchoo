@@ -164,6 +164,21 @@ export async function findApp(
   return row ?? null;
 }
 
+/** Records an app's new icon, or its removal, as the server answered it. */
+export async function setAppIcon(
+  db: Kysely<Database>,
+  accountId: string,
+  appId: string,
+  iconUrl: string | null,
+): Promise<void> {
+  await db
+    .updateTable("app")
+    .set({ icon_url: iconUrl })
+    .where("account_id", "=", accountId)
+    .where("id", "=", appId)
+    .execute();
+}
+
 /**
  * The accounts that reach an app id, the preferred one first. A push names an app, not a server,
  * and the same server signed in twice reaches the same app through two accounts.

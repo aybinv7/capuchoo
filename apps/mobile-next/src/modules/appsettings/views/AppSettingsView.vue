@@ -8,20 +8,22 @@
   >
     <div v-if="app" class="flex flex-col gap-5 px-4 pt-2 pb-10">
       <header class="flex items-center gap-4" data-page-title>
-        <img
-          v-if="summary.row.value?.icon_url"
-          :src="summary.row.value.icon_url"
-          alt=""
-          class="size-16 shrink-0 rounded-xl object-cover"
-          decoding="async"
+        <AppIconButton
+          :url="summary.row.value?.icon_url ?? null"
+          :name="app.name"
+          :editable="icon.canChange.value"
+          :busy="icon.busy.value || icon.preparing.value"
+          @change="changeIcon"
         />
-        <M3Shape
-          v-else
-          shape="cookie9Sided"
-          class="size-16 shrink-0 bg-select-container text-on-select-container"
-        >
-          <span class="type-headline-small" aria-hidden="true">{{ app.name.charAt(0) }}</span>
-        </M3Shape>
+        <input
+          ref="picker"
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/*"
+          class="hidden"
+          tabindex="-1"
+          aria-hidden="true"
+          @change="onPicked"
+        />
         <div class="flex min-w-0 flex-col gap-1">
           <h1 class="type-headline-small m-0 truncate text-on-surface">{{ app.name }}</h1>
           <span class="mono type-label-medium truncate text-on-surface-variant" dir="ltr">
@@ -62,6 +64,13 @@
         {{ t("appSettings.dashboardOnly") }}
       </p>
     </div>
+    <AppIconPreview
+      :icon="icon.preview.value"
+      :busy="icon.busy.value"
+      @use="icon.upload"
+      @again="choose"
+      @cancel="icon.cancel"
+    />
   </AppPage>
 </template>
 
@@ -69,12 +78,50 @@
 import type { Router } from "framework7/types";
 import FactList, { type Fact } from "@/shared/components/layout/FactList.vue";
 import { formatCount } from "@/shared/utils/format/format";
+import { markRaw } from "vue";
+import ImageIcon from "~icons/material-symbols/image-outline-rounded";
+import DeleteIcon from "~icons/material-symbols/delete-outline-rounded";
+import AppIconButton from "../components/AppIconButton.vue";
+import AppIconPreview from "../components/AppIconPreview.vue";
+import { useAppIcon } from "../composables/useAppIcon";
 import { useAppSummary } from "../composables/useAppSummary";
 
 const props = defineProps<{ f7router: Router.Router }>();
 const { t, locale } = useI18n();
 const summary = useAppSummary();
 const app = summary.app;
+const icon = useAppIcon();
+const sheet = useActionSheet();
+const picker = useTemplateRef<HTMLInputElement>("picker");
+const icons = { image: markRaw(ImageIcon), remove: markRaw(DeleteIcon) };
+
+function choose() {
+  picker.value?.click();
+}
+
+async function changeIcon() {
+  if (!summary.row.value?.icon_url) return choose();
+  const choice = await sheet.open({
+    title: t("appIcon.change"),
+    groups: [
+      {
+        items: [
+          { id: "choose", label: t("appIcon.choose"), icon: icons.image },
+          { id: "remove", label: t("appIcon.remove"), icon: icons.remove, tone: "destructive" },
+        ],
+      },
+    ],
+  });
+  if (choice === "choose") choose();
+  else if (choice === "remove") await icon.remove();
+}
+
+function onPicked(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = "";
+  if (file) void icon.prepare(file);
+}
 
 function count(value: number): string {
   return formatCount(value, locale.value);

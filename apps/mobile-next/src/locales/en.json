@@ -1029,5 +1029,22 @@
       "headline": "End live for {target}?",
       "text": "The stream stops; what was recorded stays."
     }
+  },
+  "appIcon": {
+    "change": "Change the app icon",
+    "choose": "Choose an image",
+    "remove": "Remove icon",
+    "removeHeadline": "Remove the app icon?",
+    "removeText": "The app shows its first letter again, here and on the dashboard. The next deploy may set one from the build.",
+    "removed": "Icon removed",
+    "saved": "Icon updated",
+    "previewTitle": "New app icon",
+    "previewLead": "The centre square of your image, as it will look everywhere the app is shown.",
+    "asLauncher": "Launcher",
+    "asRound": "Round",
+    "asList": "List",
+    "chooseAnother": "Choose another",
+    "use": "Use this icon",
+    "uploading": "Uploading"
   }
 }

@@ -1029,5 +1029,22 @@
       "headline": "Arrêter le direct de {target} ?",
       "text": "La diffusion s’arrête ; ce qui a été enregistré reste."
     }
+  },
+  "appIcon": {
+    "change": "Changer l’icône de l’app",
+    "choose": "Choisir une image",
+    "remove": "Supprimer l’icône",
+    "removeHeadline": "Supprimer l’icône de l’app ?",
+    "removeText": "L’app affiche de nouveau sa première lettre, ici et sur le tableau de bord. Le prochain déploiement pourra en définir une depuis le build.",
+    "removed": "Icône supprimée",
+    "saved": "Icône mise à jour",
+    "previewTitle": "Nouvelle icône",
+    "previewLead": "Le carré central de votre image, tel qu’il apparaîtra partout où l’app est affichée.",
+    "asLauncher": "Lanceur",
+    "asRound": "Ronde",
+    "asList": "Liste",
+    "chooseAnother": "En choisir une autre",
+    "use": "Utiliser cette icône",
+    "uploading": "Envoi"
   }
 }

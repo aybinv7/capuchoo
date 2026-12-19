@@ -69,8 +69,41 @@ export async function request<T>(
   path: string,
   body?: unknown,
 ): Promise<T> {
+  return send<T>(credentials, method, path, body === undefined ? null : { kind: "json", body });
+}
+
+/** Sends `bytes` as the raw request body - an image upload, where JSON would triple the size. */
+export function requestBytes<T>(
+  credentials: Credentials,
+  method: Method,
+  path: string,
+  bytes: Uint8Array,
+  contentType: string,
+): Promise<T> {
+  return send<T>(credentials, method, path, { kind: "bytes", bytes, contentType });
+}
+
+type Payload =
+  | { kind: "json"; body: unknown }
+  | { kind: "bytes"; bytes: Uint8Array; contentType: string };
+
+function base64Of(bytes: Uint8Array): string {
+  let binary = "";
+  const CHUNK = 0x8000;
+  for (let index = 0; index < bytes.length; index += CHUNK)
+    binary += String.fromCharCode(...bytes.subarray(index, index + CHUNK));
+  return btoa(binary);
+}
+
+async function send<T>(
+  credentials: Credentials,
+  method: Method,
+  path: string,
+  payload: Payload | null,
+): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (payload)
+    headers["Content-Type"] = payload.kind === "json" ? "application/json" : payload.contentType;
   if (credentials.token) headers.Authorization = `Bearer ${credentials.token}`;
 
   const native = Capacitor.isNativePlatform();
@@ -84,7 +117,10 @@ export async function request<T>(
         url,
         method,
         headers,
-        ...(body !== undefined ? { data: body } : {}),
+        ...(payload?.kind === "json" ? { data: payload.body } : {}),
+        ...(payload?.kind === "bytes"
+          ? { data: base64Of(payload.bytes), dataType: "file" as const }
+          : {}),
         connectTimeout: TIMEOUT_MS,
         readTimeout: TIMEOUT_MS,
       });
@@ -94,7 +130,8 @@ export async function request<T>(
       const response = await fetch(url, {
         method,
         headers,
-        ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+        ...(payload?.kind === "json" ? { body: JSON.stringify(payload.body) } : {}),
+        ...(payload?.kind === "bytes" ? { body: payload.bytes.slice().buffer } : {}),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       status = response.status;

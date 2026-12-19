@@ -180,6 +180,7 @@ declare global {
   const useAndroidBackButton: typeof import('./src/plugins/capacitor/useAndroidBackButton').useAndroidBackButton
   const useAnimate: typeof import('@vueuse/core').useAnimate
   const useApiFailure: typeof import('./src/shared/composables/api/useApiFailure').useApiFailure
+  const useAppIcon: typeof import('./src/modules/appsettings/composables/useAppIcon').useAppIcon
   const useAppSummary: typeof import('./src/modules/appsettings/composables/useAppSummary').useAppSummary
   const useAppearance: typeof import('./src/modules/settings/composables/useAppearance').useAppearance
   const useArrayDifference: typeof import('@vueuse/core').useArrayDifference
@@ -693,6 +694,7 @@ declare module 'vue' {
     readonly useAndroidBackButton: UnwrapRef<typeof import('./src/plugins/capacitor/useAndroidBackButton')['useAndroidBackButton']>
     readonly useAnimate: UnwrapRef<typeof import('@vueuse/core')['useAnimate']>
     readonly useApiFailure: UnwrapRef<typeof import('./src/shared/composables/api/useApiFailure')['useApiFailure']>
+    readonly useAppIcon: UnwrapRef<typeof import('./src/modules/appsettings/composables/useAppIcon')['useAppIcon']>
     readonly useAppSummary: UnwrapRef<typeof import('./src/modules/appsettings/composables/useAppSummary')['useAppSummary']>
     readonly useAppearance: UnwrapRef<typeof import('./src/modules/settings/composables/useAppearance')['useAppearance']>
     readonly useArrayDifference: UnwrapRef<typeof import('@vueuse/core')['useArrayDifference']>
