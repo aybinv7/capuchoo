@@ -144,6 +144,12 @@ export default defineConfig(({ mode }) => ({
   },
   build: { target: "esnext" },
   test: {
+    /**
+     * Repository tests each open a fresh sql.js database and run every migration. Cold, on a
+     * shared CI runner, the first test in a file took 5-6 s, so the 5 s default failed the
+     * pipeline - and with it the server deploy behind it - on tests that were correct.
+     */
+    testTimeout: 20_000,
     server: {
       deps: {
         /** material-color-utilities 0.4.0 has an extensionless import Node's ESM loader rejects. */
