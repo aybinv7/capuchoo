@@ -7,12 +7,16 @@ function fakePlayer(playing = false) {
   const player = {
     time: ref(1000),
     playing: ref(playing),
-    seek: vi.fn((ms: number) => {
+    seek: vi.fn<(ms: number) => void>((ms) => {
       seeks.push(ms);
       player.time.value = ms;
     }),
-    play: vi.fn(() => (player.playing.value = true)),
-    pause: vi.fn(() => (player.playing.value = false)),
+    play: vi.fn<() => void>(() => {
+      player.playing.value = true;
+    }),
+    pause: vi.fn<() => void>(() => {
+      player.playing.value = false;
+    }),
   };
   return { player, seeks };
 }
