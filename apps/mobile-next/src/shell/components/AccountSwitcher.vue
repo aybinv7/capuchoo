@@ -5,11 +5,37 @@
     :label="t('switcher.title')"
     @update:open="emit('update:open', $event)"
   >
-    <div class="flex flex-col gap-2 pb-2">
-      <section v-for="entry in props.accounts" :key="entry.account.id">
-        <p class="mono type-label-medium m-0 px-6 pt-3 pb-1 text-on-surface-variant" dir="ltr">
-          {{ entry.host }} · {{ entry.account.email }}
-        </p>
+    <div class="flex flex-col gap-3 px-4 pb-2">
+      <section
+        v-for="entry in props.accounts"
+        :key="entry.account.id"
+        class="overflow-hidden rounded-xl bg-surface-container"
+        :aria-label="entry.host"
+      >
+        <header class="flex min-h-12 items-center gap-3 ps-4 pe-2 pt-2">
+          <i-ms-dns-outline-rounded class="size-5 shrink-0 text-on-surface-variant" />
+          <span class="flex min-w-0 flex-1 flex-col">
+            <span class="type-title-small truncate text-on-surface" dir="ltr">{{
+              entry.host
+            }}</span>
+            <span
+              v-if="sharedHosts.has(entry.host)"
+              class="type-label-small truncate text-on-surface-variant"
+              dir="ltr"
+            >
+              {{ entry.account.email }}
+            </span>
+          </span>
+          <M3Button
+            v-if="entry.account.needs_sign_in"
+            variant="tonal"
+            size="xs"
+            @click="emit('signInAgain', entry.account.endpoint, entry.account.email)"
+          >
+            <template #icon><i-ms-key-off-outline-rounded /></template>
+            {{ t("accounts.signInAgain") }}
+          </M3Button>
+        </header>
         <M3List variant="standard" :label="entry.host">
           <M3ListItem
             v-for="org in entry.organizations"
@@ -22,29 +48,19 @@
             <template #leading>
               <M3Shape
                 :shape="isCurrent(entry.account.id, org.id) ? 'cookie9Sided' : 'circle'"
-                class="size-9"
+                class="size-8"
                 :class="
                   isCurrent(entry.account.id, org.id)
                     ? 'bg-select-container text-on-select-container'
                     : 'bg-surface-container-highest text-on-surface-variant'
                 "
               >
-                <span class="type-title-small" aria-hidden="true">{{ org.name.charAt(0) }}</span>
+                <span class="type-label-large" aria-hidden="true">{{ org.name.charAt(0) }}</span>
               </M3Shape>
             </template>
             <template v-if="isCurrent(entry.account.id, org.id)" #trailing>
               <i-ms-check-rounded class="text-primary" />
             </template>
-          </M3ListItem>
-          <M3ListItem
-            v-if="entry.account.needs_sign_in"
-            clickable
-            tone="destructive"
-            :headline="t('accounts.signInAgain')"
-            :supporting="t('accounts.expired')"
-            @click="emit('signInAgain', entry.account.endpoint, entry.account.email)"
-          >
-            <template #leading><i-ms-key-off-outline-rounded /></template>
           </M3ListItem>
         </M3List>
       </section>
@@ -68,8 +84,10 @@
 import type { SwitcherAccount } from "../composables/useDrawerContext";
 
 /**
- * Every organization on every server, one tap each. Switching never signs out: an organization is
- * a filter over what the server already sent, a server is a different token from the vault.
+ * Every organization on every server, one tap each, a card per server. The card names its server
+ * once, in plain type; the account's email shows only where two accounts share a server and the
+ * host alone would not tell them apart. Switching never signs out: an organization is a filter
+ * over what the server already sent, a server is a different token from the vault.
  */
 const props = defineProps<{
   open: boolean;
@@ -85,6 +103,16 @@ const emit = defineEmits<{
   manage: [];
 }>();
 const { t } = useI18n();
+
+const sharedHosts = computed(() => {
+  const seen = new Set<string>();
+  const shared = new Set<string>();
+  for (const entry of props.accounts) {
+    if (seen.has(entry.host)) shared.add(entry.host);
+    seen.add(entry.host);
+  }
+  return shared;
+});
 
 function isCurrent(accountId: string, organizationId: string): boolean {
   return props.accountId === accountId && props.organizationId === organizationId;

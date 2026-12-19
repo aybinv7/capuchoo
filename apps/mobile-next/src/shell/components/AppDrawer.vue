@@ -14,20 +14,22 @@
       </div>
     </template>
 
-    <div class="flex flex-col gap-2 pb-4">
+    <div class="drawer-body flex flex-col gap-2">
       <DrawerAccount
         :current="context.current.value"
         @add="go('/accounts/sign-in/')"
         @switch="switcherOpen = true"
       />
 
-      <SectionHeader :title="t('drawer.apps')" />
-      <DrawerApps
-        :apps="context.apps.value"
-        :selected-id="context.appId.value"
-        :empty-text="context.current.value ? t('drawer.emptyOrganization') : t('drawer.noApps')"
-        @open="openApp"
-      />
+      <SectionHeader class="shrink-0" :title="t('drawer.apps')" />
+      <div class="drawer-body__apps min-h-0 flex-1 overflow-y-auto pb-4">
+        <DrawerApps
+          :apps="context.apps.value"
+          :selected-id="context.appId.value"
+          :empty-text="context.current.value ? t('drawer.emptyOrganization') : t('drawer.noApps')"
+          @open="openApp"
+        />
+      </div>
     </div>
 
     <template #footer>
@@ -69,6 +71,8 @@ import DrawerApps from "./DrawerApps.vue";
  * The drawer, after the Claude app's: context on the left edge, one swipe or tap away. It holds
  * everything that is not a section of the current app - the account and organization, the apps
  * to switch between, servers, downloads, settings - so the bottom bar stays about the app itself.
+ * Only the apps scroll: the account card above them stays put however many apps an organization
+ * has, so the context is never pushed out of sight.
  */
 const { t } = useI18n();
 const drawer = useDrawer();
@@ -104,3 +108,18 @@ function signInAgain(endpoint: string, email: string) {
   fromSwitcher(`/accounts/sign-in/?${new URLSearchParams({ endpoint, email }).toString()}`);
 }
 </script>
+
+<style scoped>
+:global(.m3-side-sheet__body:has(> .drawer-body)) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.drawer-body {
+  min-height: 0;
+  flex: 1;
+}
+.drawer-body__apps {
+  overscroll-behavior: contain;
+}
+</style>
