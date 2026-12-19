@@ -93,7 +93,7 @@
         </p>
       </Transition>
 
-      <div class="sign-in__submit flex flex-col gap-2 pt-2 pb-4">
+      <div class="flex flex-col gap-2 pt-2 pb-8">
         <M3Button
           type="submit"
           variant="filled"
@@ -147,11 +147,6 @@ async function onSubmit() {
 </script>
 
 <style scoped>
-.sign-in__submit {
-  position: sticky;
-  bottom: 0;
-  background: linear-gradient(to top, var(--md-sys-color-surface) 70%, transparent);
-}
 .sign-in-error-enter-active,
 .sign-in-error-leave-active {
   transition:

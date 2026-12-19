@@ -8,15 +8,18 @@
     @update:open="drawer.set"
   >
     <template #header>
-      <div class="flex w-full items-center gap-3 px-6 pt-4 pb-3">
-        <BrandMark class="size-8 text-on-surface" />
-        <span class="type-title-large-emphasized flex-1 text-on-surface">{{ appName }}</span>
-        <span
-          class="mono type-label-small rounded-full bg-surface-container-high px-2 py-0.5 text-on-surface-variant"
-        >
-          {{ version }}
-        </span>
+      <div class="flex min-w-0 flex-1 items-center gap-3">
+        <BrandMark class="size-9 shrink-0 text-on-surface" />
+        <div class="flex min-w-0 flex-col">
+          <span class="type-title-large-emphasized truncate text-on-surface">{{ appName }}</span>
+          <span class="mono type-label-small text-on-surface-variant" dir="ltr"
+            >v{{ version }}</span
+          >
+        </div>
       </div>
+      <M3IconButton :label="t('drawer.settings')" @click="go('/settings/')">
+        <i-ms-settings-outline-rounded />
+      </M3IconButton>
     </template>
 
     <div class="drawer-body flex flex-col gap-2">
@@ -46,17 +49,25 @@
     </div>
 
     <template #footer>
-      <nav class="grid grid-cols-3 gap-2 px-3 pt-2 pb-3" :aria-label="t('drawer.more')">
+      <nav class="drawer-links flex flex-col gap-1" :aria-label="t('drawer.more')">
         <button
           v-for="link in LINKS"
           :key="link.path"
           v-ripple
           type="button"
-          class="drawer-link bevel flex flex-col items-center gap-1 rounded-2xl bg-surface-container px-2 py-3 text-on-surface"
+          class="drawer-link flex items-center gap-3 rounded-2xl px-3 py-2 text-start text-on-surface"
           @click="go(link.path)"
         >
-          <component :is="link.icon" class="size-6" />
-          <span class="type-label-medium truncate">{{ t(link.label) }}</span>
+          <span class="flex size-10 shrink-0 items-center justify-center">
+            <component :is="link.icon" class="size-6 text-on-surface-variant" />
+          </span>
+          <span class="type-title-small flex-1">{{ t(link.label) }}</span>
+          <span
+            v-if="link.path === '/accounts/' && context.switcher.value.length > 0"
+            class="mono type-label-medium text-on-surface-variant"
+          >
+            {{ context.switcher.value.length }}
+          </span>
         </button>
       </nav>
     </template>
@@ -79,7 +90,6 @@ import { vRipple } from "@cavulsqa/m3e-vue";
 import { markRaw } from "vue";
 import DnsIcon from "~icons/material-symbols/dns-outline-rounded";
 import DownloadIcon from "~icons/material-symbols/download-rounded";
-import SettingsIcon from "~icons/material-symbols/settings-outline-rounded";
 import { START_TAB } from "@/app/tabs";
 import BrandMark from "@/shared/components/brand/BrandMark.vue";
 import { useSession } from "@/shared/session/useSession";
@@ -98,7 +108,6 @@ import DrawerApps from "./DrawerApps.vue";
 const LINKS = [
   { path: "/accounts/", label: "drawer.servers", icon: markRaw(DnsIcon) },
   { path: "/downloads/", label: "drawer.downloads", icon: markRaw(DownloadIcon) },
-  { path: "/settings/", label: "drawer.settings", icon: markRaw(SettingsIcon) },
 ] as const;
 
 const { t } = useI18n();
@@ -149,11 +158,14 @@ function signInAgain(endpoint: string, email: string) {
 .drawer-body__apps {
   overscroll-behavior: contain;
 }
+.drawer-links {
+  margin: -8px -12px;
+}
 .drawer-link {
   border: 0;
-  width: auto;
-  min-width: 0;
+  width: 100%;
   font: inherit;
+  background: none;
   cursor: pointer;
 }
 </style>
