@@ -482,4 +482,47 @@ export const migrations: MigrationSet = {
         .execute();
     },
   },
+  "010_app_settings": {
+    up: async (db) => {
+      const owned = (name: string) =>
+        db.schema
+          .createTable(name)
+          .addColumn("account_id", "text", (col) =>
+            col.notNull().references("account.id").onDelete("cascade"),
+          );
+
+      await owned("app_setting")
+        .addColumn("app_id", "text", (col) => col.notNull())
+        .addColumn("key", "text", (col) => col.notNull())
+        .addColumn("kind", "text", (col) => col.notNull())
+        .addColumn("description", "text", (col) => col.notNull().defaultTo(""))
+        .addColumn("minimum", "integer")
+        .addColumn("maximum", "integer")
+        .addColumn("choices", "text")
+        .addColumn("default_value", "text", (col) => col.notNull())
+        .addColumn("channels", "text", (col) => col.notNull().defaultTo("{}"))
+        .addColumn("revision", "integer", (col) => col.notNull())
+        .addColumn("updated_at", "text", (col) => col.notNull())
+        .addColumn("updated_by", "text")
+        .addPrimaryKeyConstraint("app_setting_pk", ["account_id", "app_id", "key"])
+        .execute();
+
+      await owned("setting_change")
+        .addColumn("id", "text", (col) => col.notNull())
+        .addColumn("app_id", "text", (col) => col.notNull())
+        .addColumn("key", "text", (col) => col.notNull())
+        .addColumn("action", "text", (col) => col.notNull())
+        .addColumn("details", "text", (col) => col.notNull().defaultTo("{}"))
+        .addColumn("actor", "text")
+        .addColumn("with_key", "integer", (col) => col.notNull().defaultTo(0))
+        .addColumn("created_at", "text", (col) => col.notNull())
+        .addPrimaryKeyConstraint("setting_change_pk", ["account_id", "id"])
+        .execute();
+      await db.schema
+        .createIndex("setting_change_by_setting")
+        .on("setting_change")
+        .columns(["account_id", "app_id", "key", "created_at"])
+        .execute();
+    },
+  },
 };

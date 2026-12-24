@@ -43,6 +43,15 @@
       <M3List variant="segmented">
         <M3ListItem
           clickable
+          :headline="t('config.title')"
+          :supporting="t('config.about')"
+          @click="props.f7router.navigate('/app-settings/config/')"
+        >
+          <template #leading><i-ms-instant-mix-outline-rounded /></template>
+          <template #trailing><i-ms-chevron-right-rounded class="rtl:-scale-x-100" /></template>
+        </M3ListItem>
+        <M3ListItem
+          clickable
           :headline="t('recording.title')"
           :supporting="t('appSettings.recordingAbout')"
           @click="props.f7router.navigate('/app-settings/recording/')"

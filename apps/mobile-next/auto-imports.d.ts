@@ -36,6 +36,7 @@ declare global {
   const computedEager: typeof import('@vueuse/core').computedEager
   const computedInject: typeof import('@vueuse/core').computedInject
   const computedWithControl: typeof import('@vueuse/core').computedWithControl
+  const configKeys: typeof import('./src/modules/appsettings/composables/config/configKeys').configKeys
   const controlledComputed: typeof import('@vueuse/core').controlledComputed
   const controlledRef: typeof import('@vueuse/core').controlledRef
   const createApp: typeof import('vue').createApp
@@ -312,6 +313,7 @@ declare global {
   const useNavigationVisibility: typeof import('./src/shared/composables/navigation/useNavigationVisibility').useNavigationVisibility
   const useNavigatorLanguage: typeof import('@vueuse/core').useNavigatorLanguage
   const useNetwork: typeof import('@vueuse/core').useNetwork
+  const useNewSetting: typeof import('./src/modules/appsettings/composables/config/useNewSetting').useNewSetting
   const useNotification: typeof import('@cavulsqa/m3e-vue').useNotification
   const useNotificationText: typeof import('./src/modules/inbox/composables/useNotificationText').useNotificationText
   const useNow: typeof import('@vueuse/core').useNow
@@ -346,6 +348,7 @@ declare global {
   const useReducedMotion: typeof import('@cavulsqa/m3e-vue').useReducedMotion
   const useRefHistory: typeof import('@vueuse/core').useRefHistory
   const useReleaseCatalog: typeof import('./src/modules/releases/composables/useReleaseCatalog').useReleaseCatalog
+  const useRemoteConfig: typeof import('./src/modules/appsettings/composables/config/useRemoteConfig').useRemoteConfig
   const useReplayFullscreen: typeof import('./src/modules/sessions/composables/useReplayFullscreen').useReplayFullscreen
   const useResizeObserver: typeof import('@vueuse/core').useResizeObserver
   const useRoleSwitch: typeof import('./src/modules/settings/composables/useRoleSwitch').useRoleSwitch
@@ -363,7 +366,11 @@ declare global {
   const useSessionList: typeof import('./src/modules/sessions/composables/useSessionList').useSessionList
   const useSessionPlayback: typeof import('./src/modules/sessions/composables/useSessionPlayback').useSessionPlayback
   const useSessionStorage: typeof import('@vueuse/core').useSessionStorage
-  const useShare: typeof import('./src/shared/composables/share/useShare').useShare
+  const useSettingEdit: typeof import('./src/modules/appsettings/composables/config/useSettingEdit').useSettingEdit
+  const useSettingHistory: typeof import('./src/modules/appsettings/composables/config/useSettingHistory').useSettingHistory
+  const useSettingPage: typeof import('./src/modules/appsettings/composables/config/useSettingPage').useSettingPage
+  const useSettingWrites: typeof import('./src/modules/appsettings/composables/config/useSettingWrites').useSettingWrites
+  const useShare: typeof import('@vueuse/core').useShare
   const useSignIn: typeof import('./src/modules/accounts/composables/useSignIn').useSignIn
   const useSlots: typeof import('vue').useSlots
   const useSnackbar: typeof import('@cavulsqa/m3e-vue').useSnackbar
@@ -379,6 +386,7 @@ declare global {
   const useStyleTag: typeof import('@vueuse/core').useStyleTag
   const useSupported: typeof import('@vueuse/core').useSupported
   const useSwipe: typeof import('@vueuse/core').useSwipe
+  const useSystemShare: typeof import('./src/shared/composables/share/useSystemShare').useSystemShare
   const useTabLens: typeof import('./src/shared/composables/navigation/useTabLens').useTabLens
   const useTemplateRef: typeof import('vue').useTemplateRef
   const useTemplateRefsList: typeof import('@vueuse/core').useTemplateRefsList
@@ -404,6 +412,7 @@ declare global {
   const useUserMedia: typeof import('@vueuse/core').useUserMedia
   const useVModel: typeof import('@vueuse/core').useVModel
   const useVModels: typeof import('@vueuse/core').useVModels
+  const useValueEditor: typeof import('./src/modules/appsettings/composables/config/useValueEditor').useValueEditor
   const useVibrate: typeof import('@vueuse/core').useVibrate
   const useViewRouter: typeof import('./src/shared/composables/navigation/useViewRouter').useViewRouter
   const useVirtualList: typeof import('@vueuse/core').useVirtualList
@@ -462,8 +471,8 @@ declare global {
   export type { WindowClass } from './src/shared/composables/navigation/useWindowClass'
   import('./src/shared/composables/navigation/useWindowClass')
   // @ts-ignore
-  export type { ShareContent } from './src/shared/composables/share/useShare'
-  import('./src/shared/composables/share/useShare')
+  export type { ShareContent } from './src/shared/composables/share/useSystemShare'
+  import('./src/shared/composables/share/useSystemShare')
   // @ts-ignore
   export type { ThemeControls } from './src/shared/composables/theme/useThemeSettings'
   import('./src/shared/composables/theme/useThemeSettings')
@@ -485,6 +494,15 @@ declare global {
   // @ts-ignore
   export type { SignInPrefill } from './src/modules/accounts/composables/useSignIn'
   import('./src/modules/accounts/composables/useSignIn')
+  // @ts-ignore
+  export type { RemoteConfig } from './src/modules/appsettings/composables/config/useRemoteConfig'
+  import('./src/modules/appsettings/composables/config/useRemoteConfig')
+  // @ts-ignore
+  export type { SettingWrites } from './src/modules/appsettings/composables/config/useSettingWrites'
+  import('./src/modules/appsettings/composables/config/useSettingWrites')
+  // @ts-ignore
+  export type { ValueTarget } from './src/modules/appsettings/composables/config/useValueEditor'
+  import('./src/modules/appsettings/composables/config/useValueEditor')
   // @ts-ignore
   export type { ActivityFilter } from './src/modules/devices/composables/useActivityFeed'
   import('./src/modules/devices/composables/useActivityFeed')
@@ -568,6 +586,7 @@ declare module 'vue' {
     readonly computedEager: UnwrapRef<typeof import('@vueuse/core')['computedEager']>
     readonly computedInject: UnwrapRef<typeof import('@vueuse/core')['computedInject']>
     readonly computedWithControl: UnwrapRef<typeof import('@vueuse/core')['computedWithControl']>
+    readonly configKeys: UnwrapRef<typeof import('./src/modules/appsettings/composables/config/configKeys')['configKeys']>
     readonly controlledComputed: UnwrapRef<typeof import('@vueuse/core')['controlledComputed']>
     readonly controlledRef: UnwrapRef<typeof import('@vueuse/core')['controlledRef']>
     readonly createApp: UnwrapRef<typeof import('vue')['createApp']>
@@ -839,6 +858,7 @@ declare module 'vue' {
     readonly useNavigationVisibility: UnwrapRef<typeof import('./src/shared/composables/navigation/useNavigationVisibility')['useNavigationVisibility']>
     readonly useNavigatorLanguage: UnwrapRef<typeof import('@vueuse/core')['useNavigatorLanguage']>
     readonly useNetwork: UnwrapRef<typeof import('@vueuse/core')['useNetwork']>
+    readonly useNewSetting: UnwrapRef<typeof import('./src/modules/appsettings/composables/config/useNewSetting')['useNewSetting']>
     readonly useNotification: UnwrapRef<typeof import('@cavulsqa/m3e-vue')['useNotification']>
     readonly useNotificationText: UnwrapRef<typeof import('./src/modules/inbox/composables/useNotificationText')['useNotificationText']>
     readonly useNow: UnwrapRef<typeof import('@vueuse/core')['useNow']>
@@ -873,6 +893,7 @@ declare module 'vue' {
     readonly useReducedMotion: UnwrapRef<typeof import('@cavulsqa/m3e-vue')['useReducedMotion']>
     readonly useRefHistory: UnwrapRef<typeof import('@vueuse/core')['useRefHistory']>
     readonly useReleaseCatalog: UnwrapRef<typeof import('./src/modules/releases/composables/useReleaseCatalog')['useReleaseCatalog']>
+    readonly useRemoteConfig: UnwrapRef<typeof import('./src/modules/appsettings/composables/config/useRemoteConfig')['useRemoteConfig']>
     readonly useReplayFullscreen: UnwrapRef<typeof import('./src/modules/sessions/composables/useReplayFullscreen')['useReplayFullscreen']>
     readonly useResizeObserver: UnwrapRef<typeof import('@vueuse/core')['useResizeObserver']>
     readonly useRoleSwitch: UnwrapRef<typeof import('./src/modules/settings/composables/useRoleSwitch')['useRoleSwitch']>
@@ -889,7 +910,11 @@ declare module 'vue' {
     readonly useSessionList: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionList')['useSessionList']>
     readonly useSessionPlayback: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionPlayback')['useSessionPlayback']>
     readonly useSessionStorage: UnwrapRef<typeof import('@vueuse/core')['useSessionStorage']>
-    readonly useShare: UnwrapRef<typeof import('./src/shared/composables/share/useShare')['useShare']>
+    readonly useSettingEdit: UnwrapRef<typeof import('./src/modules/appsettings/composables/config/useSettingEdit')['useSettingEdit']>
+    readonly useSettingHistory: UnwrapRef<typeof import('./src/modules/appsettings/composables/config/useSettingHistory')['useSettingHistory']>
+    readonly useSettingPage: UnwrapRef<typeof import('./src/modules/appsettings/composables/config/useSettingPage')['useSettingPage']>
+    readonly useSettingWrites: UnwrapRef<typeof import('./src/modules/appsettings/composables/config/useSettingWrites')['useSettingWrites']>
+    readonly useShare: UnwrapRef<typeof import('@vueuse/core')['useShare']>
     readonly useSignIn: UnwrapRef<typeof import('./src/modules/accounts/composables/useSignIn')['useSignIn']>
     readonly useSlots: UnwrapRef<typeof import('vue')['useSlots']>
     readonly useSnackbar: UnwrapRef<typeof import('@cavulsqa/m3e-vue')['useSnackbar']>
@@ -905,6 +930,7 @@ declare module 'vue' {
     readonly useStyleTag: UnwrapRef<typeof import('@vueuse/core')['useStyleTag']>
     readonly useSupported: UnwrapRef<typeof import('@vueuse/core')['useSupported']>
     readonly useSwipe: UnwrapRef<typeof import('@vueuse/core')['useSwipe']>
+    readonly useSystemShare: UnwrapRef<typeof import('./src/shared/composables/share/useSystemShare')['useSystemShare']>
     readonly useTabLens: UnwrapRef<typeof import('./src/shared/composables/navigation/useTabLens')['useTabLens']>
     readonly useTemplateRef: UnwrapRef<typeof import('vue')['useTemplateRef']>
     readonly useTemplateRefsList: UnwrapRef<typeof import('@vueuse/core')['useTemplateRefsList']>
@@ -930,6 +956,7 @@ declare module 'vue' {
     readonly useUserMedia: UnwrapRef<typeof import('@vueuse/core')['useUserMedia']>
     readonly useVModel: UnwrapRef<typeof import('@vueuse/core')['useVModel']>
     readonly useVModels: UnwrapRef<typeof import('@vueuse/core')['useVModels']>
+    readonly useValueEditor: UnwrapRef<typeof import('./src/modules/appsettings/composables/config/useValueEditor')['useValueEditor']>
     readonly useVibrate: UnwrapRef<typeof import('@vueuse/core')['useVibrate']>
     readonly useViewRouter: UnwrapRef<typeof import('./src/shared/composables/navigation/useViewRouter')['useViewRouter']>
     readonly useVirtualList: UnwrapRef<typeof import('@vueuse/core')['useVirtualList']>

@@ -1165,5 +1165,156 @@
         "text": "Make one and anyone can download the app from their browser, without an account."
       }
     }
+  },
+  "config": {
+    "title": "Remote config",
+    "about": "What the app reads while it runs, no new release needed",
+    "refresh": "Refresh the settings",
+    "loading": "Fetching the settings",
+    "readOnly": "Your role here can see settings but not change them. Developers can.",
+    "empty": {
+      "headline": "No settings yet",
+      "text": "A setting is a value your app reads while it runs. Change it here and phones take it the next time they ask.",
+      "askAdmin": "A setting is a value the app reads while it runs. An admin of this app can add one."
+    },
+    "untyped": "{count} older entry has no type yet. Give it one on the dashboard. | {count} older entries have no type yet. Give them one on the dashboard.",
+    "add": "New setting",
+    "change": "Change {key}",
+    "default": "Default",
+    "defaultAbout": "Every channel without its own value",
+    "ownValue": "Own value",
+    "follows": "Default",
+    "followsDefault": "Follows the default",
+    "startsOwn": "Saving gives this channel its own value. It stops following the default.",
+    "source": "Where this channel's value comes from",
+    "served": "What phones get",
+    "valueLabel": "Value",
+    "save": "Change",
+    "saveProduction": "Change production",
+    "saving": "Saving",
+    "saved": "{key} changed. Apps take it the next time they ask.",
+    "value": {
+      "on": "On",
+      "off": "Off",
+      "empty": "empty",
+      "builtIn": "built into the app",
+      "default": "default"
+    },
+    "kind": {
+      "boolean": "On/off",
+      "integer": "Number",
+      "choice": "Choice",
+      "text": "Text"
+    },
+    "kindAbout": {
+      "boolean": "A switch.",
+      "integer": "A whole number, with limits if you want them.",
+      "choice": "One of a list you write.",
+      "text": "Any text."
+    },
+    "shape": {
+      "boolean": "On or off",
+      "integer": "Whole number",
+      "between": "Whole number, {minimum} to {maximum}",
+      "least": "Whole number, at least {minimum}",
+      "most": "Whole number, at most {maximum}",
+      "choice": "One of {choices}",
+      "text": "Text"
+    },
+    "number": {
+      "less": "One less",
+      "more": "One more"
+    },
+    "effects": {
+      "title": "What changes",
+      "none": "What phones get stays the same.",
+      "becomes": "becomes",
+      "kept": "{channels} keeps its own value. | {channels} keep their own values."
+    },
+    "phrase": {
+      "label": "Type {phrase} to confirm",
+      "about": "This reaches the people using the app."
+    },
+    "blocked": {
+      "role": "Changing a value needs the developer role.",
+      "prodRole": "This reaches production, which this app keeps to a stronger role than yours."
+    },
+    "refused": {
+      "changed": "Somebody changed this setting in the meantime. What you see is up to date now: check it, then save again.",
+      "confirm": "Production would get something else. Type the words above, then save again.",
+      "misfit": "A value already saved does not fit. Change that value first.",
+      "exists": "There is already a setting with this key."
+    },
+    "problem": {
+      "switch": "It is on or off.",
+      "number": "Write a whole number.",
+      "least": "The least is {limit}.",
+      "most": "The most is {limit}.",
+      "choice": "Pick one of the list.",
+      "long": "At most {limit} characters.",
+      "key": "Letters, digits, _ . and - only, not starting with a digit.",
+      "taken": "There is already a setting with this key.",
+      "limit": "A limit is a whole number.",
+      "crossed": "The least cannot be more than the most.",
+      "fewChoices": "Write at least two choices.",
+      "manyChoices": "At most {limit} choices.",
+      "longChoice": "A choice has at most {limit} characters.",
+      "badChoice": "Two choices are the same, or one is empty."
+    },
+    "history": {
+      "title": "Changes",
+      "loading": "Fetching the changes",
+      "none": "Nobody has changed it yet.",
+      "latest": "latest",
+      "created": "Added",
+      "edited": "Edited",
+      "editedFields": "Edited: {fields}",
+      "other": "Changed",
+      "withKey": "an API key",
+      "fields": {
+        "description": "description",
+        "minimum": "least allowed",
+        "maximum": "most allowed",
+        "choices": "choices"
+      }
+    },
+    "gone": {
+      "headline": "This setting is gone",
+      "text": "Somebody deleted it. Phones use the value built into the app."
+    },
+    "delete": {
+      "title": "Delete {key}?",
+      "text": "Every value it has goes with it, and phones use the one built into the app.",
+      "confirm": "Delete setting",
+      "done": "{key} deleted"
+    },
+    "form": {
+      "key": "Key",
+      "keyAbout": "The name the app's code reads, such as momentsPerDay",
+      "kind": "Kind of value",
+      "minimum": "Least",
+      "maximum": "Most",
+      "limitsAbout": "Leave one empty for no limit.",
+      "choices": "Choices",
+      "choicesAbout": "Press Enter after each one. At least two.",
+      "removeChoice": "Remove {choice}",
+      "description": "What it changes",
+      "effect": "Every channel gets this. It does something once the app's code reads the key.",
+      "add": "Add setting",
+      "added": "{key} added"
+    },
+    "edit": {
+      "title": "Edit setting",
+      "about": "The key and the kind stay, because installed apps read them. No channel's value changes.",
+      "save": "Save",
+      "misfit": "{channel} has {value}, which would no longer fit. Change that value first.",
+      "misfitDefault": "The default is {value}, which would no longer fit. Change it first."
+    },
+    "discard": {
+      "headline": "Discard what you wrote?",
+      "text": "Nothing has been saved yet.",
+      "confirm": "Discard",
+      "keep": "Keep editing"
+    }
   }
 }

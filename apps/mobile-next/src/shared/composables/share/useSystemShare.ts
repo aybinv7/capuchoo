@@ -18,7 +18,7 @@ const isCancel = (error: unknown) =>
  * rejects the call, and that must still end with the text somewhere the person can paste it.
  * Dismissing the sheet is a choice, not a failure, so it says nothing.
  */
-export function useShare() {
+export function useSystemShare() {
   const { t } = useI18n();
   const snackbar = useSnackbar();
   const { copy } = useCopy();

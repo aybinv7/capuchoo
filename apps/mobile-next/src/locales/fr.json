@@ -1165,5 +1165,156 @@
         "text": "Créez-en un et chacun pourra télécharger l'application depuis son navigateur, sans compte."
       }
     }
+  },
+  "config": {
+    "title": "Configuration à distance",
+    "about": "Ce que l’app lit pendant qu’elle tourne, sans nouvelle version",
+    "refresh": "Actualiser les réglages",
+    "loading": "Récupération des réglages",
+    "readOnly": "Votre rôle permet de voir les réglages, pas de les modifier. Les développeurs le peuvent.",
+    "empty": {
+      "headline": "Aucun réglage",
+      "text": "Un réglage est une valeur que votre app lit pendant qu’elle tourne. Changez-la ici et les téléphones la prennent à leur prochaine demande.",
+      "askAdmin": "Un réglage est une valeur que l’app lit pendant qu’elle tourne. Un admin de cette app peut en ajouter un."
+    },
+    "untyped": "{count} ancienne entrée n’a pas encore de type. Donnez-lui-en un sur le tableau de bord. | {count} anciennes entrées n’ont pas encore de type. Donnez-leur-en un sur le tableau de bord.",
+    "add": "Nouveau réglage",
+    "change": "Modifier {key}",
+    "default": "Par défaut",
+    "defaultAbout": "Tous les canaux sans valeur propre",
+    "ownValue": "Valeur propre",
+    "follows": "Par défaut",
+    "followsDefault": "Suit la valeur par défaut",
+    "startsOwn": "Enregistrer donne à ce canal sa propre valeur. Il ne suit plus la valeur par défaut.",
+    "source": "D’où vient la valeur de ce canal",
+    "served": "Ce que reçoivent les téléphones",
+    "valueLabel": "Valeur",
+    "save": "Modifier",
+    "saveProduction": "Modifier la production",
+    "saving": "Enregistrement",
+    "saved": "{key} modifié. Les apps le prennent à leur prochaine demande.",
+    "value": {
+      "on": "Activé",
+      "off": "Désactivé",
+      "empty": "vide",
+      "builtIn": "celle intégrée à l’app",
+      "default": "par défaut"
+    },
+    "kind": {
+      "boolean": "Oui/non",
+      "integer": "Nombre",
+      "choice": "Choix",
+      "text": "Texte"
+    },
+    "kindAbout": {
+      "boolean": "Un interrupteur.",
+      "integer": "Un nombre entier, avec des limites si vous voulez.",
+      "choice": "Un élément d’une liste que vous écrivez.",
+      "text": "N’importe quel texte."
+    },
+    "shape": {
+      "boolean": "Activé ou désactivé",
+      "integer": "Nombre entier",
+      "between": "Nombre entier, de {minimum} à {maximum}",
+      "least": "Nombre entier, au moins {minimum}",
+      "most": "Nombre entier, au plus {maximum}",
+      "choice": "Un parmi {choices}",
+      "text": "Texte"
+    },
+    "number": {
+      "less": "Un de moins",
+      "more": "Un de plus"
+    },
+    "effects": {
+      "title": "Ce qui change",
+      "none": "Les téléphones reçoivent la même chose qu’avant.",
+      "becomes": "devient",
+      "kept": "{channels} garde sa propre valeur. | {channels} gardent leur propre valeur."
+    },
+    "phrase": {
+      "label": "Tapez {phrase} pour confirmer",
+      "about": "Cela touche les personnes qui utilisent l’app."
+    },
+    "blocked": {
+      "role": "Modifier une valeur demande le rôle développeur.",
+      "prodRole": "Cela touche la production, que cette app réserve à un rôle plus élevé que le vôtre."
+    },
+    "refused": {
+      "changed": "Quelqu’un a modifié ce réglage entre-temps. L’écran est à jour : vérifiez, puis enregistrez à nouveau.",
+      "confirm": "La production recevrait autre chose. Tapez les mots ci-dessus, puis enregistrez à nouveau.",
+      "misfit": "Une valeur déjà enregistrée ne convient pas. Modifiez-la d’abord.",
+      "exists": "Un réglage avec cette clé existe déjà."
+    },
+    "problem": {
+      "switch": "C’est activé ou désactivé.",
+      "number": "Écrivez un nombre entier.",
+      "least": "Le minimum est {limit}.",
+      "most": "Le maximum est {limit}.",
+      "choice": "Choisissez dans la liste.",
+      "long": "Au plus {limit} caractères.",
+      "key": "Lettres, chiffres, _ . et - seulement, sans commencer par un chiffre.",
+      "taken": "Un réglage avec cette clé existe déjà.",
+      "limit": "Une limite est un nombre entier.",
+      "crossed": "Le minimum ne peut pas dépasser le maximum.",
+      "fewChoices": "Écrivez au moins deux choix.",
+      "manyChoices": "Au plus {limit} choix.",
+      "longChoice": "Un choix a au plus {limit} caractères.",
+      "badChoice": "Deux choix sont identiques, ou l’un est vide."
+    },
+    "history": {
+      "title": "Modifications",
+      "loading": "Récupération des modifications",
+      "none": "Personne ne l’a encore modifié.",
+      "latest": "la plus récente",
+      "created": "Ajouté",
+      "edited": "Édité",
+      "editedFields": "Édité : {fields}",
+      "other": "Modifié",
+      "withKey": "une clé d’API",
+      "fields": {
+        "description": "description",
+        "minimum": "minimum",
+        "maximum": "maximum",
+        "choices": "choix"
+      }
+    },
+    "gone": {
+      "headline": "Ce réglage n’existe plus",
+      "text": "Quelqu’un l’a supprimé. Les téléphones utilisent la valeur intégrée à l’app."
+    },
+    "delete": {
+      "title": "Supprimer {key} ?",
+      "text": "Toutes ses valeurs partent avec lui, et les téléphones utilisent celle intégrée à l’app.",
+      "confirm": "Supprimer le réglage",
+      "done": "{key} supprimé"
+    },
+    "form": {
+      "key": "Clé",
+      "keyAbout": "Le nom que lit le code de l’app, par exemple momentsPerDay",
+      "kind": "Type de valeur",
+      "minimum": "Minimum",
+      "maximum": "Maximum",
+      "limitsAbout": "Laissez vide pour ne pas limiter.",
+      "choices": "Choix",
+      "choicesAbout": "Appuyez sur Entrée après chacun. Au moins deux.",
+      "removeChoice": "Retirer {choice}",
+      "description": "Ce qu’il change",
+      "effect": "Tous les canaux reçoivent cette valeur. Elle agit dès que le code de l’app lit la clé.",
+      "add": "Ajouter le réglage",
+      "added": "{key} ajouté"
+    },
+    "edit": {
+      "title": "Éditer le réglage",
+      "about": "La clé et le type restent, car les apps installées les lisent. Aucune valeur ne change.",
+      "save": "Enregistrer",
+      "misfit": "{channel} a {value}, qui ne conviendrait plus. Modifiez cette valeur d’abord.",
+      "misfitDefault": "La valeur par défaut est {value}, qui ne conviendrait plus. Modifiez-la d’abord."
+    },
+    "discard": {
+      "headline": "Abandonner votre saisie ?",
+      "text": "Rien n’est encore enregistré.",
+      "confirm": "Abandonner",
+      "keep": "Continuer"
+    }
   }
 }

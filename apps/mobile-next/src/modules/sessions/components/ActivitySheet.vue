@@ -73,7 +73,7 @@
 import { formatDuration } from "@/shared/utils/format/format";
 import { useActivityActions } from "../composables/useActivityActions";
 import type { ActivityItem } from "../composables/useSessionActivity";
-import { useShare } from "@/shared/composables/share/useShare";
+import { useSystemShare } from "@/shared/composables/share/useSystemShare";
 import type { Symbolicated } from "../composables/useSourceMaps";
 import { activityText } from "../utils/activityText";
 import { ACTIVITY_ICONS, ACTIVITY_SHAPES, ACTIVITY_TONES } from "./activityKinds";
@@ -96,7 +96,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ close: []; play: [ms: number] }>();
 const { t } = useI18n();
-const { share } = useShare();
+const { share } = useSystemShare();
 
 const shown = shallowRef<ActivityItem | null>(props.item);
 watch(

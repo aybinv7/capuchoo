@@ -103,7 +103,7 @@ import { useSessionLenses, type ActivityItem } from "../composables/useSessionAc
 import { useScrubber } from "../composables/useScrubber";
 import { useSessionPlayback } from "../composables/useSessionPlayback";
 import { useReplayFullscreen } from "../composables/useReplayFullscreen";
-import { useShare } from "@/shared/composables/share/useShare";
+import { useSystemShare } from "@/shared/composables/share/useSystemShare";
 import { useSourceMaps } from "../composables/useSourceMaps";
 import { sessionLink } from "../utils/activityText";
 import { timelineMarks } from "../utils/timelineMarks";
@@ -132,7 +132,7 @@ const session = computed(() => playback.detail.value?.session ?? null);
 const opened = shallowRef<ActivityItem | null>(null);
 const infoOpen = ref(false);
 const fullscreen = useReplayFullscreen();
-const { share } = useShare();
+const { share } = useSystemShare();
 
 const server = computed(() => {
   const workspace = app.value;

@@ -1,4 +1,4 @@
-import type { AppRole, ShareTarget } from "@capuchoo/core";
+import type { AppRole, SettingKind, ShareTarget } from "@capuchoo/core";
 
 /**
  * What the phone keeps of every server it is signed in to, plus what only this phone knows. Rows a
@@ -379,6 +379,40 @@ export interface ShareLinkTable {
   last_download_at: string | null;
 }
 
+/** One typed setting an app reads while it runs. */
+export interface AppSettingTable {
+  account_id: string;
+  app_id: string;
+  key: string;
+  kind: SettingKind;
+  description: string;
+  minimum: number | null;
+  maximum: number | null;
+  /** JSON list of texts; null unless `kind` is `choice`. */
+  choices: string | null;
+  /** JSON of the value every channel without its own is served. */
+  default_value: string;
+  /** JSON object: channel name to the value it is served instead. */
+  channels: string;
+  revision: number;
+  updated_at: string;
+  updated_by: string | null;
+}
+
+/** One line of a setting's history, from the server's audit log. */
+export interface SettingChangeTable {
+  account_id: string;
+  id: string;
+  app_id: string;
+  key: string;
+  action: string;
+  /** JSON of the audit entry: from, to, and the channel when it is about one. */
+  details: string;
+  actor: string | null;
+  with_key: number;
+  created_at: string;
+}
+
 export interface Database {
   account: AccountTable;
   organization: OrganizationTable;
@@ -399,4 +433,6 @@ export interface Database {
   build: BuildTable;
   recording_rule: RecordingRuleTable;
   share_link: ShareLinkTable;
+  app_setting: AppSettingTable;
+  setting_change: SettingChangeTable;
 }

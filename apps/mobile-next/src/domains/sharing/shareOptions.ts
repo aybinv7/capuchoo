@@ -1,5 +1,7 @@
-import { roleRank, type AppRole, type ShareTarget } from "@capuchoo/core";
+import type { AppRole, ShareTarget } from "@capuchoo/core";
 import type { Channel, NativeBuild } from "@/domains/catalog/catalog.repository";
+import { byImportance } from "@/domains/catalog/channelOrder";
+import { deliverBlock, type DeliverBlock } from "@/shared/access/deliverBlock";
 import type { Environment } from "@/shared/database/schema";
 
 /** What sharing needs of a build; the library knows this much of builds it has no catalogue for. */
@@ -20,17 +22,7 @@ export interface ShareOption {
   build: SharedBuild;
 }
 
-export type LinkBlock = "role" | "prodRole" | "paused";
-
-const ORDER: Record<Environment | "none", number> = { prod: 0, staging: 1, dev: 2, none: 3 };
-
-function byImportance(a: Channel, b: Channel): number {
-  return (
-    Number(a.kind === "client") - Number(b.kind === "client") ||
-    ORDER[a.environment ?? "none"] - ORDER[b.environment ?? "none"] ||
-    a.name.localeCompare(b.name)
-  );
-}
+export type LinkBlock = DeliverBlock | "paused";
 
 function buildOption(build: SharedBuild): ShareOption {
   return {
@@ -82,7 +74,7 @@ export function linkBlock(
   role: AppRole,
   prodRole: AppRole,
 ): LinkBlock | null {
-  if (roleRank(role) < roleRank("developer")) return "role";
-  if (option.environment === "prod" && roleRank(role) < roleRank(prodRole)) return "prodRole";
-  return option.paused ? "paused" : null;
+  return (
+    deliverBlock(role, prodRole, option.environment === "prod") ?? (option.paused ? "paused" : null)
+  );
 }
