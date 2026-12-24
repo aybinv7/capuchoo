@@ -10,8 +10,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import ConfirmPhrase from "./ConfirmPhrase.vue";
 import ErrorNotice from "./ErrorNotice.vue";
 
 const open = defineModel<boolean>("open", { required: true });
@@ -58,12 +58,7 @@ const confirmable = computed(
 
       <div class="space-y-4">
         <slot />
-        <label v-if="props.requireText" class="block space-y-1.5 text-sm">
-          <span class="text-muted-foreground">
-            Type <code class="text-foreground font-mono">{{ props.requireText }}</code> to confirm
-          </span>
-          <Input v-model="typed" autocomplete="off" spellcheck="false" class="font-mono" />
-        </label>
+        <ConfirmPhrase v-if="props.requireText" v-model="typed" :phrase="props.requireText" />
         <ErrorNotice v-if="props.error" :error="props.error" />
       </div>
 

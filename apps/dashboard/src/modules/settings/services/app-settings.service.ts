@@ -52,8 +52,6 @@ export const connectGitlab = (appId: string, project: string | null) =>
   http.put<GitlabConnection>(`${app(appId)}/integrations/gitlab`, { project });
 export const disconnectGitlab = (appId: string) => http.delete(`${app(appId)}/integrations/gitlab`);
 
-export const fetchConfig = (appId: string, signal?: AbortSignal) =>
-  http.get<ConfigEntry[]>(`${app(appId)}/config`, undefined, signal);
 export const saveConfig = (appId: string, input: ConfigInput) =>
   http.put<ConfigEntry>(`${app(appId)}/config`, input);
 export const deleteConfig = (appId: string, configId: string) =>

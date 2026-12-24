@@ -1,143 +1,94 @@
 <script setup lang="ts">
-import { Pencil, Plus, Trash2 } from "@lucide/vue";
+import type { SettingKind } from "@capuchoo/core";
+import { Plus, SlidersHorizontal } from "@lucide/vue";
 import { computed, ref } from "vue";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import ConfirmDialog from "@/shared/components/ConfirmDialog.vue";
-import EnvBadge from "@/shared/components/EnvBadge.vue";
+import EmptyState from "@/shared/components/EmptyState.vue";
 import ErrorNotice from "@/shared/components/ErrorNotice.vue";
 import GateButton from "@/shared/components/GateButton.vue";
 import { useAppPermissions } from "@/shared/composables/useAppPermissions";
 import { useCurrentApp } from "@/shared/composables/useCurrentApp";
+import { useQueryParam } from "@/shared/composables/useQueryParam";
 import { useCatalog } from "@/shared/queries/useCatalog";
-import ConfigEntryDialog from "../components/ConfigEntryDialog.vue";
 import SettingsSection from "../components/SettingsSection.vue";
-import { useRemoteConfig } from "../composables/useRemoteConfig";
+import CreateSettingDialog from "../components/remote-config/CreateSettingDialog.vue";
+import EditSettingDialog from "../components/remote-config/EditSettingDialog.vue";
+import SettingSheet from "../components/remote-config/SettingSheet.vue";
+import SettingsTable from "../components/remote-config/SettingsTable.vue";
+import UntypedEntries from "../components/remote-config/UntypedEntries.vue";
+import { useRemoteSettings } from "../composables/useRemoteSettings";
 import type { ConfigEntry } from "../types/settings.types";
 
 const { appId } = useCurrentApp();
 const permissions = useAppPermissions();
 const { channels } = useCatalog(appId);
-const { entries, save, remove } = useRemoteConfig(appId);
+const api = useRemoteSettings(appId);
+const { list, settings, untyped } = api;
 
-const gate = computed(() => permissions.administer.value);
-const editing = ref<ConfigEntry | null>(null);
-const dialogOpen = ref(false);
-const deleting = ref<ConfigEntry | null>(null);
-const deleteOpen = ref(false);
+const openKey = useQueryParam<string>("setting", "");
+const shown = computed(() => settings.value.find(({ key }) => key === openKey.value) ?? null);
+const taken = computed(() => settings.value.map(({ key }) => key));
 
-function edit(entry: ConfigEntry | null) {
-  editing.value = entry;
-  dialogOpen.value = true;
-}
+const creating = ref(false);
+const typing = ref<{ entry: ConfigEntry; kind: SettingKind } | null>(null);
+const editing = ref(false);
 
-function askDelete(entry: ConfigEntry) {
-  deleting.value = entry;
-  deleteOpen.value = true;
-}
-
-function confirmDelete() {
-  const entry = deleting.value;
-  if (!entry) return;
-  remove.mutate(entry.id, { onSuccess: () => (deleteOpen.value = false) });
+function add(from: typeof typing.value) {
+  typing.value = from;
+  creating.value = true;
 }
 </script>
 
 <template>
   <SettingsSection
     title="Remote config"
-    description="Key-value settings delivered with update responses, without a release."
+    description="What the app reads from here while it runs, without a release."
   >
     <template #actions>
-      <GateButton size="sm" :gate="gate" @click="edit(null)">
+      <GateButton size="sm" :gate="permissions.administer.value" @click="add(null)">
         <Plus />
-        Add value
+        Add setting
       </GateButton>
     </template>
 
-    <ErrorNotice v-if="entries.error.value" :error="entries.error.value" :retry="entries.refetch" />
-    <Skeleton v-else-if="entries.isPending.value" class="h-32 w-full" />
-    <p v-else-if="!entries.data.value?.length" class="text-muted-foreground text-sm">
-      No config values yet.
-    </p>
-    <div v-else class="overflow-hidden rounded-lg border">
-      <Table>
-        <TableHeader class="bg-surface">
-          <TableRow>
-            <TableHead>Key</TableHead>
-            <TableHead>Scope</TableHead>
-            <TableHead>Type</TableHead>
-            <TableHead class="w-[40%]">Value</TableHead>
-            <TableHead />
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          <TableRow v-for="entry in entries.data.value" :key="entry.id">
-            <TableCell class="font-mono text-sm">{{ entry.key }}</TableCell>
-            <TableCell>
-              <div class="flex items-center gap-1.5">
-                <EnvBadge
-                  v-if="entry.environment !== 'all'"
-                  :environment="entry.environment"
-                  size="sm"
-                />
-                <span v-else class="text-muted-foreground text-xs">all</span>
-                <span v-if="entry.channel" class="font-mono text-xs">· {{ entry.channel }}</span>
-              </div>
-            </TableCell>
-            <TableCell class="text-muted-foreground font-mono text-xs">{{
-              entry.value_type
-            }}</TableCell>
-            <TableCell class="max-w-0 truncate font-mono text-xs" :title="entry.value">{{
-              entry.value
-            }}</TableCell>
-            <TableCell class="text-right">
-              <div v-if="gate.ok" class="flex justify-end gap-1">
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  :aria-label="`Edit ${entry.key}`"
-                  @click="edit(entry)"
-                >
-                  <Pencil />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  :aria-label="`Delete ${entry.key}`"
-                  @click="askDelete(entry)"
-                >
-                  <Trash2 />
-                </Button>
-              </div>
-            </TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>
-    </div>
-
-    <ConfigEntryDialog
-      v-model:open="dialogOpen"
-      :entry="editing"
-      :channels="channels"
-      :save="save"
+    <ErrorNotice v-if="list.error.value" :error="list.error.value" :retry="() => list.refetch()" />
+    <Skeleton v-else-if="list.isPending.value" class="h-32 w-full" />
+    <EmptyState
+      v-else-if="settings.length === 0"
+      :icon="SlidersHorizontal"
+      title="No settings yet"
+      description="Add one for each thing you want to change without a release."
     />
-    <ConfirmDialog
-      v-model:open="deleteOpen"
-      :title="`Delete ${deleting?.key}`"
-      description="Devices stop receiving this value, or fall back to a broader one, on their next check."
-      confirm-label="Delete value"
-      destructive
-      :pending="remove.isPending.value"
-      @confirm="confirmDelete"
-    />
+    <SettingsTable v-else :settings="settings" :channels="channels" @open="openKey = $event" />
   </SettingsSection>
+
+  <UntypedEntries
+    v-if="untyped.length > 0"
+    :app-id="appId"
+    :entries="untyped"
+    :channels="channels"
+    @type="(entry, kind) => add({ entry, kind })"
+  />
+
+  <CreateSettingDialog
+    v-model:open="creating"
+    :from="typing"
+    :channels="channels"
+    :taken="taken"
+    :create="api.create"
+    @created="openKey = $event"
+  />
+  <template v-if="shown">
+    <SettingSheet
+      :key="shown.key"
+      :open="true"
+      :app-id="appId"
+      :setting="shown"
+      :channels="channels"
+      :api="api"
+      @update:open="openKey = ''"
+      @edit="editing = true"
+    />
+    <EditSettingDialog v-model:open="editing" :setting="shown" :edit="api.edit" />
+  </template>
 </template>

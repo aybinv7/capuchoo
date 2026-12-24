@@ -129,6 +129,13 @@ const TITLES: Record<string, string> = {
   github_error: "GitHub refused",
   gitlab_error: "GitLab refused",
   unknown_channel: "Unknown channel",
+  setting_exists: "Key taken",
+  setting_changed: "Setting changed",
+  confirm_production: "Production needs a confirmation",
+  value_does_not_fit: "A value does not fit",
+  invalid_setting: "Not a setting",
+  invalid_value: "Not a value",
+  typed_setting: "Typed setting",
 };
 
 const PROVIDERS: Record<string, string> = { github_error: "GitHub", gitlab_error: "GitLab" };

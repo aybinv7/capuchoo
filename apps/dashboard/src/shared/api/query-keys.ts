@@ -80,6 +80,10 @@ export const queryKeys = {
     ["recording-segment", recordingId, seq] as const,
   recordingAssets: (recordingId: string) => ["recording-assets", recordingId] as const,
   appSettings: (appId: string, section: string) => ["apps", appId, "settings", section] as const,
+  /** The typed remote settings; each one's history lives under it, so a change refetches both. */
+  remoteSettings: (appId: string) => ["apps", appId, "settings", "remote"] as const,
+  settingHistory: (appId: string, key: string) =>
+    ["apps", appId, "settings", "remote", "history", key] as const,
   appCi: (appId: string) => ["apps", appId, "ci"] as const,
   ciRefs: (appId: string) => ["apps", appId, "ci", "refs"] as const,
   githubSetup: (appId: string) => ["apps", appId, "ci", "github-setup"] as const,
