@@ -48,6 +48,10 @@ the live stream hub and the dashboard's event stream are held in that process.
 
 To update: `git pull`, then the same `up -d --build`. Migrations run when the server starts.
 
+To go back to an older version after a migration has run, start it with `MIGRATE_ON_BOOT=false`.
+Otherwise it finds a migration it does not know and refuses to start. So far migrations only add, so
+the version before works on the newer schema.
+
 ## Reaching the database
 
 Postgres listens on `127.0.0.1:5432` of the VPS and nowhere else. A desktop client connects through
