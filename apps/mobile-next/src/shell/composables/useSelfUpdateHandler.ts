@@ -3,6 +3,7 @@ import { selfUpdates } from "@/app/selfUpdate.config";
 import { findAppsByBundle } from "@/domains/accounts/accounts.repository";
 import { useActiveTab } from "@/shared/composables/navigation/useActiveTab";
 import { getDatabase } from "@/shared/database";
+import { clearCookies } from "@/shared/native/cookies";
 import { useSession } from "@/shared/session/useSession";
 import { useFocusApp } from "@/shared/workspace/focusApp";
 
@@ -82,7 +83,8 @@ export function useSelfUpdateHandler(): void {
     });
   }
 
-  void import("@capuchoo/updater/vue")
+  void clearCookies()
+    .then(() => import("@capuchoo/updater/vue"))
     .then(async ({ useUpdater }) => {
       const updater = useUpdater();
       scope.run(() => follow(updater));
