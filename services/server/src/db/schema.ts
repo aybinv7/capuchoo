@@ -1,4 +1,10 @@
-import type { AppIconSource, BuildSource, BuildStatus, JobStatus } from "@capuchoo/core";
+import type {
+  AppIconSource,
+  BuildSource,
+  BuildStatus,
+  JobStatus,
+  SettingKind,
+} from "@capuchoo/core";
 import type { ColumnType, Generated, Insertable, Selectable, Updateable } from "kysely";
 
 type Timestamp = ColumnType<Date, Date | string | undefined, Date | string>;
@@ -344,6 +350,21 @@ export interface AppConfigTable {
   updated_at: Timestamp;
 }
 
+export interface AppSettingsTable {
+  id: Generated<string>;
+  app_id: string;
+  key: string;
+  kind: SettingKind;
+  description: string;
+  minimum: number | null;
+  maximum: number | null;
+  choices: Json | null;
+  revision: Generated<number>;
+  updated_by: string | null;
+  created_at: CreatedAt;
+  updated_at: Timestamp;
+}
+
 export type IntegrationKind = "gitlab" | "github";
 
 export interface IntegrationsTable {
@@ -562,6 +583,7 @@ export interface Database {
   build_job_logs: BuildJobLogsTable;
   audit_log: AuditLogTable;
   app_config: AppConfigTable;
+  app_settings: AppSettingsTable;
   integrations: IntegrationsTable;
   github_app: GithubAppTable;
   github_installations: GithubInstallationsTable;

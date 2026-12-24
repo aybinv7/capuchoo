@@ -12,6 +12,7 @@ import {
   findNativeBuild,
   findNativeByCode,
 } from "../repositories/artefacts";
+import { deleteChannelConfig, moveChannelConfig } from "../repositories/app-config";
 import { isUuid } from "../repositories/apps";
 import { writeAudit } from "../repositories/audit";
 import {
@@ -225,7 +226,12 @@ export function channelRoutes(): Hono<AppEnv> {
         );
     }
     try {
-      const updated = await updateChannel(deps.db, channel.id, patch);
+      const updated = await deps.db.transaction().execute(async (trx) => {
+        const row = await updateChannel(trx, channel.id, patch);
+        if (row.name !== channel.name)
+          await moveChannelConfig(trx, access.app.id, channel.name, row.name);
+        return row;
+      });
       deps.cache.invalidate(`app:${access.app.id}`);
       await audit(c, access, "channel.update", updated, patch as Record<string, unknown>);
       publishChannel(deps, updated);
@@ -255,7 +261,10 @@ export function channelRoutes(): Hono<AppEnv> {
         "has_clients",
       );
     }
-    await deleteChannel(deps.db, channel.id);
+    await deps.db.transaction().execute(async (trx) => {
+      await deleteChannel(trx, channel.id);
+      await deleteChannelConfig(trx, access.app.id, channel.name);
+    });
     deps.cache.invalidate(`app:${access.app.id}`);
     await audit(c, access, "channel.delete", channel);
     return c.body(null, 204);

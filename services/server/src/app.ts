@@ -12,6 +12,7 @@ import {
   isUniqueViolation,
 } from "./lib/errors";
 import { apiKeyRoutes } from "./routes/api-keys";
+import { appSettingRoutes } from "./routes/app-settings";
 import { appRoutes } from "./routes/apps";
 import { artefactRoutes } from "./routes/artefacts";
 import { authRoutes } from "./routes/auth";
@@ -51,6 +52,7 @@ const DEVICE_PATHS = [
   "/api/native-updates/log",
   "/api/channel_self",
   "/api/device_attributes",
+  "/api/settings",
   "/api/artefacts/*",
 ];
 
@@ -163,6 +165,7 @@ export function createApp(deps: Deps): Hono<AppEnv> {
   app.route("/api/api-keys", apiKeyRoutes());
   app.route("/api/organizations", organizationRoutes());
   app.route("/api/apps", appRoutes());
+  app.route("/api/apps", appSettingRoutes());
   app.route("/api", channelRoutes());
   app.route("/api", artefactRoutes());
   app.route("/api", insightRoutes());

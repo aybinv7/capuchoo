@@ -1,6 +1,8 @@
 import { Hono, type MiddlewareHandler } from "hono";
 import type { AppContext, AppEnv } from "../http/context";
 import { baseUrl, readJson } from "../http/body";
+import { namesEtag } from "../http/etag";
+import { sha256Hex } from "../lib/crypto";
 import { badRequest, tooManyRequests } from "../lib/errors";
 import { RateLimiter } from "../lib/rate-limit";
 import { findAppByBundleId } from "../repositories/apps";
@@ -14,10 +16,15 @@ import {
 } from "../repositories/devices";
 import { publishDevice } from "../services/live-events";
 import { parseDeviceRequest } from "../services/device-request";
+import { servedSettings } from "../services/app-settings/served-settings";
 import { recordEvents } from "../services/telemetry";
 import { checkForUpdate } from "../services/update-check";
 
 const DEVICE_BODY_BYTES = 64 * 1024;
+
+/** How long an app, or a cache between it and here, may repeat an answer before asking again. */
+const SETTINGS_MAX_AGE_SECONDS = 60;
+const SETTINGS_QUERY_LENGTH = 255;
 
 const guarded: MiddlewareHandler<AppEnv> = (c, next) => c.get("deps").load.run(next);
 
@@ -40,6 +47,18 @@ export function deviceRoutes(): Hono<AppEnv> {
     if (wait) throw tooManyRequests(wait);
     const result = await checkForUpdate(c.get("deps"), request, baseUrl(c));
     return c.json(result.response);
+  });
+
+  router.get("/settings", guarded, async (c) => {
+    const appId = c.req.query("app_id")?.trim();
+    if (!appId || appId.length > SETTINGS_QUERY_LENGTH) throw badRequest("app_id is required");
+    const channel = c.req.query("channel")?.trim() || null;
+    const body = JSON.stringify({ settings: await servedSettings(c.get("deps"), appId, channel) });
+    const etag = `"${sha256Hex(body).slice(0, 32)}"`;
+    c.header("cache-control", `public, max-age=${SETTINGS_MAX_AGE_SECONDS}`);
+    c.header("etag", etag);
+    if (namesEtag(c.req.header("if-none-match"), etag)) return c.body(null, 304);
+    return c.body(body, 200, { "content-type": "application/json" });
   });
 
   router.post("/stats", guarded, async (c) => {

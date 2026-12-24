@@ -10,12 +10,12 @@ import {
 import type { Deps } from "../http/context";
 import type { App, Bundle, Channel, NativeBuild } from "../db/schema";
 import { resolveAppConfig } from "../repositories/app-config";
-import { findAppByBundleId } from "../repositories/apps";
 import { findBundle, findNativeBuild } from "../repositories/artefacts";
 import { listChannels } from "../repositories/channels";
 import { insertDeviceEvents } from "../repositories/device-events";
 import { findDevice, upsertDevice } from "../repositories/devices";
 import { artefactUrl } from "./artefact-links";
+import { cachedIdentity } from "./cached-app";
 import { resolveDeviceChannel, type ChannelSource } from "./channel-resolution";
 import { requestedChannel, type DeviceRequest } from "./device-request";
 import { publishDevice } from "./live-events";
@@ -26,10 +26,6 @@ export interface UpdateCheckResult {
   appId: string | null;
   channel: Channel | null;
   source: ChannelSource;
-}
-
-function cachedIdentity(deps: Deps, bundleId: string) {
-  return deps.cache.get(`identity`, bundleId, () => findAppByBundleId(deps.db, bundleId));
 }
 
 function cachedChannels(deps: Deps, appId: string) {

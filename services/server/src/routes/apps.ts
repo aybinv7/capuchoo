@@ -27,6 +27,7 @@ import {
 import { randomToken, sha256Hex } from "../lib/crypto";
 import { badRequest, conflict, isUniqueViolation, notFound } from "../lib/errors";
 import { deleteAppConfig, listAppConfig, upsertAppConfig } from "../repositories/app-config";
+import { isTypedKey } from "../repositories/app-settings";
 import {
   addIdentifier,
   appCounts,
@@ -77,6 +78,10 @@ function audit(
     ip: c.get("clientIp"),
   });
 }
+
+/** A typed setting is changed where its type, its limits and production are checked. */
+const typedSetting = (key: string) =>
+  conflict(`"${key}" is a typed setting; change it under settings`, "typed_setting");
 
 const etagOf = (sha256: string) => `"${sha256}"`;
 
@@ -620,6 +625,7 @@ export function appRoutes(): Hono<AppEnv> {
     const key = requireString(body.key, "key", 128);
     if (!/^[A-Za-z_][A-Za-z0-9_.-]{0,127}$/.test(key))
       throw badRequest("key may contain letters, digits, _ . -");
+    if (await isTypedKey(deps.db, access.app.id, key)) throw typedSetting(key);
     const row = await upsertAppConfig(deps.db, {
       appId: access.app.id,
       environment: environment as "all",
@@ -642,8 +648,12 @@ export function appRoutes(): Hono<AppEnv> {
       "admin",
       "Editing config",
     );
-    if (!(await deleteAppConfig(deps.db, access.app.id, c.req.param("configId"))))
-      throw notFound("Config entry");
+    const entry = (await listAppConfig(deps.db, access.app.id)).find(
+      (row) => row.id === c.req.param("configId"),
+    );
+    if (!entry) throw notFound("Config entry");
+    if (await isTypedKey(deps.db, access.app.id, entry.key)) throw typedSetting(entry.key);
+    await deleteAppConfig(deps.db, access.app.id, entry.id);
     deps.cache.invalidate(`app:${access.app.id}`);
     return c.body(null, 204);
   });
