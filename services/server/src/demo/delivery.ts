@@ -87,13 +87,15 @@ export const DELIVERY: AppCatalog = {
     { channel: "dev", from: "3.4.0-dev.2", to: "3.4.0-dev.3", days: 0.8, actor: "omar" },
   ],
   pauses: [],
-  config: [
+  settings: [
     {
-      environment: "all",
-      channel: null,
       key: "tracking.share_link",
-      value: "true",
-      type: "boolean",
+      kind: "boolean",
+      description: "Lets a driver send the customer a link that follows the delivery",
+      minimum: null,
+      maximum: null,
+      choices: null,
+      value: true,
     },
   ],
   uploader: () => "omar",

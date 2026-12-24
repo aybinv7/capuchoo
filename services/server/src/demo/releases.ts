@@ -3,7 +3,9 @@ import {
   signRelease,
   type AppRole,
   type Environment,
+  type SettingValue,
 } from "@capuchoo/core";
+import { saveAppSetting, type SettingWrite } from "../repositories/app-settings";
 import { DAY, MINUTE, checksumOf } from "./dice";
 import { ago, type DemoContext, type PersonKey } from "./context";
 
@@ -52,13 +54,11 @@ export interface PauseSpec {
   reason: string;
 }
 
-export interface ConfigSpec {
-  environment: "all" | Environment;
-  channel: string | null;
-  key: string;
-  value: string;
-  type: "string" | "number" | "boolean" | "json";
-}
+/** A remote setting and the channels that have a value of their own. */
+export type SettingSpec = Omit<SettingWrite, "values"> & {
+  value: SettingValue;
+  channels?: Record<string, SettingValue>;
+};
 
 export interface AppCatalog {
   appId: string;
@@ -71,7 +71,7 @@ export interface AppCatalog {
   channels: ChannelSpec[];
   moves: MoveSpec[];
   pauses: PauseSpec[];
-  config: ConfigSpec[];
+  settings: SettingSpec[];
   /** Who uploads a flavour's releases. */
   uploader: (flavour: Environment) => PersonKey;
 }
@@ -221,7 +221,7 @@ export async function seedCatalog(context: DemoContext, catalog: AppCatalog): Pr
   }
 
   await seedHistory(context, seeded);
-  await seedConfig(context, seeded);
+  await seedSettings(context, seeded);
   return seeded;
 }
 
@@ -304,21 +304,10 @@ async function seedHistory(context: DemoContext, seeded: SeededApp): Promise<voi
   if (audits.length > 0) await trx.insertInto("audit_log").values(audits).execute();
 }
 
-async function seedConfig(context: DemoContext, seeded: SeededApp): Promise<void> {
-  if (seeded.catalog.config.length === 0) return;
-  await context.trx
-    .insertInto("app_config")
-    .values(
-      seeded.catalog.config.map((entry) => ({
-        app_id: seeded.id,
-        environment: entry.environment,
-        channel: entry.channel,
-        key: entry.key,
-        value: entry.value,
-        value_type: entry.type,
-        created_at: context.now,
-        updated_at: context.now,
-      })),
-    )
-    .execute();
+async function seedSettings(context: DemoContext, seeded: SeededApp): Promise<void> {
+  const by = { userId: context.people[seeded.catalog.uploader("prod")], now: context.now };
+  for (const { value, channels, ...setting } of seeded.catalog.settings) {
+    const values = { default: value, channels: channels ?? {} };
+    await saveAppSetting(context.trx, seeded.id, { ...setting, values }, by);
+  }
 }
