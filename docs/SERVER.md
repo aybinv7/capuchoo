@@ -32,6 +32,9 @@ Rules:
 | upload to a dev/staging channel, point dev/staging                | developer                            |
 | upload to or point a prod or client channel, rollback, pause      | admin                                |
 | manage channels, identifiers, permissions, keys scoped to the app | admin                                |
+| change a remote setting where production keeps what it has        | developer                            |
+| change what production is served by a remote setting              | the role that delivers to production |
+| add, edit or delete a remote setting                              | admin                                |
 | delete an app, manage org members                                 | org admin; ownership transfer: owner |
 
 Signup is off (`SIGNUP=closed`). The first instance admin comes from `BOOTSTRAP_ADMIN_EMAIL` /
@@ -98,6 +101,56 @@ NDJSON, metadata in `x-capuchoo-recording`), `POST /api/recording/assets` (raw f
 `content-encoding: gzip`), `GET /api/recording-assets/:id`, `GET|PUT /api/apps/:id/recording-rules`,
 `DELETE /api/recording-rules/:id`, `GET /api/devices/:id/recording-policy`. A stored segment emits a
 `recording` live event. The design is in [RECORDING.md](./RECORDING.md).
+
+## Remote settings
+
+What an app reads while it runs, changed without a release. Each setting has a key, a kind
+(`boolean`, `integer` with an optional least and most, `choice` out of a list, or `text`), a
+description, a default for every channel, and a value of its own on any channel that needs one.
+
+An installed app, or its server, asks for them:
+
+```
+GET /api/settings?app_id=com.acme.app&channel=prod
+→ 200 { "settings": { "photosPerPost": 10, "newCheckout": false } }
+```
+
+No credential: anyone who knows an app id can read its settings, so **never put a secret in one**.
+An app nobody registered or that has none gets `{ "settings": {} }`, and an unknown or missing
+channel gets the defaults, so asking is never an error. The answer is
+`Cache-Control: public, max-age=60` with an `ETag`, and `304` on `If-None-Match`. An app keeps a
+built-in value for each key, uses it until an answer comes and whenever the value is not one it
+knows, and ignores keys it does not read. The same values are in the `config` of an update response.
+
+| Method | Path                                  | Who                 | Body / result                                                           |
+| ------ | ------------------------------------- | ------------------- | ----------------------------------------------------------------------- |
+| GET    | `/api/settings?app_id=&channel=`      | anyone              | `{ settings }`                                                          |
+| GET    | `/api/apps/:id/settings`              | viewer              | `{ settings, untyped }`                                                 |
+| POST   | `/api/apps/:id/settings`              | admin               | `{ key, kind, description, minimum, maximum, choices, value, confirm }` |
+| PATCH  | `/api/apps/:id/settings/:key`         | admin               | `{ revision, description?, minimum?, maximum?, choices? }`              |
+| PUT    | `/api/apps/:id/settings/:key/value`   | see [Roles](#roles) | `{ revision, channel, value, confirm }`                                 |
+| DELETE | `/api/apps/:id/settings/:key`         | admin               | `?revision=&confirm=` → `204`                                           |
+| GET    | `/api/apps/:id/settings/:key/history` | viewer              | who changed it, from what to what, newest first                         |
+
+- `channel: null` is the default; `value: null` takes a channel's own value away.
+- `revision` is the one the change was made from. If somebody changed the setting since, the answer
+  is `409 setting_changed` and nothing is written.
+- When a production channel would be served something else, `confirm` must be that channel's name,
+  or the word `production` when there are several. Otherwise the answer is `409 confirm_production`
+  with the words expected and every channel's value before and after.
+- The key and the kind never change, because installed apps rely on them. A limit or a choice that a
+  saved value would no longer fit is refused (`409 value_does_not_fit`).
+- Every change is in the audit log (`setting.create`, `setting.edit`, `setting.value`,
+  `setting.clear`, `setting.delete`) with the value before and after, in the same transaction.
+
+The rules are in `@capuchoo/core` (`app-settings.ts`), shared by the server, the dashboard and the
+MCP tools. `services/app-settings/change-setting.ts` is the only writer. What a setting is lives in
+`app_settings`; its values live in `app_config`, under the environment `all`.
+
+Entries written before settings had types stay in `app_config` and are still managed through
+`/api/apps/:id/config`. They come with update responses only, never from `GET /api/settings`. Adding
+a setting with the same key gives the entry a type and keeps what each channel gets; from then on
+`/config` refuses that key (`409 typed_setting`).
 
 ## App icons
 

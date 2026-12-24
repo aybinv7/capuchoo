@@ -82,6 +82,9 @@ record. Production moves still need the app's production role.
 | `go_live`                             | Stream one device for a few minutes                                                                                                                           | developer                          |
 | `deliver_release`, `rollback_channel` | Point a channel at a release                                                                                                                                  | developer, prod role on production |
 | `pause_channel`, `resume_channel`     | Stop or restart a channel serving updates                                                                                                                     | developer, prod role on production |
+| `list_settings`                       | The app's remote settings, or one with who changed it                                                                                                         | viewer                             |
+| `set_setting`                         | Change a setting for every channel or for one                                                                                                                 | developer, prod role on production |
+| `define_setting`, `delete_setting`    | Add, edit or delete a setting                                                                                                                                 | admin                              |
 
 Three prompts start common jobs: `investigate_error`, `release_health` and `device_story`.
 
@@ -96,6 +99,11 @@ Every tool that changes what devices run answers twice:
    with the same reason the dashboard gives.
 2. Called again with the **same arguments** and the token, it moves the channel. A production
    channel also needs `confirm_channel_name` typed out, as the dashboard asks.
+
+A setting is changed the same way. Its preview lists every channel whose value would change, from
+what to what, with how many devices follow it. `confirm_channel_name` is then the production
+channel's name, or `production` when several would change. The token also covers the setting's
+revision, so a preview is worth nothing once somebody else has changed the setting.
 
 The token is an HMAC of the caller, the key, the tool and its exact arguments, valid for 5 minutes:
 it cannot be reused for another change, another channel or another person. Replaying it repeats a
