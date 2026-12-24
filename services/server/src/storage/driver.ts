@@ -20,7 +20,7 @@ export interface StorageDriver {
   stat(key: string): Promise<StoredObject | null>;
   delete(key: string): Promise<void>;
   /** A direct, time-limited URL when the backend supports one; otherwise the server streams. */
-  directUrl?(key: string, ttlSeconds: number): Promise<string>;
+  directUrl?(key: string, ttlSeconds: number, fileName?: string): Promise<string>;
   healthy(): Promise<boolean>;
 }
 

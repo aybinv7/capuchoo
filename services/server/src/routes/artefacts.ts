@@ -4,6 +4,7 @@ import { requireApp } from "../access/app-access";
 import { baseUrl, readJson } from "../http/body";
 import { principal, type AppContext, type AppEnv } from "../http/context";
 import { serializeBundle, serializeNative } from "../http/serializers";
+import { attachmentHeader } from "../lib/attachment-header";
 import { HttpError, conflict, notFound } from "../lib/errors";
 import {
   findBundle,
@@ -56,12 +57,14 @@ export function artefactRoutes(): Hono<AppEnv> {
   router.get("/artefacts/*", async (c) => {
     const deps = c.get("deps");
     const key = decodeURIComponent(new URL(c.req.url).pathname.replace(/^.*?\/artefacts\//, ""));
+    const fileName = c.req.query("name");
     const check = verifyArtefactSignature(
       deps.config.SECRET_KEY,
       key,
       c.req.query("exp"),
       c.req.query("sig"),
       deps.now().getTime(),
+      fileName,
     );
     if (check === "expired")
       throw new HttpError(
@@ -84,6 +87,7 @@ export function artefactRoutes(): Hono<AppEnv> {
       "cache-control": "private, max-age=3600, immutable",
       "content-length": String(range ? range.end - range.start + 1 : meta.size),
     };
+    if (fileName) headers["content-disposition"] = attachmentHeader(fileName);
     if (range) headers["content-range"] = `bytes ${range.start}-${range.end}/${meta.size}`;
     return c.body(Readable.toWeb(object.body) as ReadableStream, range ? 206 : 200, headers);
   });

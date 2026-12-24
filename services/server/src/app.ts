@@ -11,6 +11,7 @@ import {
   isForeignKeyViolation,
   isUniqueViolation,
 } from "./lib/errors";
+import { loggedPath } from "./lib/logged-path";
 import { apiKeyRoutes } from "./routes/api-keys";
 import { appSettingRoutes } from "./routes/app-settings";
 import { appRoutes } from "./routes/apps";
@@ -33,6 +34,8 @@ import { recordingRoutes } from "./routes/recordings";
 import { recordingIssueRoutes } from "./routes/recording-issues";
 import { recordingStatsRoutes } from "./routes/recording-stats";
 import { mcpRoutes } from "./mcp/route";
+import { shareLinkRoutes } from "./routes/share-links";
+import { SHARE_PATH, sharePageRoutes } from "./routes/share-page";
 import { sourceMapRoutes } from "./routes/source-maps";
 import { systemRoutes } from "./routes/system";
 import { meRoutes } from "./routes/me";
@@ -120,7 +123,7 @@ export function createApp(deps: Deps): Hono<AppEnv> {
     if ((c.res.status >= 500 && !shed) || elapsed > 2000) {
       c.get("logger").warn("slow or failed request", {
         method: c.req.method,
-        path: c.req.path,
+        path: loggedPath(c.req.path),
         status: c.res.status,
         ms: elapsed,
       });
@@ -130,7 +133,11 @@ export function createApp(deps: Deps): Hono<AppEnv> {
   app.onError((error, c) => {
     const http = toHttpError(error);
     if (http.status >= 500 && http.reason !== "busy")
-      c.get("logger")?.error("request failed", { error, path: c.req.path, method: c.req.method });
+      c.get("logger")?.error("request failed", {
+        error,
+        path: loggedPath(c.req.path),
+        method: c.req.method,
+      });
     if ((http.status === 429 || http.status === 503) && http.details?.retry_after)
       c.header("retry-after", String(http.details.retry_after));
     return c.json(
@@ -140,6 +147,7 @@ export function createApp(deps: Deps): Hono<AppEnv> {
   });
 
   app.route("/", systemRoutes());
+  app.route(SHARE_PATH, sharePageRoutes());
   const devices = cors({
     origin: "*",
     allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
@@ -166,6 +174,7 @@ export function createApp(deps: Deps): Hono<AppEnv> {
   app.route("/api/organizations", organizationRoutes());
   app.route("/api/apps", appRoutes());
   app.route("/api/apps", appSettingRoutes());
+  app.route("/api/apps", shareLinkRoutes());
   app.route("/api", channelRoutes());
   app.route("/api", artefactRoutes());
   app.route("/api", insightRoutes());

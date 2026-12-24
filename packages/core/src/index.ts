@@ -357,3 +357,11 @@ export {
   type SettingValue,
   type SettingValues,
 } from "./app-settings.js";
+
+export {
+  SHARE_LINK_LIMITS,
+  SHARE_TARGETS,
+  apkFileName,
+  isShareDuration,
+  type ShareTarget,
+} from "./share-link.js";

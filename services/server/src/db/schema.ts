@@ -365,6 +365,20 @@ export interface AppSettingsTable {
   updated_at: Timestamp;
 }
 
+/** A public download link; exactly one of `channel_id` and `native_id` is set. */
+export interface ShareLinksTable {
+  id: Generated<string>;
+  app_id: string;
+  channel_id: string | null;
+  native_id: string | null;
+  created_by: string | null;
+  created_at: CreatedAt;
+  expires_at: Timestamp;
+  revoked_at: Timestamp | null;
+  downloads: Generated<number>;
+  last_download_at: Timestamp | null;
+}
+
 export type IntegrationKind = "gitlab" | "github";
 
 export interface IntegrationsTable {
@@ -584,6 +598,7 @@ export interface Database {
   audit_log: AuditLogTable;
   app_config: AppConfigTable;
   app_settings: AppSettingsTable;
+  share_links: ShareLinksTable;
   integrations: IntegrationsTable;
   github_app: GithubAppTable;
   github_installations: GithubInstallationsTable;
@@ -615,6 +630,7 @@ export type Integration = Selectable<IntegrationsTable>;
 export type GithubAppRow = Selectable<GithubAppTable>;
 export type GithubInstallation = Selectable<GithubInstallationsTable>;
 export type ApiKey = Selectable<ApiKeysTable>;
+export type ShareLink = Selectable<ShareLinksTable>;
 export type RecordingSession = Selectable<RecordingSessionsTable>;
 export type RecordingSegment = Selectable<RecordingSegmentsTable>;
 export type RecordingRule = Selectable<RecordingRulesTable>;

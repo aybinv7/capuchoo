@@ -1,5 +1,6 @@
 import { Readable } from "node:stream";
 import { AwsClient } from "aws4fetch";
+import { attachmentHeader } from "../lib/attachment-header";
 import { assertStorageKey, type ByteRange, type StorageDriver, type StoredObject } from "./driver";
 
 export interface S3Options {
@@ -134,8 +135,12 @@ export function createS3Storage(options: S3Options): StorageDriver {
       if (response.status !== 404) await expectOk(response, "delete");
     },
 
-    async directUrl(key: string, ttlSeconds: number): Promise<string> {
-      const signed = await client.sign(`${url(key)}?X-Amz-Expires=${ttlSeconds}`, {
+    async directUrl(key: string, ttlSeconds: number, fileName?: string): Promise<string> {
+      const target = new URL(url(key));
+      target.searchParams.set("X-Amz-Expires", String(ttlSeconds));
+      if (fileName)
+        target.searchParams.set("response-content-disposition", attachmentHeader(fileName));
+      const signed = await client.sign(target.toString(), {
         method: "GET",
         aws: { signQuery: true },
       });
