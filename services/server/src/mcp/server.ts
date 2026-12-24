@@ -10,6 +10,7 @@ import { registerInsightTools } from "./tools/insights";
 import { registerRecordingTools } from "./tools/recording";
 import { registerReleaseTools } from "./tools/releases";
 import { registerSessionTools } from "./tools/sessions";
+import { registerSettingTools } from "./tools/settings";
 
 export const MCP_SERVER_NAME = "capuchoo";
 export const MCP_SERVER_VERSION = "1.0.0";
@@ -22,6 +23,7 @@ How to work with it:
 - To check a release: app_overview and channel_details (rollout, devices behind), app_stats for trends, list_sessions with a version to compare error rates.
 - To help one user: device_details, list_sessions for that device, session_timeline; go_live streams the device while it is used.
 - deliver_release, rollback_channel, pause_channel and resume_channel change what devices run. They answer first with a preview and a confirmation token: always show the preview to the user and only confirm with their explicit agreement. Production channels also need the channel's name typed out.
+- list_settings shows the settings an app reads while it runs, without a release; set_setting changes one for every channel or for one, define_setting and delete_setting add, edit and remove them. They preview and confirm the same way, and ask for a production channel's name (or the word production) when production is served something else.
 - Ids can be given as Capuchoo ids; an app can also be its bundle identifier, a channel its name, a device the id it reports.`;
 
 function registerPrompts(server: McpServer) {
@@ -112,6 +114,7 @@ export function createMcpServer(ctx: ToolContext): McpServer {
   registerInsightTools(server, ctx);
   registerRecordingTools(server, ctx);
   registerDeliveryTools(server, ctx);
+  registerSettingTools(server, ctx);
   registerPrompts(server);
   return server;
 }

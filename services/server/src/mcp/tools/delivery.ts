@@ -2,7 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { requireDeliverRole, type AppAccess } from "../../access/app-access";
 import type { Channel } from "../../db/schema";
-import { badRequest, conflict, forbidden, notFound } from "../../lib/errors";
+import { badRequest, notFound } from "../../lib/errors";
 import { findBundleByVersion, findNativeByCode } from "../../repositories/artefacts";
 import { channelHealth } from "../../repositories/device-events";
 import {
@@ -13,8 +13,8 @@ import {
   type Artefact,
 } from "../../services/delivery";
 import { channelArg, channelNameArg, confirmationArg, optionalApp, reasonArg } from "../args";
-import { checkConfirmation, issueConfirmation } from "../confirmation";
 import { guarded, resolveChannel, type ToolContext } from "../context";
+import { CONFIRM_HOW, CONFIRM_NEXT, confirmationGate, type Confirmable } from "../gate";
 
 const MOVE = {
   readOnlyHint: false,
@@ -22,14 +22,6 @@ const MOVE = {
   idempotentHint: true,
   openWorldHint: false,
 } as const;
-
-const CONFIRM_HOW =
-  "Call it once without `confirmation` to get a preview of what changes and a confirmation token; show the preview to the user, then call again with the same arguments and the token (and, for a production channel, `confirm_channel_name`). The token is valid for 5 minutes and only for these exact arguments.";
-
-interface Confirmable {
-  confirmation?: string;
-  confirm_channel_name?: string;
-}
 
 const describe = (artefact: Artefact | undefined) =>
   artefact
@@ -55,48 +47,7 @@ async function devicesOn(ctx: ToolContext, access: AppAccess, channel: Channel) 
   return { devices: row?.devices ?? 0, active_24h: row?.active_24h ?? 0 };
 }
 
-/**
- * The confirmation gate every device-facing move passes: without a token it answers with the
- * preview and a token; with one, it checks the token against this caller and these arguments,
- * and for production the channel's name typed out.
- */
-function gate(
-  ctx: ToolContext,
-  action: string,
-  channel: Channel,
-  subject: Record<string, unknown>,
-  args: Confirmable,
-): { proceed: true } | { proceed: false; confirmation: { token: string; expires_at: string } } {
-  const who = {
-    userId: ctx.principal.userId,
-    keyId: ctx.principal.credential.type === "api_key" ? ctx.principal.credential.keyId : null,
-    action,
-    args: subject,
-  };
-  const now = ctx.deps.now();
-  if (!args.confirmation) {
-    return {
-      proceed: false,
-      confirmation: issueConfirmation(ctx.deps.config.SECRET_KEY, who, now),
-    };
-  }
-  const check = checkConfirmation(ctx.deps.config.SECRET_KEY, args.confirmation, who, now);
-  if (check === "expired")
-    throw conflict("The confirmation expired; ask for a new preview.", "confirmation_expired");
-  if (check !== "valid") {
-    throw forbidden(
-      "That confirmation is for another change or another caller; ask for a new preview.",
-      "confirmation_mismatch",
-    );
-  }
-  if (channel.environment === "prod" && args.confirm_channel_name !== channel.name) {
-    throw forbidden(
-      `This is a production channel: confirm_channel_name must be exactly "${channel.name}".`,
-      "confirm_channel_name",
-    );
-  }
-  return { proceed: true };
-}
+const productionName = (channel: Channel) => (channel.environment === "prod" ? channel.name : null);
 
 async function artefactsFor(
   ctx: ToolContext,
@@ -188,7 +139,9 @@ async function move(
     rollback,
     reason: args.reason,
   };
-  const step = refused ? null : gate(ctx, action, channel, subject, args);
+  const step = refused
+    ? null
+    : confirmationGate(ctx, action, subject, productionName(channel), args);
   if (refused && !refused.ok) {
     return { refused: true, reason: refused.reason, message: refused.message };
   }
@@ -211,7 +164,7 @@ async function move(
       },
       confirmation: step.confirmation.token,
       expires_at: step.confirmation.expires_at,
-      next: "Show this to the user. If they agree, call again with the same arguments plus `confirmation`.",
+      next: CONFIRM_NEXT,
     };
   }
   const updated = await pointChannel(ctx.deps, {
@@ -248,11 +201,11 @@ async function pause(
   requireDeliverRole(access, channel.environment, paused ? "Pausing" : "Resuming");
   if (channel.paused === paused)
     return { done: true, channel: channel.name, paused, changed: false };
-  const step = gate(
+  const step = confirmationGate(
     ctx,
     action,
-    channel,
     { channel: channel.id, paused, reason: args.reason },
+    productionName(channel),
     args,
   );
   if (!step.proceed) {
@@ -270,7 +223,7 @@ async function pause(
       },
       confirmation: step.confirmation.token,
       expires_at: step.confirmation.expires_at,
-      next: "Show this to the user. If they agree, call again with the same arguments plus `confirmation`.",
+      next: CONFIRM_NEXT,
     };
   }
   const updated = await setChannelPaused(ctx.deps, {
