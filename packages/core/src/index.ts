@@ -339,3 +339,21 @@ export {
   type AppIconProblem,
   type AppIconSource,
 } from "./app-icon.js";
+
+export {
+  SETTING_KEY_PATTERN,
+  SETTING_KINDS,
+  SETTING_LIMITS,
+  isSettingKind,
+  productionPhrase,
+  servedSetting,
+  settingEffects,
+  settingShapeProblem,
+  settingValueProblem,
+  type SettingChannel,
+  type SettingEffect,
+  type SettingKind,
+  type SettingShape,
+  type SettingValue,
+  type SettingValues,
+} from "./app-settings.js";
