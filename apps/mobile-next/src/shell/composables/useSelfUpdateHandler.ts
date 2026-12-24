@@ -1,4 +1,3 @@
-import { App as CapacitorApp } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { selfUpdates } from "@/app/selfUpdate.config";
 import { findAppsByBundle } from "@/domains/accounts/accounts.repository";
@@ -30,8 +29,11 @@ export function useSelfUpdateHandler(): void {
   const offered = new Set<string>();
 
   async function openOwnBuilds(): Promise<void> {
-    const { id } = await CapacitorApp.getInfo();
-    const [own] = await findAppsByBundle(getDatabase().db, id, session.accountId.value);
+    const [own] = await findAppsByBundle(
+      getDatabase().db,
+      selfUpdates.bundleId,
+      session.accountId.value,
+    );
     if (!own) {
       void snackbar.show({ message: t("selfUpdate.notListed") });
       return;

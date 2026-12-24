@@ -31,6 +31,7 @@ declare const __APP_VERSION__: string;
  * See `.env.example` for what each value means.
  */
 interface ImportMetaEnv {
+  readonly VITE_APP_ID?: string;
   readonly VITE_STORAGE_ENGINE?: string;
   readonly VITE_PRAGMA_PROFILE?: "safe" | "fast";
   readonly VITE_DEFAULT_ENDPOINT?: string;
