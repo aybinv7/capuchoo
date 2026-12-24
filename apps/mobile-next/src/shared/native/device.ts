@@ -65,6 +65,11 @@ interface CapuchooDevicePlugin {
   deleteDownload(options: { key: string }): Promise<{ deleted: boolean }>;
   files(options: { keys: string[] }): Promise<{ files: LibraryFile[]; freeBytes: number }>;
   install(options: { key: string }): Promise<void>;
+  /**
+   * Opens Android's share sheet with a downloaded APK, called `fileName` on the other side. Rejects
+   * with `missing` when the file is no longer in the library.
+   */
+  shareFile(options: { key: string; fileName: string; title?: string }): Promise<void>;
   uninstall(options: { packageName: string }): Promise<{ uninstalled: boolean }>;
   canInstall(): Promise<{ allowed: boolean }>;
   pushConfigured(): Promise<{ configured: boolean }>;

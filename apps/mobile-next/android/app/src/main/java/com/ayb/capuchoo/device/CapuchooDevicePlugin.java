@@ -22,7 +22,7 @@ import org.json.JSONArray;
 
 /**
  * `CapuchooDevice`: what a WebView cannot do for a tester's phone - read other apps' packages, keep
- * a library of downloaded APKs, install or uninstall one. The contract is
+ * a library of downloaded APKs, install, share or uninstall one. The contract is
  * `src/shared/native/device.ts`. Downloading and installing are separate calls on purpose: an
  * install only ever reads a file that is already complete and verified.
  */
@@ -229,6 +229,27 @@ public class CapuchooDevicePlugin extends Plugin {
                 call.reject("Could not hand the file to Android: " + error.getMessage(), "failed", error);
             }
         });
+    }
+
+    @PluginMethod
+    public void shareFile(PluginCall call) {
+        String key = call.getString("key");
+        String fileName = call.getString("fileName");
+        if (key == null || fileName == null) {
+            call.reject("shareFile needs a key and a fileName");
+            return;
+        }
+        File apk = library.target(key);
+        if (!apk.exists()) {
+            call.reject("The downloaded file is gone; download it again", "missing");
+            return;
+        }
+        try {
+            ApkSharing.share(getActivity(), apk, fileName, call.getString("title", fileName));
+            call.resolve();
+        } catch (Exception error) {
+            call.reject("Could not open Android's share sheet: " + error.getMessage(), "failed", error);
+        }
     }
 
     @PluginMethod
