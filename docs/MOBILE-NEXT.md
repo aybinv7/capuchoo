@@ -271,6 +271,29 @@ sessions and the latest fifty reports sync per app into SQLite; an error's sessi
 page opens; segments are never stored. A report is a session with a note. An error's session opens
 three seconds before the error.
 
+As built for sharing: one Share sheet, owned by the shell, opened with `appShare.open()` from the
+overview, App settings, a build and the download library. It offers what each channel serves,
+production first, or the one build it was opened from, and sends either a link
+([SERVER.md](./SERVER.md#share-links)) or the APK. A link that already leads to the same thing is
+offered again instead of making a second one. The APK goes to Android's share sheet as a content URI
+from the download library, so it is never copied; one that is not on the phone is downloaded there
+first, and is only shared if the sheet is still open on it. App settings → Share links lists the
+links that still work and turns them off. The file name people see and the share itself need the
+native half of `CapuchooDevice`: an older native build says to update instead.
+
+As built for remote config: App settings → Remote config lists the app's typed settings, each with a
+page of its own for what every channel is served and who changed it. Every rule - whether a value
+fits, who is served what, which words production asks for - is `@capuchoo/core`'s; the phone only
+puts it in the reader's language. A value is changed in one sheet that shows each channel before and
+after. A switch in the list opens that sheet already flipped, so nothing moves before it is saved.
+When the server answers that somebody changed the setting first, the rows are read again under what
+the person typed; an edited definition sends only the fields that were edited. Settings and their
+history are in SQLite (`app_setting`, `setting_change`), so both open offline. Entries without a
+type are only counted here, and get one on the dashboard.
+
+A table with an `account_id` has to be named in both lists in `accounts.repository.ts`: signing out
+deletes from those, not through foreign keys.
+
 Icons are Material Symbols Rounded, not CapuBridge's Lucide: they are the M3 set the components are
 drawn around, they have outlined and filled pairs for the selected state, and the build fails on a
 wrong name.

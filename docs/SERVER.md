@@ -35,6 +35,8 @@ Rules:
 | change a remote setting where production keeps what it has        | developer                            |
 | change what production is served by a remote setting              | the role that delivers to production |
 | add, edit or delete a remote setting                              | admin                                |
+| see an app's share links, or turn one off                         | developer                            |
+| make a share link                                                 | the role that delivers there         |
 | delete an app, manage org members                                 | org admin; ownership transfer: owner |
 
 Signup is off (`SIGNUP=closed`). The first instance admin comes from `BOOTSTRAP_ADMIN_EMAIL` /
@@ -151,6 +153,45 @@ Entries written before settings had types stay in `app_config` and are still man
 `/api/apps/:id/config`. They come with update responses only, never from `GET /api/settings`. Adding
 a setting with the same key gives the entry a type and keeps what each channel gets; from then on
 `/config` refuses that key (`409 typed_setting`).
+
+## Share links
+
+A share link lets anyone download an Android build, with no account. Only the phone app makes them
+today.
+
+| Method | Path                              | Who                                       | Body / result                           |
+| ------ | --------------------------------- | ----------------------------------------- | --------------------------------------- |
+| GET    | `/api/apps/:id/share-links`       | developer                                 | `{ links }`, only those that still work |
+| POST   | `/api/apps/:id/share-links`       | the role that delivers to the environment | `{ target, id, expires_in_days }` → 201 |
+| DELETE | `/api/apps/:id/share-links/:link` | developer                                 | → `204`                                 |
+| GET    | `/api/share/<token>`              | anyone holding the link                   | the page, in English, French or Arabic  |
+| GET    | `/api/share/<token>/download`     | anyone holding the link                   | `302` to the signed artefact address    |
+
+- `target: "channel"` gives whatever the channel serves when the link is opened. `target: "build"`
+  gives that one build for as long as the link lives.
+- A link lasts 1 to 90 days, 7 by default. An app has at most 100 active links
+  (`409 too_many_links`). The limits are in `@capuchoo/core` (`share-link.ts`).
+- Expiry, whether it was turned off, and what the channel serves are read on every request. An
+  expired or turned off link answers `410`. A paused channel, one with Android off, or a deleted
+  build has nothing to download and answers `404`; the link works again once the channel does.
+- Turning a link off stops the page at once. A download address the page already gave out keeps
+  working until its own `ARTEFACT_URL_TTL` ends, so keep that short.
+- A link belongs to the app, not to who made it: it keeps working when that person leaves. Any
+  developer of the app can turn it off. `url` is `null` in the list for a role that could not have
+  made that link.
+- `share.create` and `share.revoke` are in the audit log. `downloads` counts requests for the file,
+  not finished downloads.
+- The page is `noindex` and `no-store`, runs no script, and has a limit per address against floods.
+
+The token is the row's id and a 128-bit HMAC over it, under a key derived from `SECRET_KEY`. It is
+not stored, so a copy of the database opens nothing, and it is cut out of the server's own logs. A
+proxy in front that logs paths does see it. **Changing `SECRET_KEY` ends every link.**
+
+The page is served here rather than by the dashboard, because `/api` is the one path every
+deployment routes to this service.
+
+Migration `0012_share_links` only adds a table. To go back to an older server version, start it with
+`MIGRATE_ON_BOOT=false`; the table can stay.
 
 ## App icons
 
