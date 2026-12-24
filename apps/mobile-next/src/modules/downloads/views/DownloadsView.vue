@@ -19,6 +19,7 @@
             @uninstall="controls.uninstall(item.packageName)"
             @open="controls.open(item.packageName)"
             @remove="controls.remove(keyOf(item), item.row.version_name)"
+            @share="share(item)"
           />
         </div>
       </template>
@@ -37,6 +38,7 @@
 <script setup lang="ts">
 import type { DownloadKey, DownloadRequest } from "@/shared/downloads/downloadBridge";
 import { useDownloadControls } from "@/shared/downloads/useDownloadControls";
+import { appShare } from "@/shared/sharing/appShare";
 import { formatBytes } from "@/shared/utils/format/format";
 import LibraryItemCard from "../components/LibraryItem.vue";
 import { useLibrary, type LibraryItem } from "../composables/useLibrary";
@@ -54,6 +56,11 @@ const storage = computed(() => {
 
 function keyOf(item: LibraryItem): DownloadKey {
   return { accountId: item.row.account_id, artefactId: item.row.artefact_id };
+}
+
+function share(item: LibraryItem) {
+  const { account_id, app_id, artefact_id } = item.row;
+  appShare.open({ accountId: account_id, appId: app_id, nativeId: artefact_id });
 }
 
 function requestOf(item: LibraryItem): DownloadRequest {

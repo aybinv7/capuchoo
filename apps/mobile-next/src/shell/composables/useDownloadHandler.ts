@@ -138,6 +138,16 @@ export function useDownloadHandler(): void {
     }
   }
 
+  async function markMissing(key: DownloadKey): Promise<void> {
+    await markDownload(
+      rdb,
+      key.accountId,
+      key.artefactId,
+      { status: "failed", error: "missing" },
+      now(),
+    );
+  }
+
   provideDownloads({
     async start(request: DownloadRequest) {
       if (!deviceAvailable()) throw new Error("downloads need the Android app");
@@ -185,14 +195,17 @@ export function useDownloadHandler(): void {
         await CapuchooDevice.install({ key: fileKey(key) });
       } catch (error) {
         installEvents.end();
-        if (failureCode(error) === "missing")
-          await markDownload(
-            rdb,
-            key.accountId,
-            key.artefactId,
-            { status: "failed", error: "missing" },
-            now(),
-          );
+        if (failureCode(error) === "missing") await markMissing(key);
+        throw error;
+      }
+    },
+
+    async share(key, file) {
+      if (!deviceAvailable()) throw new Error("sharing a file needs the Android app");
+      try {
+        await CapuchooDevice.shareFile({ key: fileKey(key), ...file });
+      } catch (error) {
+        if (failureCode(error) === "missing") await markMissing(key);
         throw error;
       }
     },

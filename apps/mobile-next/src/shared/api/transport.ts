@@ -52,7 +52,9 @@ async function refusal(response: Response): Promise<ApiError> {
   const retryAfterMs =
     parseRetryAfter(response.headers.get("retry-after")) ??
     (typeof fromBody === "number" ? fromBody * 1000 : null);
-  return new ApiError(message, response.status, reason, "http", retryAfterMs);
+  const details =
+    body && typeof body === "object" ? (body as Readonly<Record<string, unknown>>) : undefined;
+  return new ApiError(message, response.status, reason, "http", retryAfterMs, details);
 }
 
 function failure(error: unknown, credentials: Credentials, limit: Deadline): unknown {

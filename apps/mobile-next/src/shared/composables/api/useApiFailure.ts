@@ -27,7 +27,7 @@ export function useApiFailure() {
             })
           : t("api.forbidden");
       case "not_found":
-        return t("api.notFound");
+        return t(error.unsupported ? "api.notSupported" : "api.notFound");
       case "conflict":
         return error.message;
       case "server":

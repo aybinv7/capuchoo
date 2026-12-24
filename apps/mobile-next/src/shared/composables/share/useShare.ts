@@ -44,7 +44,7 @@ export function useShare() {
       if (await viaSystem(content)) return;
     } catch (error) {
       if (isCancel(error)) return;
-      void snackbar.show({ message: t("replay.share.fallback") });
+      void snackbar.show({ message: t("share.fallback") });
     }
     await copy(text, content.title);
   }

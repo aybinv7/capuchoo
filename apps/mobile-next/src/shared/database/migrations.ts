@@ -451,4 +451,35 @@ export const migrations: MigrationSet = {
         .execute();
     },
   },
+  "009_share_links": {
+    up: async (db) => {
+      await db.schema
+        .createTable("share_link")
+        .addColumn("account_id", "text", (col) =>
+          col.notNull().references("account.id").onDelete("cascade"),
+        )
+        .addColumn("id", "text", (col) => col.notNull())
+        .addColumn("app_id", "text", (col) => col.notNull())
+        .addColumn("url", "text")
+        .addColumn("target", "text", (col) => col.notNull())
+        .addColumn("channel_id", "text")
+        .addColumn("channel_name", "text")
+        .addColumn("native_id", "text")
+        .addColumn("version_name", "text")
+        .addColumn("version_code", "integer")
+        .addColumn("environment", "text")
+        .addColumn("created_by", "text")
+        .addColumn("created_at", "text", (col) => col.notNull())
+        .addColumn("expires_at", "text", (col) => col.notNull())
+        .addColumn("downloads", "integer", (col) => col.notNull().defaultTo(0))
+        .addColumn("last_download_at", "text")
+        .addPrimaryKeyConstraint("share_link_pk", ["account_id", "id"])
+        .execute();
+      await db.schema
+        .createIndex("share_link_by_app")
+        .on("share_link")
+        .columns(["account_id", "app_id", "created_at"])
+        .execute();
+    },
+  },
 };

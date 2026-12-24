@@ -6,6 +6,11 @@
     back
     :heading="false"
   >
+    <template v-if="app" #actions>
+      <M3IconButton :label="t('share.links.new')" @click="share">
+        <i-ms-share-outline-rounded />
+      </M3IconButton>
+    </template>
     <div v-if="app" class="flex flex-col gap-5 px-4 pt-2 pb-10">
       <header class="flex items-center gap-4" data-page-title>
         <AppIconButton
@@ -47,6 +52,15 @@
         </M3ListItem>
         <M3ListItem
           clickable
+          :headline="t('share.links.title')"
+          :supporting="t('share.links.about')"
+          @click="props.f7router.navigate('/app-settings/links/')"
+        >
+          <template #leading><i-ms-link-rounded /></template>
+          <template #trailing><i-ms-chevron-right-rounded class="rtl:-scale-x-100" /></template>
+        </M3ListItem>
+        <M3ListItem
+          clickable
           :headline="t('devices.title')"
           :supporting="
             t('overview.tiles.devices', { devices: count(summary.row.value?.device_count ?? 0) })
@@ -76,6 +90,7 @@
 
 <script setup lang="ts">
 import type { Router } from "framework7/types";
+import { appShare } from "@/shared/sharing/appShare";
 import FactList, { type Fact } from "@/shared/components/layout/FactList.vue";
 import { formatCount } from "@/shared/utils/format/format";
 import { markRaw } from "vue";
@@ -94,6 +109,11 @@ const icon = useAppIcon();
 const sheet = useActionSheet();
 const picker = useTemplateRef<HTMLInputElement>("picker");
 const icons = { image: markRaw(ImageIcon), remove: markRaw(DeleteIcon) };
+
+function share() {
+  if (app.value)
+    appShare.open({ accountId: app.value.accountId, appId: app.value.id, nativeId: null });
+}
 
 function choose() {
   picker.value?.click();

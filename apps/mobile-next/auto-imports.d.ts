@@ -187,6 +187,7 @@ declare global {
   const useAnimate: typeof import('@vueuse/core').useAnimate
   const useApiFailure: typeof import('./src/shared/composables/api/useApiFailure').useApiFailure
   const useAppIcon: typeof import('./src/modules/appsettings/composables/useAppIcon').useAppIcon
+  const useAppShareLinks: typeof import('./src/modules/appsettings/composables/useAppShareLinks').useAppShareLinks
   const useAppSummary: typeof import('./src/modules/appsettings/composables/useAppSummary').useAppSummary
   const useAppearance: typeof import('./src/modules/settings/composables/useAppearance').useAppearance
   const useArrayDifference: typeof import('@vueuse/core').useArrayDifference
@@ -362,7 +363,7 @@ declare global {
   const useSessionList: typeof import('./src/modules/sessions/composables/useSessionList').useSessionList
   const useSessionPlayback: typeof import('./src/modules/sessions/composables/useSessionPlayback').useSessionPlayback
   const useSessionStorage: typeof import('@vueuse/core').useSessionStorage
-  const useShare: typeof import('./src/modules/sessions/composables/useShare').useShare
+  const useShare: typeof import('./src/shared/composables/share/useShare').useShare
   const useSignIn: typeof import('./src/modules/accounts/composables/useSignIn').useSignIn
   const useSlots: typeof import('vue').useSlots
   const useSnackbar: typeof import('@cavulsqa/m3e-vue').useSnackbar
@@ -461,6 +462,9 @@ declare global {
   export type { WindowClass } from './src/shared/composables/navigation/useWindowClass'
   import('./src/shared/composables/navigation/useWindowClass')
   // @ts-ignore
+  export type { ShareContent } from './src/shared/composables/share/useShare'
+  import('./src/shared/composables/share/useShare')
+  // @ts-ignore
   export type { ThemeControls } from './src/shared/composables/theme/useThemeSettings'
   import('./src/shared/composables/theme/useThemeSettings')
   // @ts-ignore
@@ -520,9 +524,6 @@ declare global {
   // @ts-ignore
   export type { PlaybackPhase } from './src/modules/sessions/composables/useSessionPlayback'
   import('./src/modules/sessions/composables/useSessionPlayback')
-  // @ts-ignore
-  export type { ShareContent } from './src/modules/sessions/composables/useShare'
-  import('./src/modules/sessions/composables/useShare')
   // @ts-ignore
   export type { SymbolicationState, Symbolicated } from './src/modules/sessions/composables/useSourceMaps'
   import('./src/modules/sessions/composables/useSourceMaps')
@@ -713,6 +714,7 @@ declare module 'vue' {
     readonly useAnimate: UnwrapRef<typeof import('@vueuse/core')['useAnimate']>
     readonly useApiFailure: UnwrapRef<typeof import('./src/shared/composables/api/useApiFailure')['useApiFailure']>
     readonly useAppIcon: UnwrapRef<typeof import('./src/modules/appsettings/composables/useAppIcon')['useAppIcon']>
+    readonly useAppShareLinks: UnwrapRef<typeof import('./src/modules/appsettings/composables/useAppShareLinks')['useAppShareLinks']>
     readonly useAppSummary: UnwrapRef<typeof import('./src/modules/appsettings/composables/useAppSummary')['useAppSummary']>
     readonly useAppearance: UnwrapRef<typeof import('./src/modules/settings/composables/useAppearance')['useAppearance']>
     readonly useArrayDifference: UnwrapRef<typeof import('@vueuse/core')['useArrayDifference']>
@@ -887,7 +889,7 @@ declare module 'vue' {
     readonly useSessionList: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionList')['useSessionList']>
     readonly useSessionPlayback: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionPlayback')['useSessionPlayback']>
     readonly useSessionStorage: UnwrapRef<typeof import('@vueuse/core')['useSessionStorage']>
-    readonly useShare: UnwrapRef<typeof import('./src/modules/sessions/composables/useShare')['useShare']>
+    readonly useShare: UnwrapRef<typeof import('./src/shared/composables/share/useShare')['useShare']>
     readonly useSignIn: UnwrapRef<typeof import('./src/modules/accounts/composables/useSignIn')['useSignIn']>
     readonly useSlots: UnwrapRef<typeof import('vue')['useSlots']>
     readonly useSnackbar: UnwrapRef<typeof import('@cavulsqa/m3e-vue')['useSnackbar']>

@@ -566,7 +566,8 @@
     "forbidden": "Votre rôle sur cette application ne le permet pas.",
     "forbiddenOverride": "Le serveur a refusé : votre vrai rôle sur cette application est {role}. Afficher un autre rôle ne change que ce que montre ce téléphone.",
     "notFound": "Cet élément n'existe plus sur le serveur.",
-    "rateLimited": "Trop de requêtes. Patientez un instant."
+    "rateLimited": "Trop de requêtes. Patientez un instant.",
+    "notSupported": "Ce serveur est trop ancien pour cela. Mettez-le à jour."
   },
   "environments": {
     "dev": "Dev",
@@ -743,8 +744,7 @@
     "share": {
       "session": "Partager la session",
       "sessionTitle": "Session sur {device}",
-      "moment": "Partager",
-      "fallback": "Partage indisponible, copie à la place"
+      "moment": "Partager"
     },
     "info": {
       "live": "En direct",
@@ -1095,5 +1095,75 @@
   },
   "identity": {
     "current": "Actuelle"
+  },
+  "share": {
+    "fallback": "Partage indisponible, copie à la place",
+    "title": "Partager",
+    "heading": "Partager {app}",
+    "loading": "Recherche de ce qui peut être partagé",
+    "cancel": "Annuler",
+    "what": "Ce que les gens reçoivent",
+    "nothing": "Cette application n'a pas encore de build Android à partager.",
+    "target": {
+      "channel": "Toujours le dernier de {channel}",
+      "build": "Seulement ce build"
+    },
+    "about": {
+      "channel": "Toute personne ayant le lien peut télécharger l'application jusqu'à son expiration. Elle reçoit ce que le canal sert ce jour-là.",
+      "build": "Toute personne ayant le lien peut télécharger ce build jusqu'à son expiration."
+    },
+    "blocked": {
+      "role": "Créer un lien demande le rôle développeur. Vous pouvez quand même envoyer le fichier.",
+      "prodRole": "Cette application réserve la production à un rôle plus élevé que le vôtre. Vous pouvez quand même envoyer le fichier.",
+      "paused": "Ce canal est en pause, un lien ne mènerait à rien. Vous pouvez quand même envoyer le fichier."
+    },
+    "expiry": {
+      "label": "Le lien fonctionne pendant",
+      "days": "{count} jour | {count} jours"
+    },
+    "link": {
+      "title": "Partager {app}",
+      "message": "Téléchargez {app} pour Android :",
+      "what": "Lien",
+      "copy": "Copier le lien",
+      "make": "Envoyer un lien",
+      "making": "Création du lien",
+      "send": "Envoyer ce lien",
+      "another": "Créer un nouveau lien",
+      "until": "Valable jusqu'au {when}",
+      "downloads": "Aucun téléchargement | {count} téléchargement | {count} téléchargements"
+    },
+    "file": {
+      "title": "Envoyer {app}",
+      "send": "Envoyer le fichier",
+      "sendSize": "Envoyer le fichier · {size}",
+      "fetching": "Récupération du fichier · {bytes} sur {size}",
+      "web": "L'envoi du fichier nécessite l'application Android.",
+      "needsUpdate": "Installez la dernière version de Capuchoo pour envoyer des fichiers."
+    },
+    "off": {
+      "headline": "Désactiver ce lien ?",
+      "text": "Il cesse de fonctionner pour toutes les personnes qui l'ont. Les applications déjà installées restent.",
+      "confirm": "Désactiver",
+      "done": "Lien désactivé"
+    },
+    "links": {
+      "title": "Liens de partage",
+      "about": "Qui peut télécharger l'application sans compte",
+      "refresh": "Actualiser les liens",
+      "loading": "Récupération des liens",
+      "readOnly": "Seuls les développeurs voient et créent des liens. Vous pouvez envoyer le fichier depuis la page d'un build.",
+      "channel": "Dernier de {channel}",
+      "removedChannel": "Un canal supprimé",
+      "left": "Se termine {when}",
+      "by": "Créé par {who} {when}",
+      "manage": "Options de ce lien",
+      "hidden": "Créé pour la production ; votre rôle ne peut pas le copier.",
+      "new": "Partager l'application",
+      "empty": {
+        "headline": "Aucun lien actif",
+        "text": "Créez-en un et chacun pourra télécharger l'application depuis son navigateur, sans compte."
+      }
+    }
   }
 }

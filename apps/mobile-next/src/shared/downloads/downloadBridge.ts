@@ -24,6 +24,13 @@ export interface DownloadActions {
   cancel: (key: DownloadKey) => Promise<void>;
   remove: (key: DownloadKey) => Promise<void>;
   install: (key: DownloadKey) => Promise<void>;
+  share: (key: DownloadKey, file: SharedFile) => Promise<void>;
+}
+
+/** How a downloaded APK introduces itself in the share sheet and to the person who gets it. */
+export interface SharedFile {
+  fileName: string;
+  title: string;
 }
 
 export interface LiveProgress {
@@ -64,6 +71,7 @@ export const downloads = {
   cancel: (key: DownloadKey) => handler().cancel(key),
   remove: (key: DownloadKey) => handler().remove(key),
   install: (key: DownloadKey) => handler().install(key),
+  share: (key: DownloadKey, file: SharedFile) => handler().share(key, file),
 };
 
 /**

@@ -60,6 +60,23 @@ describe("a JSON call", () => {
     expect(init.headers).not.toHaveProperty("Authorization");
   });
 
+  test("a refusal keeps the rest of its body, for a screen that acts on it", async () => {
+    answer(JSON.stringify({ error: "Confirm", reason: "confirm_production", confirm: "prod" }), {
+      status: 409,
+    });
+    const error = await request(credentials, "PUT", "/api/x", {}).catch((e: unknown) => e);
+    expect(error).toMatchObject({ failure: "conflict", details: { confirm: "prod" } });
+  });
+
+  test("a route the server does not know is told apart from a row that is gone", async () => {
+    answer("404 Not Found", { status: 404 });
+    const route = await request(credentials, "GET", "/api/new").catch((e: unknown) => e);
+    answer(JSON.stringify({ error: "App not found", reason: "not_found" }), { status: 404 });
+    const row = await request(credentials, "GET", "/api/apps/x").catch((e: unknown) => e);
+    expect(route).toMatchObject({ failure: "not_found", unsupported: true });
+    expect(row).toMatchObject({ failure: "not_found", unsupported: false });
+  });
+
   test("a refusal carries the server's message, reason, status and Retry-After", async () => {
     answer(JSON.stringify({ error: "Slow down", reason: "rate_limited" }), {
       status: 429,

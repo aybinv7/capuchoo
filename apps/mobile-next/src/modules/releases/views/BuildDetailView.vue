@@ -1,5 +1,10 @@
 <template>
   <AppPage :title="title" :subtitle="app?.name" name="build" back :heading="false">
+    <template v-if="artefact?.kind === 'native'" #actions>
+      <M3IconButton :label="t('share.title')" @click="share">
+        <i-ms-share-outline-rounded />
+      </M3IconButton>
+    </template>
     <div v-if="artefact" class="flex flex-col gap-6 px-4 pt-2 pb-28">
       <BuildHero
         :kind="artefact.kind"
@@ -99,6 +104,7 @@ import DownloadAction from "@/shared/components/downloads/DownloadAction.vue";
 import { useDownloadControls } from "@/shared/downloads/useDownloadControls";
 import { deviceAvailable } from "@/shared/native/device";
 import { useCopy } from "@/shared/composables/clipboard/useCopy";
+import { appShare } from "@/shared/sharing/appShare";
 import { formatBytes } from "@/shared/utils/format/format";
 import BuildFacts from "../components/BuildFacts.vue";
 import BuildHero from "../components/BuildHero.vue";
@@ -143,6 +149,16 @@ const options = computed<DeliverOption[]>(() => {
     }))
     .sort((a, b) => Number(a.block !== null) - Number(b.block !== null));
 });
+
+function share() {
+  const current = artefact.value;
+  if (current && app.value)
+    appShare.open({
+      accountId: current.row.account_id,
+      appId: current.row.app_id,
+      nativeId: current.row.id,
+    });
+}
 
 function deliverTo(channel: Channel) {
   const current = artefact.value;

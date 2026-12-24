@@ -103,7 +103,7 @@ import { useSessionLenses, type ActivityItem } from "../composables/useSessionAc
 import { useScrubber } from "../composables/useScrubber";
 import { useSessionPlayback } from "../composables/useSessionPlayback";
 import { useReplayFullscreen } from "../composables/useReplayFullscreen";
-import { useShare } from "../composables/useShare";
+import { useShare } from "@/shared/composables/share/useShare";
 import { useSourceMaps } from "../composables/useSourceMaps";
 import { sessionLink } from "../utils/activityText";
 import { timelineMarks } from "../utils/timelineMarks";

@@ -73,7 +73,7 @@
 import { formatDuration } from "@/shared/utils/format/format";
 import { useActivityActions } from "../composables/useActivityActions";
 import type { ActivityItem } from "../composables/useSessionActivity";
-import { useShare } from "../composables/useShare";
+import { useShare } from "@/shared/composables/share/useShare";
 import type { Symbolicated } from "../composables/useSourceMaps";
 import { activityText } from "../utils/activityText";
 import { ACTIVITY_ICONS, ACTIVITY_SHAPES, ACTIVITY_TONES } from "./activityKinds";

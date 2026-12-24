@@ -98,6 +98,11 @@ export function deviceAvailable(): boolean {
   return Capacitor.getPlatform() === "android";
 }
 
+/** The installed app is older than this web bundle and its plugin has no such method yet. */
+export function isUnimplemented(error: unknown): boolean {
+  return (error as { code?: unknown } | null)?.code === "UNIMPLEMENTED";
+}
+
 /** The plugin's rejection code, when the error came from it. */
 export function failureCode(error: unknown): DownloadFailure | "missing" | null {
   const code = (error as { code?: unknown } | null)?.code;

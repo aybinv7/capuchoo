@@ -15,6 +15,9 @@
         </span>
         <span class="type-body-small truncate text-on-surface-variant">{{ status }}</span>
       </div>
+      <M3IconButton :label="t('share.title')" @click="emit('share')">
+        <i-ms-share-outline-rounded />
+      </M3IconButton>
     </div>
     <DownloadAction
       :state="props.item.state"
@@ -47,6 +50,7 @@ const emit = defineEmits<{
   uninstall: [];
   open: [];
   remove: [];
+  share: [];
 }>();
 const { t, locale } = useI18n();
 

@@ -18,6 +18,8 @@ export class ApiError extends Error {
     readonly reason: string | null = null,
     readonly kind: ApiErrorKind = status === 0 ? "network" : "http",
     readonly retryAfterMs: number | null = null,
+    /** The refusal's whole body, for the few whose extra fields a screen acts on. */
+    readonly details: Readonly<Record<string, unknown>> = {},
   ) {
     super(message);
     this.name = "ApiError";
@@ -31,6 +33,11 @@ export class ApiError extends Error {
     if (this.status === 404 || this.status === 410) return "not_found";
     if (this.status === 409) return "conflict";
     return "server";
+  }
+
+  /** The route itself is unknown: a server older than this app. Its own 404s name a reason. */
+  get unsupported(): boolean {
+    return this.status === 404 && this.reason === null;
   }
 
   /** Worth asking again: nothing answered, or the server said it was briefly unable to. */

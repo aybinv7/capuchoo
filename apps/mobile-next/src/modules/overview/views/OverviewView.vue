@@ -1,6 +1,9 @@
 <template>
   <AppPage :title="t('tabs.overview')" :subtitle="app?.name" name="overview">
     <template v-if="app" #actions>
+      <M3IconButton :label="t('share.links.new')" @click="share">
+        <i-ms-share-outline-rounded />
+      </M3IconButton>
       <M3IconButton
         :label="t('appSettings.title')"
         @click="props.f7router.navigate('/app-settings/')"
@@ -159,6 +162,7 @@ import { useAccess } from "@/shared/access/useAccess";
 import StatTile from "@/shared/components/catalog/StatTile.vue";
 import { useActiveTab } from "@/shared/composables/navigation/useActiveTab";
 import { sessionFilter, type SessionFilter } from "@/shared/insights/sessionFilter";
+import { appShare } from "@/shared/sharing/appShare";
 import { formatCount, formatPercent } from "@/shared/utils/format/format";
 import type { Router } from "framework7/types";
 import ChannelHealth from "../components/ChannelHealth.vue";
@@ -175,6 +179,11 @@ const { show } = useActiveTab();
 const app = overview.app;
 const recording = overview.recording;
 const delivery = overview.delivery;
+
+function share(): void {
+  if (app.value)
+    appShare.open({ accountId: app.value.accountId, appId: app.value.id, nativeId: null });
+}
 
 function openSessions(filter: SessionFilter): void {
   sessionFilter.request(filter);

@@ -566,7 +566,8 @@
     "forbidden": "Your role on this app does not allow this.",
     "forbiddenOverride": "The server refused: your real role on this app is {role}. Viewing as another role only changes what this phone shows.",
     "notFound": "This no longer exists on the server.",
-    "rateLimited": "Too many requests. Wait a moment."
+    "rateLimited": "Too many requests. Wait a moment.",
+    "notSupported": "This server is too old for that. Update it first."
   },
   "environments": {
     "dev": "Dev",
@@ -743,8 +744,7 @@
     "share": {
       "session": "Share session",
       "sessionTitle": "Session on {device}",
-      "moment": "Share",
-      "fallback": "Sharing is unavailable, copying instead"
+      "moment": "Share"
     },
     "info": {
       "live": "Live now",
@@ -1095,5 +1095,75 @@
   },
   "identity": {
     "current": "Current"
+  },
+  "share": {
+    "fallback": "Sharing is unavailable, copying instead",
+    "title": "Share",
+    "heading": "Share {app}",
+    "loading": "Looking up what can be shared",
+    "cancel": "Cancel",
+    "what": "What people get",
+    "nothing": "This app has no Android build to share yet.",
+    "target": {
+      "channel": "Always the latest on {channel}",
+      "build": "Only this build"
+    },
+    "about": {
+      "channel": "Anyone with the link can download the app until it expires. They always get what the channel serves that day.",
+      "build": "Anyone with the link can download this build until it expires."
+    },
+    "blocked": {
+      "role": "Making a link needs the developer role. You can still send the file.",
+      "prodRole": "This app keeps production to a stronger role than yours. You can still send the file.",
+      "paused": "This channel is paused, so a link would lead nowhere. You can still send the file."
+    },
+    "expiry": {
+      "label": "The link works for",
+      "days": "{count} day | {count} days"
+    },
+    "link": {
+      "title": "Share {app}",
+      "message": "Download {app} for Android:",
+      "what": "Link",
+      "copy": "Copy the link",
+      "make": "Send a link",
+      "making": "Making the link",
+      "send": "Send this link",
+      "another": "Make a new link instead",
+      "until": "Works until {when}",
+      "downloads": "No downloads | {count} download | {count} downloads"
+    },
+    "file": {
+      "title": "Send {app}",
+      "send": "Send the file",
+      "sendSize": "Send the file · {size}",
+      "fetching": "Getting the file first · {bytes} of {size}",
+      "web": "Sending the file needs the Android app.",
+      "needsUpdate": "Install the latest version of Capuchoo to send files."
+    },
+    "off": {
+      "headline": "Turn this link off?",
+      "text": "It stops working for everyone who has it. Apps already installed stay.",
+      "confirm": "Turn off",
+      "done": "Link turned off"
+    },
+    "links": {
+      "title": "Share links",
+      "about": "Who can download the app without an account",
+      "refresh": "Refresh the links",
+      "loading": "Fetching the links",
+      "readOnly": "Only developers can see and make links. You can still send the file from a build's page.",
+      "channel": "Latest on {channel}",
+      "removedChannel": "A removed channel",
+      "left": "Ends {when}",
+      "by": "Made by {who} {when}",
+      "manage": "Options for this link",
+      "hidden": "Made for production; your role cannot copy it.",
+      "new": "Share the app",
+      "empty": {
+        "headline": "No active links",
+        "text": "Make one and anyone can download the app from their browser, without an account."
+      }
+    }
   }
 }

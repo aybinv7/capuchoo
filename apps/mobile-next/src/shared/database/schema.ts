@@ -1,4 +1,4 @@
-import type { AppRole } from "@capuchoo/core";
+import type { AppRole, ShareTarget } from "@capuchoo/core";
 
 /**
  * What the phone keeps of every server it is signed in to, plus what only this phone knows. Rows a
@@ -358,6 +358,27 @@ export interface RecordingRuleTable {
   updated_at: string;
 }
 
+/** A public download link that still works, as the server last listed it. */
+export interface ShareLinkTable {
+  account_id: string;
+  id: string;
+  app_id: string;
+  /** Null when this account may see the link but could not have made it. */
+  url: string | null;
+  target: ShareTarget;
+  channel_id: string | null;
+  channel_name: string | null;
+  native_id: string | null;
+  version_name: string | null;
+  version_code: number | null;
+  environment: Environment | null;
+  created_by: string | null;
+  created_at: string;
+  expires_at: string;
+  downloads: number;
+  last_download_at: string | null;
+}
+
 export interface Database {
   account: AccountTable;
   organization: OrganizationTable;
@@ -377,4 +398,5 @@ export interface Database {
   device_event: DeviceEventTable;
   build: BuildTable;
   recording_rule: RecordingRuleTable;
+  share_link: ShareLinkTable;
 }

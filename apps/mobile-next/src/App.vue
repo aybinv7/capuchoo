@@ -48,6 +48,8 @@
 
     <AppDrawer />
 
+    <ShareSheet />
+
     <M3SnackbarHost :close-label="t('shell.dismiss')" />
     <M3NotificationHost
       :close-label="t('shell.dismiss')"
@@ -70,6 +72,7 @@ import { warmRoutes } from "@/shared/utils/lazyRoute";
 import AppDrawer from "@/shell/components/AppDrawer.vue";
 import BottomBar from "@/shell/components/BottomBar.vue";
 import LaunchSplash from "@/shell/components/LaunchSplash.vue";
+import ShareSheet from "@/shell/components/share/ShareSheet.vue";
 import { useAccountSyncHandler } from "@/shell/composables/useAccountSyncHandler";
 import { useAppSyncHandler } from "@/shell/composables/useAppSyncHandler";
 import { useDownloadHandler } from "@/shell/composables/useDownloadHandler";
