@@ -124,6 +124,8 @@ declare module 'vue' {
     IMsKeyOffOutlineRounded: typeof import('~icons/material-symbols/key-off-outline-rounded')['default']
     IMsKeyOutlineRounded: typeof import('~icons/material-symbols/key-outline-rounded')['default']
     IMsLanguageRounded: typeof import('~icons/material-symbols/language-rounded')['default']
+    IMsLinkOffRounded: typeof import('~icons/material-symbols/link-off-rounded')['default']
+    IMsLinkRounded: typeof import('~icons/material-symbols/link-rounded')['default']
     IMsLocationOnOutlineRounded: typeof import('~icons/material-symbols/location-on-outline-rounded')['default']
     IMsLockOutlineRounded: typeof import('~icons/material-symbols/lock-outline-rounded')['default']
     IMsMailOutlineRounded: typeof import('~icons/material-symbols/mail-outline-rounded')['default']

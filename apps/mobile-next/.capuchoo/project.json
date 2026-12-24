@@ -1,0 +1,31 @@
+{
+  "version": 2,
+  "appId": "com.ayb.capuchoo",
+  "cloudAppId": "5857951e-387b-4514-acb5-5d730def6edc",
+  "appName": "Capuchoo",
+  "createdAt": "2026-12-24T16:01:19.529Z",
+  "webDir": "dist",
+  "androidDir": "android",
+  "iosDir": "ios",
+  "versionCodeFile": "version-code.json",
+  "flavours": {
+    "dev": {
+      "envFile": "build/dev/.env.dev",
+      "trapezeConfig": "build/dev/trapeze.dev.yaml",
+      "assetPath": "build/dev/assets",
+      "mode": "dev"
+    },
+    "staging": {
+      "envFile": "build/staging/.env.staging",
+      "trapezeConfig": "build/staging/trapeze.staging.yaml",
+      "assetPath": "build/staging/assets",
+      "mode": "staging"
+    },
+    "prod": {
+      "envFile": "build/prod/.env.prod",
+      "trapezeConfig": "build/prod/trapeze.prod.yaml",
+      "assetPath": "build/prod/assets",
+      "mode": "prod"
+    }
+  }
+}
