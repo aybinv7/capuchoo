@@ -26,6 +26,7 @@ const SIZES = {
   s: "size-8 rounded-[10px] type-label-large",
   m: "size-10 rounded-[12px] type-title-medium",
   l: "size-12 rounded-[14px] type-title-large",
+  xl: "size-15 rounded-[18px] type-headline-small",
 } as const;
 
 /**

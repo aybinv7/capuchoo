@@ -91,6 +91,7 @@
 import type { Router } from "framework7/types";
 import { useAccess } from "@/shared/access/useAccess";
 import { credentialsOf } from "@/shared/session/useSession";
+import { recordedDeviceLabel } from "@/shared/utils/device/recordedDevice";
 import { formatBytes, formatRelative } from "@/shared/utils/format/format";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
 import ActivitySheet from "../components/ActivitySheet.vue";
@@ -164,10 +165,12 @@ function shareSession(): void {
   });
 }
 
-const title = computed(() => {
-  const device = session.value?.device as { model?: unknown } | null | undefined;
-  return typeof device?.model === "string" && device.model ? device.model : t("replay.title");
-});
+const title = computed(() =>
+  recordedDeviceLabel(
+    { ...session.value?.device, model_name: session.value?.model_name },
+    t("replay.title"),
+  ),
+);
 const recorded = computed(() =>
   session.value
     ? `${formatRelative(session.value.started_at, locale.value)} · ${formatBytes(session.value.size_bytes, locale.value)}`

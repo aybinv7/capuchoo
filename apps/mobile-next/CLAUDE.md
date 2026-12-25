@@ -30,7 +30,7 @@ Do not vendor or fork them. If one is wrong, fix it there and bump the version.
 src/
 ├── app/            tabs.ts (app sections, each with the weakest role offered it), theme.config.ts
 │                   (Bench seed, monochrome variant, signal colours, typefaces)
-├── shell/          the drawer: account and organization, apps, downloads, settings
+├── shell/          the drawer (account and organization, downloads, settings), the app switcher
 ├── router/         index.ts aggregates module routes; global/ holds the catch-all
 ├── domains/        <domain>/<domain>.repository.ts — SQL, no Vue
 ├── modules/        overview, builds, channels, sessions, errors (bottom bar); accounts, downloads,
@@ -55,10 +55,12 @@ colours (`bg-live-container text-on-live-container`, ...). Depth is the Bench be
 
 ## Navigation
 
-The drawer (menu button on every section root, `useDrawer()`) holds context; the bottom bar holds
-the sections of the app in context, filtered by `useAccess()`; the bell on every root opens the
-inbox. A local role override is a free switch: every bar shows `RoleMarker` while it holds, and a
-server refusal must be rendered as the role it is, never as a generic failure.
+The app in context is chosen from its face beside the menu button of every section root
+(`AppSwitcherButton`, `useAppSwitcher()`), which opens a grid in a sheet from the top; choosing
+keeps the section. The drawer (`useDrawer()`) holds the account and what is not about an app; the
+bottom bar holds the sections of the app in context, filtered by `useAccess()`; the bell on every
+root opens the inbox. A local role override is a free switch: every bar shows `RoleMarker` while it
+holds, and a server refusal must be rendered as the role it is, never as a generic failure.
 
 ## Talking to a server
 

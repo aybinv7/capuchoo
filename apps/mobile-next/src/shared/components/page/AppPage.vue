@@ -40,6 +40,7 @@
         <M3IconButton :label="t('shell.openMenu')" @click="drawer.show">
           <i-ms-menu-rounded />
         </M3IconButton>
+        <AppSwitcherButton />
       </template>
       <template #actions>
         <RoleMarker v-if="access.overridden.value" :role="access.role.value" @open="openAdvanced" />
@@ -74,13 +75,14 @@ import { useHideOnScroll, useM3eConfig } from "@cavulsqa/m3e-vue";
 import { SCROLL_BEHAVIOR, type ScrollBehaviorConfig } from "@/app/scroll.config";
 import { useAccess } from "@/shared/access/useAccess";
 import { inboxBadge } from "@/shared/inbox/inboxBadge";
+import AppSwitcherButton from "../app/AppSwitcherButton.vue";
 import PageBar from "./PageBar.vue";
 import { usePageBar } from "./usePageBar";
 
 /**
  * Every routed screen is an `AppPage`: the Framework7 page (lifecycle, transitions, the scroller)
- * with its bar. A section root gets the medium flexible M3 bar, the drawer's menu button and the
- * inbox bell. A pushed page (`back`) gets `PageBar` - back and its actions as round chrome
+ * with its bar. A section root gets the medium flexible M3 bar, the drawer's menu button, the face
+ * of the app in context that switches to another, and the inbox bell. A pushed page (`back`) gets `PageBar` - back and its actions as round chrome
  * buttons, pinned - over a large title in the content that the bar takes over once it scrolls
  * away; a page with a hero of its own passes `heading: false` and marks the hero
  * `data-page-title`. A pushed page hides the navigation bar for as long as it is mounted. While a local role override is active,

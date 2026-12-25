@@ -45,6 +45,7 @@
 </template>
 
 <script setup lang="ts">
+import { deviceLabel } from "@/domains/fleet/fleet.mappers";
 import type { RecordingRuleRow } from "@/domains/recording/recording.repository";
 import { parsePatch } from "@/domains/recording/recordingPolicy";
 import { formatRelative } from "@/shared/utils/format/format";
@@ -66,12 +67,15 @@ const live = computed(
 const target = computed(() => {
   const rule = props.rule;
   if (rule.scope === "channel") return rule.channel_name ?? t("recording.unknownChannel");
-  return (
-    rule.device_custom_id ||
-    rule.device_name ||
-    rule.device_model ||
-    (rule.device_uuid ? rule.device_uuid.slice(0, 8) : t("recording.unknownDevice"))
-  );
+  if (!rule.device_uuid) return t("recording.unknownDevice");
+  return deviceLabel({
+    id: rule.device_uuid,
+    custom_id: rule.device_custom_id,
+    device_name: rule.device_name,
+    manufacturer: rule.device_manufacturer,
+    model: rule.device_model,
+    model_name: rule.device_model_name,
+  });
 });
 
 const summary = computed(() => {

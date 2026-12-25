@@ -139,6 +139,7 @@
 
 <script setup lang="ts">
 import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue";
+import { modelLabel } from "@capuchoo/core";
 import type { Router } from "framework7/types";
 import { deviceLabel } from "@/domains/fleet/fleet.mappers";
 import FactList, { type Fact } from "@/shared/components/layout/FactList.vue";
@@ -170,11 +171,15 @@ const label = computed(() => (device.value ? deviceLabel(device.value) : t("devi
 const active = computed(
   () => !!device.value && Date.now() - Date.parse(device.value.last_seen_at) < ACTIVE_MS,
 );
-const hardware = computed(
-  () =>
-    [device.value?.manufacturer, device.value?.model].filter(Boolean).join(" ") ||
-    t(`devices.platform.${device.value?.platform ?? "web"}`),
+const system = computed(() =>
+  [t(`devices.platform.${device.value?.platform ?? "web"}`), device.value?.version_os]
+    .filter(Boolean)
+    .join(" "),
 );
+const hardware = computed(() => {
+  const model = device.value ? modelLabel(device.value) : null;
+  return model && model !== label.value ? model : system.value;
+});
 
 const facts = computed<Fact[]>(() => {
   const row = device.value;
@@ -184,11 +189,10 @@ const facts = computed<Fact[]>(() => {
     row.custom_id
       ? { key: "custom", title: t("devices.fact.custom"), value: row.custom_id, mono: true }
       : null,
-    {
-      key: "os",
-      title: t("devices.fact.os"),
-      value: [t(`devices.platform.${row.platform}`), row.version_os].filter(Boolean).join(" "),
-    },
+    row.model
+      ? { key: "model", title: t("devices.fact.model"), value: row.model, mono: true }
+      : null,
+    { key: "os", title: t("devices.fact.os"), value: system.value },
     row.version_builtin
       ? {
           key: "native",

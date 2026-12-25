@@ -107,6 +107,17 @@ describe("fleet repository", () => {
     expect((await listDevices(db, ACCOUNT, APP, "pixel")).map((row) => row.id)).toEqual(["d2"]);
   });
 
+  test("a model is found by the name it is sold under, and a later read can add that name", async () => {
+    const db = await seeded();
+    const coded = device("d9", AT, { model: "24117RN76G" });
+    await saveDeviceDetail(db, toDevice(ACCOUNT, coded), []);
+    expect(await listDevices(db, ACCOUNT, APP, "note 14")).toEqual([]);
+
+    await saveDeviceDetail(db, toDevice(ACCOUNT, { ...coded, model_name: "Redmi Note 14" }), []);
+    expect((await listDevices(db, ACCOUNT, APP, "note 14")).map((row) => row.id)).toEqual(["d9"]);
+    expect((await findDevice(db, ACCOUNT, "d9"))?.model_name).toBe("Redmi Note 14");
+  });
+
   test("a device's timeline and the app feed share rows without erasing each other", async () => {
     const db = await seeded();
     const row = toDevice(ACCOUNT, device("d1", AT));
@@ -153,5 +164,13 @@ describe("fleet repository", () => {
     expect(deviceLabel(base)).toBe("01234567");
     expect(deviceLabel({ ...base, model: "Pixel" })).toBe("Pixel");
     expect(deviceLabel({ ...base, model: "Pixel", custom_id: "till-3" })).toBe("till-3");
+    expect(
+      deviceLabel({
+        ...base,
+        device_name: "24117RN76G",
+        model: "24117RN76G",
+        model_name: "Redmi Note 14",
+      }),
+    ).toBe("Redmi Note 14");
   });
 });

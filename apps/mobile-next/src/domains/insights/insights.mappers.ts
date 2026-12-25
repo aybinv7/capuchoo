@@ -11,6 +11,7 @@ import type {
   RecordingStatsTable,
   RecordingTable,
 } from "@/shared/database/schema";
+import { recordedDeviceLabel } from "@/shared/utils/device/recordedDevice";
 
 export interface Insights {
   stats: RecordingStatsTable;
@@ -112,7 +113,7 @@ export function toRecordings(
         channel: row.channel ?? null,
         start: row.start,
         note: row.note?.trim() ? row.note : null,
-        device: JSON.stringify(row.device ?? {}),
+        device: JSON.stringify({ ...row.device, model_name: row.model_name ?? null }),
         started_at: new Date(row.started_at).toISOString(),
         ended_at: new Date(row.ended_at).toISOString(),
         duration_ms: count(row.duration_ms),
@@ -138,6 +139,10 @@ export function toIssueSessions(
     issue_id: issueId,
     session_id: row.id,
     device_id: row.device_id,
+    device_label: recordedDeviceLabel(
+      { ...row.device, model_name: row.model_name },
+      row.device_id.slice(0, 8),
+    ),
     version_name: row.version_name ?? null,
     note: row.note ?? null,
     started_at: new Date(row.started_at).toISOString(),

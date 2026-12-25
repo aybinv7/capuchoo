@@ -32,7 +32,7 @@
   "workspace": {
     "none": {
       "headline": "Choisissez une application",
-      "action": "Ouvrir le menu"
+      "action": "Choisir une application"
     },
     "signedOut": {
       "headline": "Ajoutez un serveur",
@@ -41,7 +41,7 @@
     }
   },
   "overview": {
-    "empty": "Choisissez une application dans le menu pour voir ce qu'elle attend de vous : builds à installer, canaux en retard, erreurs revenues.",
+    "empty": "Choisissez une application pour voir ce qu'elle attend de vous : builds à installer, canaux en retard, erreurs revenues.",
     "refresh": "Actualiser l'aperçu",
     "loading": "Chargement de l'aperçu",
     "tiles": {
@@ -278,8 +278,6 @@
   },
   "drawer": {
     "label": "Menu",
-    "apps": "Applications",
-    "noApps": "Vos applications apparaissent ici une fois un serveur ajouté.",
     "downloads": "Téléchargements",
     "settings": "Réglages",
     "account": {
@@ -290,11 +288,16 @@
       "noOrganization": "Aucune organisation"
     },
     "servers": "Serveurs",
-    "emptyOrganization": "Aucune application dans cette organisation pour le moment.",
-    "more": "Plus",
-    "searchApps": "Rechercher une app",
+    "more": "Plus"
+  },
+  "appSwitcher": {
+    "choose": "Choisir une application",
+    "current": "{name}. Changer d'application",
+    "title": "Applications",
+    "search": "Rechercher une app",
     "clearSearch": "Effacer la recherche",
-    "noAppMatches": "Aucune app ne correspond à « {term} »"
+    "noMatch": "Aucune app ne correspond à « {term} »",
+    "empty": "Aucune application dans cette organisation pour le moment."
   },
   "accounts": {
     "title": "Serveurs",
@@ -895,6 +898,7 @@
     "fact": {
       "id": "Id de l’appareil",
       "custom": "Id personnalisé",
+      "model": "Code du modèle",
       "os": "Système",
       "native": "Build native",
       "kind": "Type",

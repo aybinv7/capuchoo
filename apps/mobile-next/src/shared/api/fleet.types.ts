@@ -15,6 +15,8 @@ export interface ServerDevice {
   device_name: string | null;
   manufacturer: string | null;
   model: string | null;
+  /** What the model is sold as; absent from servers before 0014 and for codes nobody named. */
+  model_name?: string | null;
   attributes: Record<string, unknown> | null;
   last_seen_at: string;
   created_at: string;
@@ -51,7 +53,9 @@ export interface ServerDeviceRef {
   id: string;
   custom_id: string | null;
   device_name: string | null;
+  manufacturer?: string | null;
   model: string | null;
+  model_name?: string | null;
 }
 
 /** One row of `GET /api/apps/:id/device-events`. */

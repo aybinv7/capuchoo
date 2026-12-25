@@ -6,6 +6,15 @@ export type DeviceEvent = Selectable<DeviceEventTable>;
 
 const CHUNK = 100;
 
+const SEARCHED = [
+  "device_id",
+  "custom_id",
+  "device_name",
+  "model",
+  "model_name",
+  "version_name",
+] as const;
+
 async function insertChunks<T extends "device" | "device_event">(
   db: Kysely<Database>,
   table: T,
@@ -70,6 +79,9 @@ export async function saveDeviceDetail(
           channel_id: eb.ref("excluded.channel_id"),
           channel_name: eb.ref("excluded.channel_name"),
           device_name: eb.ref("excluded.device_name"),
+          manufacturer: eb.ref("excluded.manufacturer"),
+          model: eb.ref("excluded.model"),
+          model_name: eb.ref("excluded.model_name"),
           attributes: eb.ref("excluded.attributes"),
           summary: eb.ref("excluded.summary"),
           last_seen_at: eb.ref("excluded.last_seen_at"),
@@ -131,13 +143,7 @@ export function listDevices(
   const needle = term.trim();
   if (needle) {
     const like = `%${needle}%`;
-    query = query.where((eb) =>
-      eb.or(
-        (["device_id", "custom_id", "device_name", "model", "version_name"] as const).map(
-          (column) => eb(column, "like", like),
-        ),
-      ),
-    );
+    query = query.where((eb) => eb.or(SEARCHED.map((column) => eb(column, "like", like))));
   }
   return query.orderBy("last_seen_at", "desc").limit(500).execute();
 }

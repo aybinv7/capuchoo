@@ -23,6 +23,7 @@ declare module 'vue' {
     AppIconPreview: typeof import('./src/modules/appsettings/components/AppIconPreview.vue')['default']
     AppPage: typeof import('./src/shared/components/page/AppPage.vue')['default']
     AppSettingsView: typeof import('./src/modules/appsettings/views/AppSettingsView.vue')['default']
+    AppSwitcherButton: typeof import('./src/shared/components/app/AppSwitcherButton.vue')['default']
     AssistControls: typeof import('./src/modules/sessions/components/AssistControls.vue')['default']
     AssistNotices: typeof import('./src/modules/sessions/components/AssistNotices.vue')['default']
     AssistStatus: typeof import('./src/modules/sessions/components/AssistStatus.vue')['default']

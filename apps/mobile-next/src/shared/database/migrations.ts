@@ -525,4 +525,10 @@ export const migrations: MigrationSet = {
         .execute();
     },
   },
+  "011_device_names": {
+    up: async (db) => {
+      await db.schema.alterTable("device").addColumn("model_name", "text").execute();
+      await db.schema.alterTable("issue_session").addColumn("device_label", "text").execute();
+    },
+  },
 };

@@ -10,6 +10,7 @@ export interface WorkspaceApp {
   accountId: string;
   name: string;
   bundleId: string;
+  iconUrl: string | null;
   organizationId: string;
   /** The role the server grants this account on the app. */
   role: AppRole;

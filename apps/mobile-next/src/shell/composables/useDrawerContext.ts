@@ -1,9 +1,7 @@
 import type { Account, Organization } from "@/domains/accounts/accounts.repository";
 import { endpointHost } from "@/shared/api/endpoint";
 import { useSession } from "@/shared/session/useSession";
-import { useWorkspace } from "@/shared/workspace/useWorkspace";
-import { useAccountRows, useContextApps, useOrganizationRows } from "./useContextQueries";
-import { scopeOf } from "@/shared/workspace/focusApp";
+import { useAccountRows, useOrganizationRows } from "./useContextQueries";
 
 export interface SwitcherAccount {
   account: Account;
@@ -11,13 +9,11 @@ export interface SwitcherAccount {
   organizations: Organization[];
 }
 
-/** What the drawer shows: the context in one line, every account to switch to, and the apps. */
+/** What the drawer shows: the context in one line and every account to switch to. */
 export function useDrawerContext() {
   const session = useSession();
-  const workspace = useWorkspace();
   const accounts = useAccountRows();
   const organizations = useOrganizationRows();
-  const apps = useContextApps();
 
   const switcher = computed<SwitcherAccount[]>(() =>
     (accounts.data.value ?? []).map((account) => ({
@@ -37,19 +33,9 @@ export function useDrawerContext() {
     return { ...entry, organization };
   });
 
-  function openApp(appId: string): void {
-    const accountId = session.accountId.value;
-    const organizationId = session.organizationId.value;
-    if (!accountId || !organizationId) return;
-    workspace.remember(scopeOf(accountId, organizationId), appId);
-  }
-
   return {
     switcher,
     current,
-    apps: computed(() => apps.data.value ?? []),
-    appId: computed(() => workspace.app.value?.id ?? null),
-    openApp,
     switchTo: session.switchTo,
   };
 }

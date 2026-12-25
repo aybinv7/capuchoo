@@ -40,6 +40,7 @@
 <script setup lang="ts">
 import type { MaterialShapeName } from "@cavulsqa/m3e";
 import type { Recording } from "@/domains/insights/insights.repository";
+import { recordedDeviceLabel } from "@/shared/utils/device/recordedDevice";
 import { formatDuration, formatRelative } from "@/shared/utils/format/format";
 
 /** One recorded session: whose phone, which build, how long, and whether it is a report. */
@@ -47,16 +48,7 @@ const props = defineProps<{ session: Recording }>();
 const emit = defineEmits<{ open: [] }>();
 const { t, te, locale } = useI18n();
 
-const model = computed(() => {
-  try {
-    const device = JSON.parse(props.session.device) as { model?: unknown };
-    return typeof device.model === "string" && device.model
-      ? device.model
-      : props.session.device_id;
-  } catch {
-    return props.session.device_id;
-  }
-});
+const model = computed(() => recordedDeviceLabel(props.session.device, props.session.device_id));
 const length = computed(() => formatDuration(props.session.duration_ms));
 const facts = computed(() =>
   [

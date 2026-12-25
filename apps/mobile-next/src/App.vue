@@ -47,6 +47,7 @@
     />
 
     <AppDrawer />
+    <AppSwitcher />
 
     <ShareSheet />
 
@@ -69,7 +70,9 @@ import { START_TAB, tabs } from "@/app/tabs";
 import { initCapacitor } from "@/plugins/capacitor";
 import { framework7Parameters } from "@/plugins/framework7.plugin";
 import { warmRoutes } from "@/shared/utils/lazyRoute";
+import { scrollSectionToTop } from "@/shared/utils/navigation/sectionScroll";
 import AppDrawer from "@/shell/components/AppDrawer.vue";
+import AppSwitcher from "@/shell/components/AppSwitcher.vue";
 import BottomBar from "@/shell/components/BottomBar.vue";
 import LaunchSplash from "@/shell/components/LaunchSplash.vue";
 import ShareSheet from "@/shell/components/share/ShareSheet.vue";
@@ -146,9 +149,7 @@ function reselect(id: string) {
     router.back(router.history[0], { force: true });
     return;
   }
-  document
-    .querySelector<HTMLElement>(`#view-${id} .page-current .page-content`)
-    ?.scrollTo({ top: 0, behavior: "smooth" });
+  scrollSectionToTop(id, "smooth");
 }
 
 onMounted(() => {

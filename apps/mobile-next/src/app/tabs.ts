@@ -29,7 +29,7 @@ export interface TabDefinition {
 
 /**
  * The sections of the app in context, in the bottom bar. Everything that is not about the current
- * app - switching account, organization or app, downloads, settings - lives in the drawer.
+ * app - switching account or organization, downloads, settings - lives in the drawer.
  */
 export const tabs: readonly TabDefinition[] = [
   {

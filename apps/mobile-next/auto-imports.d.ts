@@ -136,6 +136,7 @@ declare global {
   const reactiveOmit: typeof import('@vueuse/core').reactiveOmit
   const reactivePick: typeof import('@vueuse/core').reactivePick
   const readonly: typeof import('vue').readonly
+  const recordedDeviceLabel: typeof import('./src/shared/utils/device/recordedDevice').recordedDeviceLabel
   const recorder: typeof import('./src/plugins/recorder.plugin').recorder
   const reducedMotionOverride: typeof import('./src/shared/utils/theme/themeSettings').reducedMotionOverride
   const ref: typeof import('vue').ref
@@ -150,6 +151,7 @@ declare global {
   const requestFailed: typeof import('./src/modules/sessions/composables/useSessionActivity').requestFailed
   const resolveComponent: typeof import('vue').resolveComponent
   const resolvePalette: typeof import('./src/shared/utils/theme/palette').resolvePalette
+  const scrollSectionToTop: typeof import('./src/shared/utils/navigation/sectionScroll').scrollSectionToTop
   const setLocale: typeof import('./src/plugins/i18n.plugin').setLocale
   const shallowReactive: typeof import('vue').shallowReactive
   const shallowReadonly: typeof import('vue').shallowReadonly
@@ -190,6 +192,7 @@ declare global {
   const useAppIcon: typeof import('./src/modules/appsettings/composables/useAppIcon').useAppIcon
   const useAppShareLinks: typeof import('./src/modules/appsettings/composables/useAppShareLinks').useAppShareLinks
   const useAppSummary: typeof import('./src/modules/appsettings/composables/useAppSummary').useAppSummary
+  const useAppSwitcher: typeof import('./src/shared/composables/navigation/useAppSwitcher').useAppSwitcher
   const useAppearance: typeof import('./src/modules/settings/composables/useAppearance').useAppearance
   const useArrayDifference: typeof import('@vueuse/core').useArrayDifference
   const useArrayEvery: typeof import('@vueuse/core').useArrayEvery
@@ -459,6 +462,9 @@ declare global {
   export type { ActiveTab } from './src/shared/composables/navigation/useActiveTab'
   import('./src/shared/composables/navigation/useActiveTab')
   // @ts-ignore
+  export type { AppSwitcherState } from './src/shared/composables/navigation/useAppSwitcher'
+  import('./src/shared/composables/navigation/useAppSwitcher')
+  // @ts-ignore
   export type { Drawer } from './src/shared/composables/navigation/useDrawer'
   import('./src/shared/composables/navigation/useDrawer')
   // @ts-ignore
@@ -684,6 +690,7 @@ declare module 'vue' {
     readonly reactiveOmit: UnwrapRef<typeof import('@vueuse/core')['reactiveOmit']>
     readonly reactivePick: UnwrapRef<typeof import('@vueuse/core')['reactivePick']>
     readonly readonly: UnwrapRef<typeof import('vue')['readonly']>
+    readonly recordedDeviceLabel: UnwrapRef<typeof import('./src/shared/utils/device/recordedDevice')['recordedDeviceLabel']>
     readonly reducedMotionOverride: UnwrapRef<typeof import('./src/shared/utils/theme/themeSettings')['reducedMotionOverride']>
     readonly ref: UnwrapRef<typeof import('vue')['ref']>
     readonly refAutoReset: UnwrapRef<typeof import('@vueuse/core')['refAutoReset']>
@@ -696,6 +703,7 @@ declare module 'vue' {
     readonly requestFailed: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionActivity')['requestFailed']>
     readonly resolveComponent: UnwrapRef<typeof import('vue')['resolveComponent']>
     readonly resolvePalette: UnwrapRef<typeof import('./src/shared/utils/theme/palette')['resolvePalette']>
+    readonly scrollSectionToTop: UnwrapRef<typeof import('./src/shared/utils/navigation/sectionScroll')['scrollSectionToTop']>
     readonly setLocale: UnwrapRef<typeof import('./src/plugins/i18n.plugin')['setLocale']>
     readonly shallowReactive: UnwrapRef<typeof import('vue')['shallowReactive']>
     readonly shallowReadonly: UnwrapRef<typeof import('vue')['shallowReadonly']>
@@ -735,6 +743,7 @@ declare module 'vue' {
     readonly useAppIcon: UnwrapRef<typeof import('./src/modules/appsettings/composables/useAppIcon')['useAppIcon']>
     readonly useAppShareLinks: UnwrapRef<typeof import('./src/modules/appsettings/composables/useAppShareLinks')['useAppShareLinks']>
     readonly useAppSummary: UnwrapRef<typeof import('./src/modules/appsettings/composables/useAppSummary')['useAppSummary']>
+    readonly useAppSwitcher: UnwrapRef<typeof import('./src/shared/composables/navigation/useAppSwitcher')['useAppSwitcher']>
     readonly useAppearance: UnwrapRef<typeof import('./src/modules/settings/composables/useAppearance')['useAppearance']>
     readonly useArrayDifference: UnwrapRef<typeof import('@vueuse/core')['useArrayDifference']>
     readonly useArrayEvery: UnwrapRef<typeof import('@vueuse/core')['useArrayEvery']>

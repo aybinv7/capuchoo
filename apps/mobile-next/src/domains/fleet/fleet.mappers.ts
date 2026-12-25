@@ -1,3 +1,4 @@
+import { deviceLabel as nameOf, type NamedDevice } from "@capuchoo/core";
 import type {
   ServerActivityEvent,
   ServerDevice,
@@ -8,13 +9,10 @@ import type {
 import type { DeviceEventTable, DeviceTable } from "@/shared/database/schema";
 
 /** The name a person would recognise a device by, most specific first. */
-export function deviceLabel(device: {
-  custom_id: string | null;
-  device_name: string | null;
-  model: string | null;
-  id: string;
-}): string {
-  return device.custom_id || device.device_name || device.model || device.id.slice(0, 8);
+export function deviceLabel(
+  device: NamedDevice & { custom_id: string | null; id: string },
+): string {
+  return device.custom_id || (nameOf(device) ?? device.id.slice(0, 8));
 }
 
 export function toDevice(accountId: string, row: ServerDevice | ServerDeviceDetail): DeviceTable {
@@ -35,6 +33,7 @@ export function toDevice(accountId: string, row: ServerDevice | ServerDeviceDeta
     device_name: row.device_name,
     manufacturer: row.manufacturer,
     model: row.model,
+    model_name: row.model_name ?? null,
     attributes: JSON.stringify(row.attributes ?? {}),
     summary: "summary" in row && row.summary ? JSON.stringify(row.summary) : null,
     last_seen_at: row.last_seen_at,

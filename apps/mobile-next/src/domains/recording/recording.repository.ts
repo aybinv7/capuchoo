@@ -91,7 +91,9 @@ export function listRecordingRules(db: Kysely<Database>, accountId: string, appI
       "channel.name as channel_name",
       "device.custom_id as device_custom_id",
       "device.device_name as device_name",
+      "device.manufacturer as device_manufacturer",
       "device.model as device_model",
+      "device.model_name as device_model_name",
     ])
     .where("rule.account_id", "=", accountId)
     .where("rule.app_id", "=", appId)

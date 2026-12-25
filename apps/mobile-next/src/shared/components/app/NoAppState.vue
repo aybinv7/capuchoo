@@ -6,8 +6,8 @@
     :text="props.text"
   >
     <template #icon><i-ms-apps-rounded class="size-10" /></template>
-    <M3Button variant="filled" size="m" @click="drawer.show">
-      <template #icon><i-ms-menu-rounded /></template>
+    <M3Button variant="filled" size="m" @click="switcher.show">
+      <template #icon><i-ms-apps-rounded /></template>
       {{ t("workspace.none.action") }}
     </M3Button>
   </EmptyState>
@@ -30,11 +30,11 @@ import { useSession } from "@/shared/session/useSession";
 
 /**
  * What a section shows before it has an app: with no server yet, the way to add one; otherwise the
- * drawer, where the apps are. Each section says in its own words what it will hold.
+ * sheet to choose one from. Each section says in its own words what it will hold.
  */
 const props = defineProps<{ text: string }>();
 const { t } = useI18n();
-const drawer = useDrawer();
+const switcher = useAppSwitcher();
 const session = useSession();
 const { active, open } = useActiveTab();
 const signedIn = computed(() => session.accounts.value.length > 0);

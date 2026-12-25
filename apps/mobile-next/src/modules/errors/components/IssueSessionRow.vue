@@ -8,8 +8,8 @@
         <i-ms-play-arrow-rounded class="size-5" />
       </M3Shape>
     </template>
-    <span class="mono type-body-medium truncate text-on-surface" dir="ltr">
-      {{ props.session.device_id }}
+    <span class="type-body-large truncate text-on-surface">
+      {{ props.session.device_label ?? props.session.device_id }}
     </span>
     <template #trailing>
       <span class="mono type-label-medium text-on-surface-variant" dir="ltr">{{ offset }}</span>

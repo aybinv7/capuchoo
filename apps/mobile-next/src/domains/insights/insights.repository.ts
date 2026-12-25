@@ -183,7 +183,7 @@ export interface RecordingFacets {
 
 /**
  * What the stored sessions can be narrowed by, with how many sessions each choice keeps. A
- * device's label is its custom id or name when the fleet knows it, else the recorder's model.
+ * device's label is the one the fleet knows it by, else what the recorder said of its hardware.
  */
 export async function recordingFacets(
   db: Kysely<Database>,
@@ -206,7 +206,15 @@ export async function recordingFacets(
         "recording.device_uuid as uuid",
         eb.fn.max("recording.device").as("device"),
         eb.fn.max("recording.device_id").as("deviceId"),
-        eb.fn.max(eb.fn.coalesce("device.custom_id", "device.device_name")).as("label"),
+        eb.fn
+          .max(
+            eb.fn.coalesce(
+              "device.custom_id",
+              eb.fn<string | null>("nullif", ["device.device_name", "device.model"]),
+              "device.model_name",
+            ),
+          )
+          .as("label"),
         eb.fn.countAll<number>().as("sessions"),
       ])
       .groupBy("recording.device_uuid")

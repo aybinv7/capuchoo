@@ -22,34 +22,14 @@
       </M3IconButton>
     </template>
 
-    <div class="drawer-body flex flex-col gap-2">
+    <div class="flex flex-col gap-4 pb-4">
       <DrawerAccount
         :current="context.current.value"
         @add="go('/accounts/sign-in/')"
         @switch="switcherOpen = true"
       />
 
-      <div class="flex shrink-0 items-baseline justify-between px-6 pt-3 pb-1">
-        <span class="type-title-small-emphasized text-primary">{{ t("drawer.apps") }}</span>
-        <span
-          v-if="context.apps.value.length > 0"
-          class="mono type-label-small text-on-surface-variant"
-        >
-          {{ context.apps.value.length }}
-        </span>
-      </div>
-      <div class="drawer-body__apps min-h-0 flex-1 overflow-y-auto pb-4">
-        <DrawerApps
-          :apps="context.apps.value"
-          :selected-id="context.appId.value"
-          :empty-text="context.current.value ? t('drawer.emptyOrganization') : t('drawer.noApps')"
-          @open="openApp"
-        />
-      </div>
-    </div>
-
-    <template #footer>
-      <nav class="drawer-links flex flex-col gap-1" :aria-label="t('drawer.more')">
+      <nav class="flex flex-col gap-1 px-3" :aria-label="t('drawer.more')">
         <button
           v-for="link in LINKS"
           :key="link.path"
@@ -70,7 +50,7 @@
           </span>
         </button>
       </nav>
-    </template>
+    </div>
   </M3SideSheet>
 
   <AccountSwitcher
@@ -90,20 +70,17 @@ import { vRipple } from "@cavulsqa/m3e-vue";
 import { markRaw } from "vue";
 import DnsIcon from "~icons/material-symbols/dns-outline-rounded";
 import DownloadIcon from "~icons/material-symbols/download-rounded";
-import { START_TAB } from "@/app/tabs";
 import BrandMark from "@/shared/components/brand/BrandMark.vue";
 import { useSession } from "@/shared/session/useSession";
 import { useDrawerContext } from "../composables/useDrawerContext";
 import AccountSwitcher from "./AccountSwitcher.vue";
 import DrawerAccount from "./DrawerAccount.vue";
-import DrawerApps from "./DrawerApps.vue";
 
 /**
  * The drawer, after the Claude app's: context on the left edge, one swipe or tap away. It holds
- * everything that is not a section of the current app - the account and organization, the apps
- * to switch between, servers, downloads, settings - so the bottom bar stays about the app itself.
- * Only the apps scroll: the account card above them stays put however many apps an organization
- * has, so the context is never pushed out of sight.
+ * everything that is not about the app in context - the account and organization, servers,
+ * downloads, settings - so the bottom bar stays about the app itself. Choosing the app is not
+ * here: that is the face beside the menu button (`AppSwitcher`).
  */
 const LINKS = [
   { path: "/accounts/", label: "drawer.servers", icon: markRaw(DnsIcon) },
@@ -114,7 +91,7 @@ const { t } = useI18n();
 const drawer = useDrawer();
 const session = useSession();
 const context = useDrawerContext();
-const { active, open, show } = useActiveTab();
+const { active, open } = useActiveTab();
 const switcherOpen = ref(false);
 const appName = __APP_NAME__;
 const version = __APP_VERSION__;
@@ -122,12 +99,6 @@ const version = __APP_VERSION__;
 function go(path: string) {
   drawer.close();
   open(active.value, path);
-}
-
-function openApp(appId: string) {
-  context.openApp(appId);
-  drawer.close();
-  show(START_TAB);
 }
 
 function choose(accountId: string, organizationId: string) {
@@ -146,21 +117,6 @@ function signInAgain(endpoint: string, email: string) {
 </script>
 
 <style scoped>
-:global(.m3-side-sheet__body:has(> .drawer-body)) {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.drawer-body {
-  min-height: 0;
-  flex: 1;
-}
-.drawer-body__apps {
-  overscroll-behavior: contain;
-}
-.drawer-links {
-  margin: -8px -12px;
-}
 .drawer-link {
   border: 0;
   width: 100%;

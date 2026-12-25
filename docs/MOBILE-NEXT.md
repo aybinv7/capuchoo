@@ -230,6 +230,18 @@ list); section roots use the medium flexible bar with the app's name as subtitle
 sits in every bar while an override holds. Sections per role: viewer - Overview, Builds; tester -
 adds Sessions; developer and admin - all five.
 
+The app is chosen from the top bar, not the drawer: beside the menu button every section root shows
+the face of the app in context, and tapping it opens a sheet from the top edge with the
+organization's apps in a grid - large icon, name, the current one ringed. It takes at most about 70%
+of the height, so the page stays in sight behind it, and a search field appears past eight apps;
+hanging from the top keeps that field and its results above the keyboard. Choosing an app keeps the
+section that is open. The drawer keeps what is not about the app: account and organization, servers,
+downloads, settings.
+
+Surfaces docked to a screen edge - the bottom bar, that sheet - move on decelerating curves, never a
+spatial spring. A spring passes its resting place before settling, which lifts the surface off its
+edge and shows a gap.
+
 As built in Phase 1: the bottom bar is Polysig's, ported - icon-only, a sliding indicator pill, and
 press-and-slide across it to pick a section, with a lens that lifts the section's name above the
 thumb instead of under it. Accounts live in a vault in the Android Keystore; the active account and

@@ -32,7 +32,7 @@
   "workspace": {
     "none": {
       "headline": "Choose an app",
-      "action": "Open the menu"
+      "action": "Choose an app"
     },
     "signedOut": {
       "headline": "Add a server",
@@ -41,7 +41,7 @@
     }
   },
   "overview": {
-    "empty": "Pick an app from the menu to see what it needs from you: builds to install, channels behind, errors that came back.",
+    "empty": "Pick an app to see what it needs from you: builds to install, channels behind, errors that came back.",
     "refresh": "Refresh overview",
     "loading": "Loading the overview",
     "tiles": {
@@ -278,8 +278,6 @@
   },
   "drawer": {
     "label": "Menu",
-    "apps": "Apps",
-    "noApps": "Your apps appear here once you add a server.",
     "downloads": "Downloads",
     "settings": "Settings",
     "account": {
@@ -290,11 +288,16 @@
       "noOrganization": "No organization"
     },
     "servers": "Servers",
-    "emptyOrganization": "No app in this organization yet.",
-    "more": "More",
-    "searchApps": "Search apps",
+    "more": "More"
+  },
+  "appSwitcher": {
+    "choose": "Choose an app",
+    "current": "{name}. Switch app",
+    "title": "Apps",
+    "search": "Search apps",
     "clearSearch": "Clear search",
-    "noAppMatches": "No app matches “{term}”"
+    "noMatch": "No app matches “{term}”",
+    "empty": "No app in this organization yet."
   },
   "accounts": {
     "title": "Servers",
@@ -895,6 +898,7 @@
     "fact": {
       "id": "Device id",
       "custom": "Custom id",
+      "model": "Model code",
       "os": "System",
       "native": "Native build",
       "kind": "Kind",

@@ -10,6 +10,7 @@ function toWorkspaceApp(app: App): WorkspaceApp {
     accountId: app.account_id,
     name: app.name,
     bundleId: app.bundle_id,
+    iconUrl: app.icon_url,
     organizationId: app.organization_id,
     role: app.role,
     prodRole: app.prod_role,

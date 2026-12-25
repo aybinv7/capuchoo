@@ -8,6 +8,7 @@ const app = {
   name: "Lowmaro",
   bundleId: "com.ayb.lowmaro",
   accountId: "https://capuchoo.test#user-1",
+  iconUrl: null,
   organizationId: "org-1",
   role: "tester" as const,
   prodRole: "admin" as const,
