@@ -57,6 +57,10 @@ import TabLens from "./TabLens.vue";
  * one, lifts a pill above the finger that names the destination under it and ticks at each new
  * one; letting go opens it (`useTabLens`). Emits `select` for another destination and `reselect`
  * for the current one. Hidden, it slides below the edge and leaves the accessibility tree.
+ *
+ * It comes back on a decelerating curve, never a spatial spring: a spring passes its resting place
+ * before settling, and an edge-docked surface that does so lifts off the edge and shows the page
+ * under it. The surface also continues below the edge, so no frame can open a gap there.
  */
 const props = defineProps<{
   tabs: readonly TabDefinition[];
@@ -105,8 +109,8 @@ function choose(id: string) {
   background: var(--md-sys-color-surface);
   user-select: none;
   -webkit-touch-callout: none;
-  transition: transform var(--md-sys-motion-spring-default-spatial-duration)
-    var(--md-sys-motion-spring-default-spatial);
+  transition: transform var(--md-sys-motion-duration-medium2)
+    var(--md-sys-motion-easing-emphasized-decelerate);
 }
 
 .bottom-bar::before {
@@ -119,10 +123,20 @@ function choose(id: string) {
   pointer-events: none;
 }
 
+.bottom-bar::after {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% - 1px);
+  height: 24px;
+  background: var(--md-sys-color-surface);
+  content: "";
+  pointer-events: none;
+}
+
 .bottom-bar--hidden {
   transform: translateY(calc(100% + var(--app-nav-fade)));
-  transition: transform var(--md-sys-motion-spring-fast-spatial-duration)
-    var(--md-sys-motion-spring-fast-spatial);
+  transition: transform var(--md-sys-motion-duration-short4)
+    var(--md-sys-motion-easing-emphasized-accelerate);
 }
 
 .bottom-bar__row {

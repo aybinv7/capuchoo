@@ -33,11 +33,6 @@
     padding-right: env(safe-area-inset-right);
   }
 
-  /*
-   * Material's hide-on-scroll timing: the bar enters in 225ms decelerating and leaves in 175ms
-   * accelerating, so it gets out of the way faster than it comes back.
-   */
-
   .page-content {
     padding-bottom: calc(var(--app-bottom-inset) + 24px);
     scroll-padding-bottom: calc(var(--app-bottom-inset) + 24px);
