@@ -939,6 +939,7 @@
     "title": "Exécution",
     "views": "Exécutions ou versions",
     "tab": "Exécutions",
+    "tabActive": "Exécutions · {count} en cours",
     "releases": "Versions",
     "refresh": "Actualiser l’exécution",
     "loading": "Chargement de l’exécution",

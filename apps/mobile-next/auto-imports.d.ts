@@ -31,6 +31,7 @@ declare global {
   const buildNetwork: typeof import('./src/modules/sessions/composables/useSessionActivity').buildNetwork
   const centredOffset: typeof import('./src/modules/sessions/composables/useRailFollow').centredOffset
   const clampCenter: typeof import('./src/shared/utils/navigation/tabLens').clampCenter
+  const coalesce: typeof import('./src/shared/utils/async/coalesce').coalesce
   const computed: typeof import('vue').computed
   const computedAsync: typeof import('@vueuse/core').computedAsync
   const computedEager: typeof import('@vueuse/core').computedEager
@@ -125,6 +126,7 @@ declare global {
   const paletteStylesheet: typeof import('./src/shared/utils/theme/palette').paletteStylesheet
   const parseThemeSettings: typeof import('./src/shared/utils/theme/themeSettings').parseThemeSettings
   const pausableWatch: typeof import('@vueuse/core').pausableWatch
+  const pause: typeof import('./src/shared/utils/async/pause').pause
   const pluralRule: typeof import('./src/plugins/i18n.plugin').pluralRule
   const provide: typeof import('vue').provide
   const provideLocal: typeof import('@vueuse/core').provideLocal
@@ -587,6 +589,7 @@ declare module 'vue' {
     readonly buildNetwork: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionActivity')['buildNetwork']>
     readonly centredOffset: UnwrapRef<typeof import('./src/modules/sessions/composables/useRailFollow')['centredOffset']>
     readonly clampCenter: UnwrapRef<typeof import('./src/shared/utils/navigation/tabLens')['clampCenter']>
+    readonly coalesce: UnwrapRef<typeof import('./src/shared/utils/async/coalesce')['coalesce']>
     readonly computed: UnwrapRef<typeof import('vue')['computed']>
     readonly computedAsync: UnwrapRef<typeof import('@vueuse/core')['computedAsync']>
     readonly computedEager: UnwrapRef<typeof import('@vueuse/core')['computedEager']>
@@ -679,6 +682,7 @@ declare module 'vue' {
     readonly paletteStylesheet: UnwrapRef<typeof import('./src/shared/utils/theme/palette')['paletteStylesheet']>
     readonly parseThemeSettings: UnwrapRef<typeof import('./src/shared/utils/theme/themeSettings')['parseThemeSettings']>
     readonly pausableWatch: UnwrapRef<typeof import('@vueuse/core')['pausableWatch']>
+    readonly pause: UnwrapRef<typeof import('./src/shared/utils/async/pause')['pause']>
     readonly pluralRule: UnwrapRef<typeof import('./src/plugins/i18n.plugin')['pluralRule']>
     readonly provide: UnwrapRef<typeof import('vue')['provide']>
     readonly provideLocal: UnwrapRef<typeof import('@vueuse/core')['provideLocal']>

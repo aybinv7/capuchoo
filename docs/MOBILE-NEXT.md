@@ -242,8 +242,14 @@ the face of the app in context, and tapping it opens a sheet from the top edge w
 organization's apps in a grid - large icon, name, the current one ringed. It takes at most about 70%
 of the height, so the page stays in sight behind it, and a search field appears past eight apps;
 hanging from the top keeps that field and its results above the keyboard. Choosing an app keeps the
-section that is open. The drawer keeps what is not about the app: account and organization, servers,
-downloads, settings.
+section that is open. The drawer keeps what is not about the app: account and organization at the
+top, and servers, downloads and settings as one list on the bottom edge, under the thumb.
+
+A pressable element that is not a library component carries the library's `m3-state` class beside
+`v-ripple`: it is what makes the element the ripple's box. Without it the ripple fills the nearest
+positioned ancestor - the whole top bar, for the app's face. One a picture fills also takes
+`press-over`, which draws the press above the picture. Framework7 gives every `button` a width of
+100%, so one laid out in a row needs a width of its own.
 
 Surfaces docked to a screen edge - the bottom bar, that sheet - move on decelerating curves, never a
 spatial spring. A spring passes its resting place before settling, which lifts the surface off its
@@ -263,6 +269,13 @@ resume, roll back to the previous build, and history on an `M3Timeline`. The pho
 app's prod role and the one-flavour-per-channel rule before it asks the server, so a refusal is
 explained rather than returned. One app sync (artefacts + stats) runs when the app in context
 changes and on return after thirty seconds; channel history loads when its page opens.
+
+While the app is on screen it also follows the app in context live (`useLiveFeedHandler`): a long
+poll that the server answers the moment a CI run or deploy starts, moves or ends, a channel changes,
+or a notification arrives, after which the matching sync runs. Several events at once become one or
+two syncs. The feed stops in the background and offline, resumes from the last event seen, and a
+server without it leaves the app on the syncs above. A run appears only for an app whose repository
+is linked, because that is how the server hears of it; the Runs tab counts the ones under way.
 
 As built in Phase 3: the `CapuchooDevice` plugin (ported from `apps/mobile`, now a persistent
 library in `getExternalFilesDir("apks")`) streams an APK into `<key>.apk.part` while hashing,

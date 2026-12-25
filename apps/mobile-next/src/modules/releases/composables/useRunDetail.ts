@@ -1,5 +1,10 @@
 import { useMutation } from "@tanstack/vue-query";
-import { parseBuildDetail, toBuild, toBuildDetail } from "@/domains/builds/builds.mappers";
+import {
+  parseBuildDetail,
+  toBuild,
+  toBuildDetail,
+  type BuildDetailDocument,
+} from "@/domains/builds/builds.mappers";
 import { findBuild, saveBuild } from "@/domains/builds/builds.repository";
 import { useAccess } from "@/shared/access/useAccess";
 import { buildsApi } from "@/shared/api/builds";
@@ -84,13 +89,25 @@ export function useRunDetail(buildId: string) {
     },
   });
 
+  /** A run that moved loses its stored jobs until they are fetched again; the last ones stay up. */
+  const detail = computed<BuildDetailDocument | null>(
+    (shown) => parseBuildDetail(run.value?.detail ?? null) ?? shown ?? null,
+  );
+
+  watch(
+    () => run.value?.status,
+    (status, before) => {
+      if (before && status !== before) void fetch.refresh();
+    },
+  );
+
   function act(request: RunAction): void {
     if (!action.isPending.value) action.mutate(request);
   }
 
   return {
     run,
-    detail: computed(() => parseBuildDetail(run.value?.detail ?? null)),
+    detail,
     loaded: computed(() => query.data.value !== undefined),
     live,
     loading: fetch.loading,

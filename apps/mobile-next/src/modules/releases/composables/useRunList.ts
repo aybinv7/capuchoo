@@ -1,6 +1,7 @@
 import { listBuilds } from "@/domains/builds/builds.repository";
 import { getDatabase, useReactiveQuery } from "@/shared/database";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
+import { isFinished } from "../components/runStatus";
 
 /** The app's latest CI runs and CLI deploys, newest first, as the app sync kept them. Reads `build`. */
 export function useRunList() {
@@ -18,8 +19,12 @@ export function useRunList() {
     },
   );
 
+  const runs = computed(() => query.data.value ?? []);
+
   return {
-    runs: computed(() => query.data.value ?? []),
+    runs,
+    /** How many are under way now. */
+    active: computed(() => runs.value.filter((run) => !isFinished(run.status)).length),
     loaded: computed(() => query.data.value !== null && query.data.value !== undefined),
   };
 }

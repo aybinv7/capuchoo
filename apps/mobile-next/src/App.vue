@@ -81,6 +81,7 @@ import { useAppSyncHandler } from "@/shell/composables/useAppSyncHandler";
 import { useDownloadHandler } from "@/shell/composables/useDownloadHandler";
 import { useDrawerSwipe } from "@/shell/composables/useDrawerSwipe";
 import { useInboxHandler } from "@/shell/composables/useInboxHandler";
+import { useLiveFeedHandler } from "@/shell/composables/useLiveFeedHandler";
 import { useLaunchSplash } from "@/shell/composables/useLaunchSplash";
 import { useInsightSyncHandler } from "@/shell/composables/useInsightSyncHandler";
 import { usePushHandler } from "@/shell/composables/usePushHandler";
@@ -103,6 +104,7 @@ useAppSyncHandler();
 useDownloadHandler();
 useInboxHandler();
 useInsightSyncHandler();
+useLiveFeedHandler();
 usePushHandler();
 useSelfUpdateHandler();
 useDrawerSwipe({

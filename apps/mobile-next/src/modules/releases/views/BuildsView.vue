@@ -3,7 +3,7 @@
     <template v-if="app" #bottom>
       <M3Tabs v-model="view" variant="primary" :label="t('runs.views')">
         <M3Tab value="releases" :label="t('runs.releases')" />
-        <M3Tab value="runs" :label="t('runs.tab', { count: runs.runs.value.length })" />
+        <M3Tab value="runs" :label="runsLabel" />
       </M3Tabs>
       <EnvironmentSwitch
         v-if="view === 'releases' && list.flavours.value.length > 1"
@@ -97,6 +97,10 @@ const app = list.app;
 const runs = useRunList();
 const view = ref<"runs" | "releases">("releases");
 const now = useNow({ interval: 30_000 });
+const runsLabel = computed(() => {
+  const count = runs.active.value;
+  return count > 0 ? t("runs.tabActive", { count }, count) : t("runs.tab");
+});
 
 function rowOf(build: BuildItem) {
   return {

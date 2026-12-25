@@ -939,6 +939,7 @@
     "title": "Run",
     "views": "Runs or releases",
     "tab": "Runs",
+    "tabActive": "Runs · {count} running",
     "releases": "Releases",
     "refresh": "Refresh run",
     "loading": "Loading the run",
