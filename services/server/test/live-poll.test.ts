@@ -87,6 +87,28 @@ describe("GET /api/apps/:id/poll", () => {
     expect(Date.now() - started).toBeLessThan(4_000);
   });
 
+  it("answers with, and wakes for, only the types asked for", async () => {
+    const { cursor } = await (await poll("")).json();
+    ctx.deps.hub.publish({ type: "device", appId, data: { n: 1 } });
+    const now = await (await poll(`?after=${cursor}&wait=0&types=build,channel`)).json();
+    expect(now.events).toEqual([]);
+    expect(Number(now.cursor)).toBeGreaterThan(Number(cursor));
+
+    let answered = false;
+    const pending = poll(`?after=${now.cursor}&wait=5&types=build,channel,unheard_of`).then(
+      (response) => {
+        answered = true;
+        return response.json();
+      },
+    );
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    ctx.deps.hub.publish({ type: "device", appId, data: { n: 2 } });
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(answered).toBe(false);
+    ctx.deps.hub.publish({ type: "build", appId, data: { id: "b1" } });
+    expect((await pending).events).toEqual([{ type: "build", data: { id: "b1" } }]);
+  });
+
   it("asks for a reset on a malformed cursor and refuses a stranger", async () => {
     expect((await (await poll("?after=abc")).json()).reset).toBe(true);
     const stranger = await ctx.user("stranger@elsewhere.test");

@@ -68,19 +68,19 @@ Device endpoints are unchanged: `POST /api/update`, `POST /api/stats`,
 CLI endpoints keep the paths and shapes of `packages/cli/src/services/cloud.ts`, with these
 additions:
 
-| Method | Path                                 | Body / result                                                              |
-| ------ | ------------------------------------ | -------------------------------------------------------------------------- |
-| POST   | `/api/channels/:id/point`            | `{ bundle_id?, native_id?, rollback?, reason? }` → channel                 |
-| POST   | `/api/channels/:id/pause` / `resume` | → channel                                                                  |
-| GET    | `/api/channels/:id/history`          | pointer moves, newest first                                                |
-| GET    | `/api/apps/:id/artefacts`            | bundles and native builds, eligible channels                               |
-| POST   | `/api/apps/:id/builds`               | `{ kind, channel, version, source, commit, ref, pipeline_url }` → `{ id }` |
-| POST   | `/api/builds/:id/events`             | `{ step, status: running\|succeeded\|failed\|skipped, message }`           |
-| POST   | `/api/builds/:id/finish`             | `{ status, bundle_id?, native_id?, error? }`                               |
-| GET    | `/api/apps/:id/stream`               | SSE: `build`, `build_event`, `build_job`, `channel`, `device`              |
-| GET    | `/api/apps/:id/poll?after=&wait=`    | The same events as a long poll, for paths that buffer streams (see below)  |
-| POST   | `/api/integrations/gitlab/:appId`    | GitLab webhook, `X-Gitlab-Token`                                           |
-| POST   | `/api/integrations/github/webhook`   | GitHub App webhook, `X-Hub-Signature-256`                                  |
+| Method | Path                                     | Body / result                                                              |
+| ------ | ---------------------------------------- | -------------------------------------------------------------------------- |
+| POST   | `/api/channels/:id/point`                | `{ bundle_id?, native_id?, rollback?, reason? }` → channel                 |
+| POST   | `/api/channels/:id/pause` / `resume`     | → channel                                                                  |
+| GET    | `/api/channels/:id/history`              | pointer moves, newest first                                                |
+| GET    | `/api/apps/:id/artefacts`                | bundles and native builds, eligible channels                               |
+| POST   | `/api/apps/:id/builds`                   | `{ kind, channel, version, source, commit, ref, pipeline_url }` → `{ id }` |
+| POST   | `/api/builds/:id/events`                 | `{ step, status: running\|succeeded\|failed\|skipped, message }`           |
+| POST   | `/api/builds/:id/finish`                 | `{ status, bundle_id?, native_id?, error? }`                               |
+| GET    | `/api/apps/:id/stream`                   | SSE: `build`, `build_event`, `build_job`, `channel`, `device`              |
+| GET    | `/api/apps/:id/poll?after=&wait=&types=` | The same events as a long poll, for paths that buffer streams (see below)  |
+| POST   | `/api/integrations/gitlab/:appId`        | GitLab webhook, `X-Gitlab-Token`                                           |
+| POST   | `/api/integrations/github/webhook`       | GitHub App webhook, `X-Hub-Signature-256`                                  |
 
 `POST /api/apps/:id/builds` also takes `ci: { provider, run_id, run_attempt, job }`, attaching the
 deploy to the CI run it runs in. Everything about CI providers - the GitHub App, installations,
@@ -264,6 +264,8 @@ English fallback; a token FCM reports unregistered is deleted. Inbox rows older 
   same - so the dashboard waits 5 s for the stream's `ready` and otherwise switches the tab to
   `GET /api/apps/:id/poll`. The first call (no `after`) returns a cursor at once; each next call
   returns the app's events after it as soon as there are any, or an empty page after `wait` seconds
-  (at most 25). The hub keeps the last 500 events or 5 minutes per app; a cursor older than that
-  comes back with `reset: true`, and the dashboard refetches instead of trusting a page with a hole
-  in it. The backlog is in memory, like the hub, so one server instance is assumed.
+  (at most 25). `types=build,channel` answers with and wakes for only those events; the phone uses
+  it so a fleet of devices checking in does not wake it. The hub keeps the last 500 events or 5
+  minutes per app; a cursor older than that comes back with `reset: true`, and the dashboard
+  refetches instead of trusting a page with a hole in it. The backlog is in memory, like the hub, so
+  one server instance is assumed.

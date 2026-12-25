@@ -15,6 +15,7 @@ import {
   setIntegrationConfig,
   touchIntegrations,
 } from "../repositories/integrations";
+import { publishBuild } from "../services/build-feed";
 import { asInstallation, requireGithubApp } from "./client";
 import { recordJob, recordRun, schedulePlan } from "./run-ingest";
 import { asDate, asRecord, asText, mapWorkflowJob, mapWorkflowRun } from "./run-mapper";
@@ -135,7 +136,7 @@ async function onWorkflowJob(deps: Deps, payload: Record<string, unknown>): Prom
       (linked.length === 1 ? await adoptRun(deps, target, job.runId) : undefined);
     if (!build) continue;
     if (job.status === "running" && build.status === "queued") {
-      const { build: started } = await upsertRun(deps.db, {
+      const { build: started, changed } = await upsertRun(deps.db, {
         app_id: appId,
         source: "github",
         external_id: job.runId,
@@ -144,6 +145,7 @@ async function onWorkflowJob(deps: Deps, payload: Record<string, unknown>): Prom
         started_at: job.startedAt,
       });
       build = started;
+      if (changed) publishBuild(deps, started);
     }
     await recordJob(deps, build, job);
     apps += 1;

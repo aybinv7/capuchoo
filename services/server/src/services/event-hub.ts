@@ -1,18 +1,21 @@
 import { EventBacklog } from "./event-backlog";
 
-export type HubEventType =
-  | "build"
-  | "build_event"
-  | "build_job"
-  | "channel"
-  | "device"
-  | "artefact"
-  | "recording"
-  | "recording_rule"
-  | "recorder_health"
-  | "assist"
-  | "live_watch"
-  | "notification";
+export const HUB_EVENT_TYPES = [
+  "build",
+  "build_event",
+  "build_job",
+  "channel",
+  "device",
+  "artefact",
+  "recording",
+  "recording_rule",
+  "recorder_health",
+  "assist",
+  "live_watch",
+  "notification",
+] as const;
+
+export type HubEventType = (typeof HUB_EVENT_TYPES)[number];
 
 export interface HubEvent {
   type: HubEventType;

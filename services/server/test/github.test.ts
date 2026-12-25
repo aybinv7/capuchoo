@@ -237,6 +237,24 @@ describe("GitHub webhook", () => {
     expect(builds).toHaveLength(0);
   });
 
+  it("announces a run as running when its first job starts, before GitHub reports the run", async () => {
+    const { app } = await linkedApp(ctx);
+    const statuses: unknown[] = [];
+    ctx.deps.hub.subscribe(app.id, (event) => {
+      if (event.type === "build") statuses.push((event.data as { status: string }).status);
+    });
+    await ctx.request(
+      "/api/integrations/github/webhook",
+      githubDelivery("workflow_run", runPayload()),
+    );
+    await ctx.request(
+      "/api/integrations/github/webhook",
+      githubDelivery("workflow_job", jobPayload()),
+    );
+    expect(statuses[0]).toBe("queued");
+    expect(statuses.at(-1)).toBe("running");
+  });
+
   it("adopts a run when its job arrives first, only if it is the linked workflow", async () => {
     const { owner, app } = await linkedApp(ctx);
     github.on(`GET /repos/${REPO}/actions/runs/555`, {
