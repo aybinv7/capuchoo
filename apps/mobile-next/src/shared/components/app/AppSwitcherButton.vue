@@ -3,7 +3,7 @@
     v-if="signedIn"
     v-ripple
     type="button"
-    class="app-switcher-button inline-flex shrink-0 items-center justify-center gap-0.5 text-on-surface-variant"
+    class="app-switcher-button m3-state press-over inline-flex size-12 shrink-0 items-center justify-center text-on-surface"
     :aria-label="label"
     aria-haspopup="dialog"
     :aria-expanded="switcher.open.value"
@@ -16,7 +16,6 @@
     >
       <i-ms-apps-rounded class="size-5" />
     </span>
-    <i-ms-expand-more-rounded class="size-5" />
   </button>
 </template>
 
@@ -45,14 +44,11 @@ const label = computed(() =>
 
 <style scoped>
 .app-switcher-button {
-  height: 48px;
-  min-width: 48px;
-  padding: 0 4px;
+  padding: 0;
   border: 0;
-  border-radius: 16px;
+  border-radius: 18px;
   background: none;
   font: inherit;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 </style>

@@ -2,7 +2,7 @@
   <button
     v-ripple
     type="button"
-    class="step-row rounded-lg"
+    class="step-row m3-state rounded-lg"
     :class="
       props.current ? ['step-row--current', ACTIVITY_CURRENT[props.item.kind]] : 'text-on-surface'
     "

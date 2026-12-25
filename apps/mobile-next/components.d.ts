@@ -157,7 +157,6 @@ declare module 'vue' {
     IMsSendRounded: typeof import('~icons/material-symbols/send-rounded')['default']
     IMsSensorsOffRounded: typeof import('~icons/material-symbols/sensors-off-rounded')['default']
     IMsSensorsRounded: typeof import('~icons/material-symbols/sensors-rounded')['default']
-    IMsSettingsOutlineRounded: typeof import('~icons/material-symbols/settings-outline-rounded')['default']
     IMsShareOutlineRounded: typeof import('~icons/material-symbols/share-outline-rounded')['default']
     IMsShieldPersonOutlineRounded: typeof import('~icons/material-symbols/shield-person-outline-rounded')['default']
     IMsStopCircleOutlineRounded: typeof import('~icons/material-symbols/stop-circle-outline-rounded')['default']

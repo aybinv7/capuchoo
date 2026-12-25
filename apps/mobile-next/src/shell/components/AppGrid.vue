@@ -4,7 +4,7 @@
       <button
         v-ripple
         type="button"
-        class="app-grid__app flex w-full flex-col items-center gap-2 text-center text-on-surface"
+        class="app-grid__app m3-state press-over flex w-full flex-col items-center gap-2 text-center text-on-surface"
         :aria-current="app.id === props.selectedId ? 'true' : undefined"
         @click="emit('choose', app.id)"
       >
@@ -73,7 +73,6 @@ onMounted(() => {
   background: none;
   font: inherit;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .app-grid__name {

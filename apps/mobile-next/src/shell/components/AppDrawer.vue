@@ -17,25 +17,24 @@
           >
         </div>
       </div>
-      <M3IconButton :label="t('drawer.settings')" @click="go('/settings/')">
-        <i-ms-settings-outline-rounded />
-      </M3IconButton>
     </template>
 
-    <div class="flex flex-col gap-4 pb-4">
+    <div class="flex flex-col pb-4">
       <DrawerAccount
         :current="context.current.value"
         @add="go('/accounts/sign-in/')"
         @switch="switcherOpen = true"
       />
+    </div>
 
-      <nav class="flex flex-col gap-1 px-3" :aria-label="t('drawer.more')">
+    <template #footer>
+      <nav class="drawer-links flex flex-col gap-1" :aria-label="t('drawer.more')">
         <button
           v-for="link in LINKS"
           :key="link.path"
           v-ripple
           type="button"
-          class="drawer-link flex items-center gap-3 rounded-2xl px-3 py-2 text-start text-on-surface"
+          class="drawer-link m3-state flex items-center gap-3 rounded-2xl px-3 py-2 text-start text-on-surface"
           @click="go(link.path)"
         >
           <span class="flex size-10 shrink-0 items-center justify-center">
@@ -50,7 +49,7 @@
           </span>
         </button>
       </nav>
-    </div>
+    </template>
   </M3SideSheet>
 
   <AccountSwitcher
@@ -70,6 +69,7 @@ import { vRipple } from "@cavulsqa/m3e-vue";
 import { markRaw } from "vue";
 import DnsIcon from "~icons/material-symbols/dns-outline-rounded";
 import DownloadIcon from "~icons/material-symbols/download-rounded";
+import SettingsIcon from "~icons/material-symbols/settings-outline-rounded";
 import BrandMark from "@/shared/components/brand/BrandMark.vue";
 import { useSession } from "@/shared/session/useSession";
 import { useDrawerContext } from "../composables/useDrawerContext";
@@ -78,13 +78,15 @@ import DrawerAccount from "./DrawerAccount.vue";
 
 /**
  * The drawer, after the Claude app's: context on the left edge, one swipe or tap away. It holds
- * everything that is not about the app in context - the account and organization, servers,
- * downloads, settings - so the bottom bar stays about the app itself. Choosing the app is not
- * here: that is the face beside the menu button (`AppSwitcher`).
+ * everything that is not about the app in context, so the bottom bar stays about the app itself:
+ * the account and organization at the top, and one list pinned to the bottom edge, under the thumb,
+ * for servers, downloads and settings. Choosing the app is not here: that is the face beside the
+ * menu button (`AppSwitcher`).
  */
 const LINKS = [
   { path: "/accounts/", label: "drawer.servers", icon: markRaw(DnsIcon) },
   { path: "/downloads/", label: "drawer.downloads", icon: markRaw(DownloadIcon) },
+  { path: "/settings/", label: "drawer.settings", icon: markRaw(SettingsIcon) },
 ] as const;
 
 const { t } = useI18n();
@@ -117,6 +119,9 @@ function signInAgain(endpoint: string, email: string) {
 </script>
 
 <style scoped>
+.drawer-links {
+  margin: -8px -12px;
+}
 .drawer-link {
   border: 0;
   width: 100%;

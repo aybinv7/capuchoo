@@ -17,7 +17,7 @@
           <button
             v-ripple
             type="button"
-            class="run-job flex w-full items-center gap-3 px-4 py-3 text-start"
+            class="run-job m3-state flex w-full items-center gap-3 px-4 py-3 text-start"
             :aria-expanded="open.has(job.id)"
             :disabled="job.steps.length === 0"
             @click="toggle(job.id)"

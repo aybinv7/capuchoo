@@ -18,7 +18,7 @@
         role="radio"
         :aria-checked="model === option.value"
         :aria-label="option.label"
-        class="flex w-full min-w-0 flex-col items-center gap-1.5 rounded-md py-1"
+        class="m3-state flex w-full min-w-0 flex-col items-center gap-1.5 rounded-md py-1"
         @click="choose(option.value)"
       >
         <span

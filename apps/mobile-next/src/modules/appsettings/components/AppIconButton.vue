@@ -3,7 +3,7 @@
     v-if="props.editable"
     v-ripple
     type="button"
-    class="app-icon-button relative size-16 shrink-0 rounded-xl"
+    class="app-icon-button m3-state press-over size-16 shrink-0 rounded-xl"
     :aria-label="t('appIcon.change')"
     @click="emit('change')"
   >

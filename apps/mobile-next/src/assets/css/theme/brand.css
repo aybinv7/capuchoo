@@ -15,6 +15,18 @@
   }
 }
 
+/*
+ * A press on a button a picture fills. The ripple and state layers sit behind a button's content,
+ * where an opaque icon hides them; here they are drawn over it.
+ */
+@utility press-over {
+  --md-sys-state-pressed-opacity: 0.16;
+  &::before,
+  & > .m3-ripple-layer {
+    z-index: 1;
+  }
+}
+
 @utility bevel {
   box-shadow: var(--app-bevel);
 }

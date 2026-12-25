@@ -3,7 +3,7 @@
     v-if="props.current"
     v-ripple
     type="button"
-    class="drawer-account bevel mx-3 flex items-center gap-3 rounded-2xl bg-surface-container-high p-3 text-start"
+    class="drawer-account m3-state bevel mx-3 flex items-center gap-3 rounded-2xl bg-surface-container-high p-3 text-start"
     :aria-label="t('drawer.account.switch')"
     @click="emit('switch')"
   >
@@ -34,7 +34,7 @@
     v-else
     v-ripple
     type="button"
-    class="drawer-account bevel mx-3 flex items-center gap-3 rounded-2xl bg-surface-container-high p-3 text-start"
+    class="drawer-account m3-state bevel mx-3 flex items-center gap-3 rounded-2xl bg-surface-container-high p-3 text-start"
     @click="emit('add')"
   >
     <span

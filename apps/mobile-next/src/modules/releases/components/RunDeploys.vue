@@ -8,7 +8,7 @@
       <button
         v-ripple
         type="button"
-        class="run-deploy flex w-full items-center gap-3 px-4 py-3 text-start"
+        class="run-deploy m3-state flex w-full items-center gap-3 px-4 py-3 text-start"
         :aria-expanded="open.has(child.id)"
         @click="toggle(child.id)"
       >

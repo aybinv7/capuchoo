@@ -2,7 +2,8 @@
   <M3ListItem
     :clickable="props.clickable"
     :selected="props.selected"
-    multiline
+    :multiline="crowded"
+    class="build-row"
     @click="emit('open')"
   >
     <template #leading>
@@ -38,12 +39,12 @@
       </span>
     </template>
     <template #supporting>
-      <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span>{{ meta }}</span>
+      <span class="flex items-center gap-x-2 gap-y-1" :class="{ 'flex-wrap': crowded }">
+        <span class="shrink-0">{{ meta }}</span>
         <span
           v-for="name in props.channels"
           :key="name"
-          class="mono type-label-small rounded-full bg-live-container px-2 text-on-live-container"
+          class="mono type-label-small truncate rounded-full bg-live-container px-2 text-on-live-container"
           dir="ltr"
           >{{ name }}</span
         >
@@ -63,6 +64,9 @@ import { formatBytes, formatClock, formatRelative } from "@/shared/utils/format/
  *
  * In a `timeline` the environment is already chosen above the list and the day is its section, so
  * the row names its kind instead and gives the time of day rather than "3 days ago".
+ *
+ * The row is as tall as its two lines, and grows only when the tags of a build on several channels
+ * wrap to a third.
  */
 const props = withDefaults(
   defineProps<{
@@ -84,6 +88,7 @@ const emit = defineEmits<{ open: [] }>();
 const { t, locale } = useI18n();
 
 const serving = computed(() => props.channels.length > 0);
+const crowded = computed(() => props.channels.length > 1);
 const title = computed(() =>
   props.versionCode != null ? `${props.versionName} (${props.versionCode})` : props.versionName,
 );
@@ -94,3 +99,10 @@ const when = computed(() =>
 );
 const meta = computed(() => `${when.value} · ${formatBytes(props.sizeBytes, locale.value)}`);
 </script>
+
+<style scoped>
+.build-row :deep(.m3-list-item__surface) {
+  min-height: 72px;
+  align-items: center;
+}
+</style>
