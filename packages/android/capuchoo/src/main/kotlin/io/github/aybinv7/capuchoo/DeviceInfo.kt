@@ -1,5 +1,6 @@
 package io.github.aybinv7.capuchoo
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
@@ -18,6 +19,7 @@ internal class DeviceInfo(private val context: Context) {
             versionCode = info.longVersionCodeCompat,
             versionName = info.versionName.orEmpty(),
             deviceId = deviceId(),
+            stableKey = stableKey(),
             isProd = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0,
             isEmulator = isEmulator(),
             osVersion = Build.VERSION.RELEASE,
@@ -27,7 +29,7 @@ internal class DeviceInfo(private val context: Context) {
         )
     }
 
-    /** One id per install, kept across launches; never a hardware identifier. */
+    /** One id per install, kept across launches and wiped with the app; `stableKey` joins them. */
     private fun deviceId(): String {
         val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
         preferences.getString(DEVICE_ID, null)?.let { return it }
@@ -35,6 +37,15 @@ internal class DeviceInfo(private val context: Context) {
         preferences.edit().putString(DEVICE_ID, id).apply()
         return id
     }
+
+    /** Emulator images can share an `ANDROID_ID`, so an emulator sends no key. */
+    @SuppressLint("HardwareIds")
+    private fun stableKey(): String? =
+        if (isEmulator()) null
+        else stableKeyOf(
+            context.packageName,
+            Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID),
+        )
 
     private fun deviceName(): String? =
         Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME)?.takeIf { it.isNotBlank() }

@@ -197,6 +197,7 @@ export function recordingRoutes(): Hono<AppEnv> {
         device_uuid: row.device_uuid,
         custom_id: row.custom_id,
         model: row.model,
+        model_name: row.model_name,
         manufacturer: row.manufacturer,
         platform: row.platform,
         version_name: row.version_name,

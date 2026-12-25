@@ -18,6 +18,7 @@ vi.mock("./device.js", () => ({
   isNative: () => true,
 }));
 
+vi.mock("./stable-key.js", () => ({ getStableKey: async () => "a".repeat(64) }));
 vi.mock("./channel.service.js", () => ({ getChannel: async () => mocks.channel }));
 vi.mock("./attributes.service.js", () => ({ getDeviceAttributes: async () => mocks.attributes }));
 

@@ -43,6 +43,9 @@ const schema = z
       .positive()
       .default(400 * 1024 * 1024),
     DEVICE_EVENT_RETENTION_DAYS: z.coerce.number().int().positive().default(90),
+    DEVICE_CATALOGUE_URL: z
+      .union([z.literal("off"), z.string().url()])
+      .default("https://storage.googleapis.com/play_public/supported_devices.csv"),
     RECORDING_RETENTION_DAYS: z.coerce.number().int().positive().default(14),
     TRUST_PROXY: bool.default(false),
     LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),

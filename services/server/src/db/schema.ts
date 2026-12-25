@@ -209,6 +209,8 @@ export interface DevicesTable {
   id: Generated<string>;
   app_id: string;
   device_id: string;
+  /** Shared by every install of the app on one phone; never returned by the API. */
+  stable_key: string | null;
   custom_id: string | null;
   platform: PlatformColumn;
   is_prod: boolean | null;
@@ -235,6 +237,20 @@ export interface DevicesTable {
   last_seen_at: Timestamp;
   created_at: CreatedAt;
   updated_at: Timestamp;
+}
+
+/** What a model code is sold as; an empty `maker` holds for any manufacturer. */
+export interface DeviceModelsTable {
+  model: string;
+  maker: string;
+  name: string;
+}
+
+/** When the model names were last checked against their source, and the version they came from. */
+export interface DeviceCatalogueTable {
+  source: string;
+  etag: string | null;
+  checked_at: Timestamp;
 }
 
 export interface DeviceEventsTable {
@@ -590,6 +606,8 @@ export interface Database {
   notifications: NotificationsTable;
   notification_preferences: NotificationPreferencesTable;
   devices: DevicesTable;
+  device_models: DeviceModelsTable;
+  device_catalogue: DeviceCatalogueTable;
   device_events: DeviceEventsTable;
   builds: BuildsTable;
   build_events: BuildEventsTable;
@@ -623,6 +641,7 @@ export type NativeBuild = Selectable<NativeBuildsTable>;
 export type NewBundle = Insertable<BundlesTable>;
 export type NewNativeBuild = Insertable<NativeBuildsTable>;
 export type Device = Selectable<DevicesTable>;
+export type DeviceCatalogue = Selectable<DeviceCatalogueTable>;
 export type Build = Selectable<BuildsTable>;
 export type BuildEvent = Selectable<BuildEventsTable>;
 export type BuildJob = Selectable<BuildJobsTable>;

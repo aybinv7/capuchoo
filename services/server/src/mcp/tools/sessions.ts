@@ -5,6 +5,7 @@ import { isUuid } from "../../repositories/apps";
 import { findSession, listSessions } from "../../repositories/recording-sessions";
 import { appArg, limitArg, uuidArg } from "../args";
 import { appAccess, guarded, iso, resolveDevice, type ToolContext } from "../context";
+import { sessionDevice } from "../session-device";
 import { buildTimeline, clock } from "../timeline/build-timeline";
 import { readSessionLines } from "../timeline/read-lines";
 import { symbolicate } from "../timeline/symbolicate";
@@ -19,14 +20,6 @@ function cursorOf(raw: string | undefined) {
   const startedAt = new Date(Number(time));
   return id && isUuid(id) && !Number.isNaN(startedAt.getTime()) ? { startedAt, id } : undefined;
 }
-
-const deviceLabel = (device: unknown, fallback: string) => {
-  const facts = (device ?? {}) as { manufacturer?: unknown; model?: unknown };
-  return (
-    [facts.manufacturer, facts.model].filter((part) => typeof part === "string").join(" ") ||
-    fallback
-  );
-};
 
 export function registerSessionTools(server: McpServer, ctx: ToolContext) {
   const replayUrl = (appId: string, sessionId: string) =>
@@ -92,7 +85,7 @@ export function registerSessionTools(server: McpServer, ctx: ToolContext) {
         return {
           sessions: page.map((session) => ({
             id: session.id,
-            device: deviceLabel(session.device, session.device_id),
+            device: sessionDevice(session),
             device_id: session.device_uuid,
             version: session.version_name,
             channel: session.channel,
@@ -190,7 +183,7 @@ export function registerSessionTools(server: McpServer, ctx: ToolContext) {
         return {
           session: {
             id: session.id,
-            device: deviceLabel(session.device, session.device_id),
+            device: sessionDevice(session),
             device_id: session.device_uuid,
             version: session.version_name,
             channel: session.channel,

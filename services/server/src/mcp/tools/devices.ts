@@ -1,4 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { modelLabel } from "@capuchoo/core";
 import { z } from "zod";
 import { listDevices } from "../../repositories/devices";
 import { listSessions } from "../../repositories/recording-sessions";
@@ -99,7 +100,9 @@ export function registerDeviceTools(server: McpServer, ctx: ToolContext) {
             id: device.id,
             device_id: device.device_id,
             custom_id: device.custom_id,
-            model: [device.manufacturer, device.model].filter(Boolean).join(" ") || null,
+            name: device.device_name,
+            model: modelLabel(device),
+            model_code: device.model,
             channel: device.channel_name ?? null,
             version: device.version_name,
             native: device.version_builtin,
@@ -160,7 +163,8 @@ export function registerDeviceTools(server: McpServer, ctx: ToolContext) {
             device_id: detail.device_id,
             custom_id: detail.custom_id,
             name: detail.device_name,
-            model: [detail.manufacturer, detail.model].filter(Boolean).join(" ") || null,
+            model: modelLabel(detail),
+            model_code: detail.model,
             platform: detail.platform,
             os: detail.version_os,
             emulator: detail.is_emulator,

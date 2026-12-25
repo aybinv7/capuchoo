@@ -46,7 +46,8 @@ export async function getBundleVersion(): Promise<string> {
 }
 
 /**
- * Stable per-install identifier, supplied by the OTA plugin.
+ * Per-install identifier, supplied by the OTA plugin. On Android a reinstall makes a new one;
+ * `getStableKey` is what ties the two together.
  *
  * The plugin persists this natively. Reading `localStorage.device_id` instead -
  * as the app template did - returns null on a fresh install and is wiped

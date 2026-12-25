@@ -14,6 +14,7 @@ internal data class DeviceFacts(
     val manufacturer: String?,
     val model: String?,
     val deviceName: String?,
+    val stableKey: String? = null,
 )
 
 /**
@@ -40,6 +41,7 @@ internal fun buildCheckRequest(
         put("defaultChannel", it)
     }
     config.customId?.let { put("customId", it) }
+    facts.stableKey?.let { put("stableKey", it) }
     facts.isEmulator?.let { put("isEmulator", it) }
     facts.osVersion?.let { put("versionOs", it) }
     facts.manufacturer?.let { put("manufacturer", it) }

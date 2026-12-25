@@ -1,14 +1,10 @@
-import type {
-  RecordingAsset,
-  RecordingRule,
-  RecordingSegment,
-  RecordingSession,
-} from "../db/schema";
+import type { RecordingAsset, RecordingRule, RecordingSegment } from "../db/schema";
+import type { NamedSession } from "../repositories/recording-sessions";
 
 /** A session is live while segments keep arriving and the device has not sent its last one. */
 export const LIVE_WINDOW_MS = 20_000;
 
-export function serializeRecordingSession(session: RecordingSession, now: Date) {
+export function serializeRecordingSession(session: NamedSession, now: Date) {
   return {
     id: session.id,
     session_key: session.session_key,
@@ -22,6 +18,7 @@ export function serializeRecordingSession(session: RecordingSession, now: Date) 
     mode: session.mode,
     note: session.note,
     device: session.device,
+    model_name: session.model_name,
     recorder: session.recorder,
     started_at: session.started_at,
     ended_at: session.ended_at,

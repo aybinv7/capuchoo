@@ -2,6 +2,7 @@ import type { RecordingIssue } from "@capuchoo/core";
 import { sql, type Transaction } from "kysely";
 import type { Db } from "../db/database";
 import type { Database } from "../db/schema";
+import { modelNameOf } from "./device-models";
 
 export type IssueStatus = "open" | "resolved" | "regressed";
 
@@ -124,6 +125,7 @@ export function issueSessions(db: Db, issueId: string, limit: number) {
       "session.id",
       "session.device_id",
       "session.device",
+      modelNameOf("session.device->>'model'", "session.device->>'manufacturer'").as("model_name"),
       "session.platform",
       "session.version_name",
       "session.started_at",

@@ -14,6 +14,44 @@ so a tester can tell whose tablet is whose.
 - **Attributes on their own** (`POST /api/device_attributes`) - sent the moment the app sets them,
   so a tester sees the signed-in user without waiting for the next check.
 
+## One phone, one device
+
+`device_id` comes from the OTA plugin, which makes a random one and keeps it in the app's own
+storage, so on Android uninstalling the app makes the same phone report a new id. Each reinstall
+used to add another device.
+
+`@capuchoo/updater` and the Android library therefore also send a `stableKey`: the SHA-256 of
+`<bundle id>:<ANDROID_ID>`. Android gives every app its own `ANDROID_ID` per signing key and keeps
+it across a reinstall, and the hash means the id itself never leaves the phone. When a new
+`device_id` arrives with a key the app already knows, the server keeps the existing row - its
+history, sessions, assigned channel and recording rule - and gives it the new id. The channel the
+device chose for itself is not kept: the reinstalled app has forgotten that choice.
+
+What it does not do:
+
+- It works from the first check an app makes with an updater that sends the key, and in a Capacitor
+  app only with `@capacitor/device` installed. Rows created before that carry no key, so old
+  duplicates stay until someone removes them.
+- A debug and a release build are signed differently, so they are two devices.
+- Emulators send no key, because images share an `ANDROID_ID`. A factory reset makes a new device.
+- iOS sends no key and needs none: the plugin keeps its id in the keychain, which survives a
+  reinstall.
+- Devices are never merged by model or by name. A fleet is full of identical phones.
+
+The key is not returned by any endpoint.
+
+## Model names
+
+Android reports a model code (`24117RN76G`), not the name on the box. The server resolves it to
+`model_name` (`Redmi Note 14`) from Google's public list of Play-certified devices, which it
+downloads at most once a week and keeps in `device_models`. Every answer that describes a device or
+a session carries both, and device search matches both.
+
+`model_name` is null when the list does not know the code, and for iOS. Clients then show the maker
+and the code. `deviceLabel` and `modelLabel` in core are the only place that order is decided.
+`DEVICE_CATALOGUE_URL` points the download elsewhere, or turns it off; see
+[SELF-HOSTING.md](./SELF-HOSTING.md).
+
 ## Attributes
 
 App-defined key/value pairs, set from the app with `@capuchoo/updater`:
@@ -49,6 +87,8 @@ every member of the app, are searchable, and are deleted with the device.
 ```ts
 interface Device {
   // ...existing columns...
+  /** What the model is sold as; null when unknown. */
+  model_name: string | null;
   attributes: Record<string, string | number | boolean> | null;
   attributes_updated_at: string | null;
 }
@@ -97,7 +137,9 @@ interface DeviceRef {
   device_id: string;
   custom_id: string | null;
   device_name: string | null;
+  manufacturer: string | null;
   model: string | null;
+  model_name: string | null;
   attributes: Record<string, string | number | boolean> | null;
 }
 ```

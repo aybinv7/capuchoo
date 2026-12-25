@@ -1,5 +1,6 @@
 import type { RecorderHealth } from "@capuchoo/core";
 import type { Db } from "../db/database";
+import { deviceModelName } from "./device-models";
 
 /** A device writes its health at least every two minutes while it runs. */
 export const RECORDER_ONLINE_MS = 3 * 60_000;
@@ -46,6 +47,7 @@ export function listRecorderHealth(db: Db, appId: string, limit: number) {
       "devices.custom_id",
       "devices.model",
       "devices.manufacturer",
+      deviceModelName.as("model_name"),
     ])
     .where("recorder_health.app_id", "=", appId)
     .orderBy("recorder_health.seen_at", "desc")

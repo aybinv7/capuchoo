@@ -35,6 +35,8 @@ class UpdateProtocolTest {
         assertTrue(body.getBoolean("isProd"))
         assertFalse(body.has("isEmulator"))
         assertFalse(body.has("manufacturer"))
+        assertFalse(body.has("stableKey"))
+        assertEquals("k", buildCheckRequest(facts.copy(stableKey = "k"), config, "0.1.0").getString("stableKey"))
         assertEquals("Tab A9", body.getString("model"))
     }
 

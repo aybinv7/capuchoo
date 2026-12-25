@@ -10,20 +10,13 @@ import {
 import { normaliseIssueMessage } from "@capuchoo/core";
 import { appArg, limitArg, uuidArg } from "../args";
 import { appAccess, audit, guarded, iso, type ToolContext } from "../context";
+import { sessionDevice } from "../session-device";
 import { readSessionLines } from "../timeline/read-lines";
 import { symbolicate } from "../timeline/symbolicate";
 
 const READ = { readOnlyHint: true, openWorldHint: false } as const;
 
 type Status = "unresolved" | "resolved" | "all";
-
-const deviceLabel = (device: unknown, fallback: string) => {
-  const facts = (device ?? {}) as { manufacturer?: unknown; model?: unknown };
-  return (
-    [facts.manufacturer, facts.model].filter((part) => typeof part === "string").join(" ") ||
-    fallback
-  );
-};
 
 interface RecordedTrace {
   /** The stack the error carried when thrown. */
@@ -160,7 +153,7 @@ export function registerErrorTools(server: McpServer, ctx: ToolContext) {
           ...trace,
           sessions: sessions.map((session) => ({
             id: session.id,
-            device: deviceLabel(session.device, session.device_id),
+            device: sessionDevice(session),
             version: session.version_name,
             started_by: session.start,
             note: session.note,

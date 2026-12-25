@@ -13,7 +13,13 @@ import { resolveAppConfig } from "../repositories/app-config";
 import { findBundle, findNativeBuild } from "../repositories/artefacts";
 import { listChannels } from "../repositories/channels";
 import { insertDeviceEvents } from "../repositories/device-events";
-import { findDevice, upsertDevice } from "../repositories/devices";
+import {
+  adoptInstall,
+  channelsOf,
+  findInstalls,
+  NO_INSTALLS,
+} from "../repositories/device-installs";
+import { upsertDevice } from "../repositories/devices";
 import { artefactUrl } from "./artefact-links";
 import { cachedIdentity } from "./cached-app";
 import { resolveDeviceChannel, type ChannelSource } from "./channel-resolution";
@@ -95,16 +101,18 @@ export async function checkForUpdate(
   const identity = await cachedIdentity(deps, request.appId);
   const app = identity?.app ?? null;
 
-  const [channels, device] = app
-    ? await Promise.all([
-        cachedChannels(deps, app.id),
-        findDevice(deps.db, app.id, request.deviceId),
-      ])
-    : [[], undefined];
+  const install = {
+    appId: app?.id ?? "",
+    deviceId: request.deviceId,
+    stableKey: request.stableKey,
+  };
+  const [channels, installs] = app
+    ? await Promise.all([cachedChannels(deps, app.id), findInstalls(deps.db, install)])
+    : [[], NO_INSTALLS];
 
   const { channel, source } = resolveDeviceChannel({
     channels,
-    device,
+    device: channelsOf(installs),
     reported: requestedChannel(request),
   });
 
@@ -169,12 +177,17 @@ export async function checkForUpdate(
     const now = deps.now();
     deps.tasks.run(
       "device telemetry",
-      () =>
-        upsertDevice(
+      async () => {
+        if (installs.previous) {
+          await adoptInstall(deps.db, install, now);
+          deps.cache.invalidate(`app:${app.id}`);
+        }
+        const row = await upsertDevice(
           deps.db,
           {
             appId: app.id,
             deviceId: request.deviceId,
+            stableKey: installs.keyTaken ? undefined : request.stableKey,
             platform: request.platform,
             customId: request.customId,
             isProd: request.isProd,
@@ -196,38 +209,35 @@ export async function checkForUpdate(
             attributes: request.attributes,
           },
           now,
-        ).then((row) =>
-          insertDeviceEvents(deps.db, [
-            {
-              appId: app.id,
-              deviceUuid: row.id,
-              channelId: channel?.id ?? null,
-              kind: "check",
-              action: "check",
-              status: "check",
-              versionFrom: request.versionName,
-              versionTo:
-                decision.kind === "ota"
-                  ? decision.release.version_name
-                  : decision.kind === "native"
-                    ? decision.release.version_name
-                    : null,
-              details: { outcome: decision.kind, source },
-            },
-          ]).then(() => {
-            publishDevice(deps, app.id, {
-              device_uuid: row.id,
-              device_id: row.device_id,
-              channel_id: row.channel_id,
-              event: "check",
-              status: decision.kind,
-              version: row.version_name,
-              version_code: row.version_code,
-              model: row.model,
-              at: now.toISOString(),
-            });
-          }),
-        ),
+        );
+        await insertDeviceEvents(deps.db, [
+          {
+            appId: app.id,
+            deviceUuid: row.id,
+            channelId: channel?.id ?? null,
+            kind: "check",
+            action: "check",
+            status: "check",
+            versionFrom: request.versionName,
+            versionTo:
+              decision.kind === "ota" || decision.kind === "native"
+                ? decision.release.version_name
+                : null,
+            details: { outcome: decision.kind, source },
+          },
+        ]);
+        publishDevice(deps, app.id, {
+          device_uuid: row.id,
+          device_id: row.device_id,
+          channel_id: row.channel_id,
+          event: "check",
+          status: decision.kind,
+          version: row.version_name,
+          version_code: row.version_code,
+          model: row.model,
+          at: now.toISOString(),
+        });
+      },
       { droppable: true },
     );
   }

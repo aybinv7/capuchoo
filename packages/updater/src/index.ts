@@ -97,6 +97,8 @@ export {
   type LocationPermissionResult,
 } from "./device.js";
 
+export { getStableKey } from "./stable-key.js";
+
 export {
   apkCacheFileName,
   discardCachedApk,

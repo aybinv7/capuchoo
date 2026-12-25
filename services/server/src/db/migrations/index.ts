@@ -11,6 +11,8 @@ import * as notifications from "./0009_notifications";
 import * as appIcons from "./0010_app_icons";
 import * as appSettings from "./0011_app_settings";
 import * as shareLinks from "./0012_share_links";
+import * as deviceStableKey from "./0013_device_stable_key";
+import * as deviceModels from "./0014_device_models";
 
 /** Every migration, in order. Names are permanent once applied anywhere. */
 export const migrations: Record<string, Migration> = {
@@ -26,4 +28,6 @@ export const migrations: Record<string, Migration> = {
   "0010_app_icons": appIcons,
   "0011_app_settings": appSettings,
   "0012_share_links": shareLinks,
+  "0013_device_stable_key": deviceStableKey,
+  "0014_device_models": deviceModels,
 };

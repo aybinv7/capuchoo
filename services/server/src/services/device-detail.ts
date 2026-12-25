@@ -1,7 +1,9 @@
 import type { Db } from "../db/database";
 import type { Device } from "../db/schema";
+import { serializeDevice } from "../http/device-serializer";
 import { listChannels } from "../repositories/channels";
 import { deviceSummary, listDeviceEvents } from "../repositories/device-events";
+import { findModelName } from "../repositories/devices";
 import { EVENT_CATEGORIES as CATEGORIES, activityOf } from "./activity";
 import type { ActivityQuery } from "./event-range";
 
@@ -20,20 +22,19 @@ export interface EventPageQuery {
 
 type EventRow = Awaited<ReturnType<typeof listDeviceEvents>>[number];
 
-const memory = (value: Device["mem_used_bytes"]) => (value === null ? null : Number(value));
-
 /** A device with its channels resolved and what it did over the last 30 days. */
 export async function deviceDetail(db: Db, device: Device, now: Date, retentionDays: number) {
-  const [channels, summary] = await Promise.all([
+  const [channels, summary, modelName] = await Promise.all([
     listChannels(db, device.app_id),
     deviceSummary(db, device.id, new Date(now.getTime() - SUMMARY_DAYS * 86_400_000)),
+    findModelName(db, device.id),
   ]);
   const byId = (id: string | null) => channels.find((channel) => channel.id === id);
   const channel = byId(device.channel_id);
   const assigned = byId(device.assigned_channel_id);
   return {
-    ...device,
-    mem_used_bytes: memory(device.mem_used_bytes),
+    ...serializeDevice(device),
+    model_name: modelName,
     channel: channel
       ? { id: channel.id, name: channel.name, environment: channel.environment }
       : null,
@@ -77,7 +78,9 @@ function deviceRefOf(row: EventRow) {
     device_id: row.device_id,
     custom_id: row.custom_id,
     device_name: row.device_name,
+    manufacturer: row.manufacturer,
     model: row.model,
+    model_name: row.model_name,
     attributes: row.attributes,
   };
 }

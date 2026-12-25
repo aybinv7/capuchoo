@@ -4,6 +4,8 @@ import { normaliseDeviceAttributes, type DeviceAttributes, type Platform } from 
 export interface DeviceRequest {
   appId: string;
   deviceId: string;
+  /** What this phone's installs share, so a reinstall is not a new device. */
+  stableKey?: string | undefined;
   platform: Platform;
   channel?: string | undefined;
   defaultChannel?: string | undefined;
@@ -59,6 +61,14 @@ function number(body: Body, ...keys: string[]): number | undefined {
   return undefined;
 }
 
+const STABLE_KEY = /^[0-9a-f]{64}$/;
+
+/** Anything but a SHA-256 digest is ignored: a made-up key could join unrelated phones. */
+function stableKey(body: Body): string | undefined {
+  const key = text(body, "stable_key", "stableKey");
+  return key && STABLE_KEY.test(key) ? key : undefined;
+}
+
 const PLATFORMS = new Set<Platform>(["android", "ios", "web"]);
 
 /** Folds the plugin's snake_case and the runtime's camelCase into one shape; null when unusable. */
@@ -80,6 +90,7 @@ export function parseDeviceRequest(raw: unknown): DeviceRequest | null {
   return {
     appId,
     deviceId,
+    stableKey: stableKey(body),
     platform,
     channel: text(body, "channel"),
     defaultChannel: text(body, "defaultChannel", "default_channel"),

@@ -13,12 +13,12 @@ into your app - they must be the _app's_ own dependencies for `cap sync` to wire
 halves - and then runs `cap sync`. Add `--native` if the app installs APKs itself.
 
 Required peers, if you would rather add them yourself: `@capacitor/core`, `@capacitor/app`,
-`@capgo/capacitor-updater`. Optional: `@capacitor/device` (reports OS version and emulator flag),
-`vue` (only for the `/vue` entry point), `@capacitor/preferences` (remembers a runtime channel
-natively; `localStorage` otherwise), and `@capacitor/filesystem`, `@capacitor/network`,
-`@capacitor/file-transfer`, `@capawesome-team/capacitor-file-opener` - loaded on demand, and only by
-the native-APK path. With `@capacitor/network` installed the updater also re-checks when the device
-comes back online.
+`@capgo/capacitor-updater`. Optional: `@capacitor/device` (reports OS version and emulator flag, and
+keeps an Android phone one device on the server when the app is reinstalled), `vue` (only for the
+`/vue` entry point), `@capacitor/preferences` (remembers a runtime channel natively; `localStorage`
+otherwise), and `@capacitor/filesystem`, `@capacitor/network`, `@capacitor/file-transfer`,
+`@capawesome-team/capacitor-file-opener` - loaded on demand, and only by the native-APK path. With
+`@capacitor/network` installed the updater also re-checks when the device comes back online.
 
 ## Three things, in order
 

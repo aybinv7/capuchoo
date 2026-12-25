@@ -25,6 +25,7 @@ import {
 } from "./device.js";
 import { requestJson } from "./http.js";
 import { withRetry } from "./retry.js";
+import { getStableKey } from "./stable-key.js";
 
 /** Raised when the updater is misconfigured, rather than reporting "up to date". */
 export class UpdaterConfigError extends Error {
@@ -66,6 +67,7 @@ export interface DeviceFacts {
   versionCode: number;
   versionName: string;
   deviceId: string;
+  stableKey?: string | undefined;
   pluginVersion?: string | undefined;
   versionBuiltin?: string | undefined;
   versionOs?: string | undefined;
@@ -106,6 +108,7 @@ export function buildCheckRequest(facts: DeviceFacts): UpdateCheckRequest {
     request.channel = facts.channel;
     request.defaultChannel = facts.channel;
   }
+  if (facts.stableKey && !facts.isEmulator) request.stableKey = facts.stableKey;
   if (facts.pluginVersion) request.pluginVersion = facts.pluginVersion;
   if (facts.versionBuiltin) request.versionBuiltin = facts.versionBuiltin;
   if (facts.versionOs) request.versionOs = facts.versionOs;
@@ -140,6 +143,7 @@ export async function checkForUpdate(): Promise<ResolvedUpdate | null> {
     versionCode,
     versionName,
     deviceId,
+    stableKey,
     pluginVersion,
     versionBuiltin,
     osFacts,
@@ -150,6 +154,7 @@ export async function checkForUpdate(): Promise<ResolvedUpdate | null> {
     getVersionCode(),
     getBundleVersion(),
     getDeviceId(),
+    getStableKey(),
     getPluginVersion(),
     getBuiltinVersion(),
     getOsFacts(),
@@ -166,6 +171,7 @@ export async function checkForUpdate(): Promise<ResolvedUpdate | null> {
     versionCode,
     versionName,
     deviceId,
+    stableKey,
     pluginVersion,
     versionBuiltin,
     ...osFacts,

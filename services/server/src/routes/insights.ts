@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { streamSSE } from "hono/streaming";
 import { requireApp, requireDeliverRole } from "../access/app-access";
 import { queryInt, readJson } from "../http/body";
+import { serializeDevice } from "../http/device-serializer";
 import { principal, type AppEnv } from "../http/context";
 import { notFound } from "../lib/errors";
 import { findAppByBundleId } from "../repositories/apps";
@@ -52,10 +53,7 @@ export function insightRoutes(): Hono<AppEnv> {
       offset: queryInt(c, "offset", 0, 0, 1_000_000),
     });
     return c.json({
-      devices: rows.map((row) => ({
-        ...row,
-        mem_used_bytes: row.mem_used_bytes === null ? null : Number(row.mem_used_bytes),
-      })),
+      devices: rows.map(serializeDevice),
       total,
     });
   });
@@ -92,7 +90,7 @@ export function insightRoutes(): Hono<AppEnv> {
       model: updated.model,
       at: deps.now().toISOString(),
     });
-    return c.json(updated);
+    return c.json(serializeDevice(updated));
   });
 
   router.delete("/devices/:id", async (c) => {

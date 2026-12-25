@@ -5,6 +5,7 @@ import { migrateToLatest } from "./db/migrator";
 import { createDeps } from "./deps";
 import { attachAssistSockets } from "./services/assist/ws-server";
 import { bootstrapAdmin } from "./services/auth-service";
+import { scheduleDeviceModels } from "./services/device-models/refresh";
 import { scheduleRetention } from "./services/retention";
 
 async function main(): Promise<void> {
@@ -21,6 +22,7 @@ async function main(): Promise<void> {
   }
   await bootstrapAdmin(deps);
   const stopRetention = scheduleRetention(deps);
+  const stopDeviceModels = scheduleDeviceModels(deps);
 
   const server = serve(
     { fetch: createApp(deps).fetch, port: config.PORT, hostname: config.HOST },
@@ -42,6 +44,7 @@ async function main(): Promise<void> {
     stopping = true;
     deps.logger.info("shutting down", { signal });
     stopRetention();
+    stopDeviceModels();
     stopAssist();
     const force = setTimeout(() => process.exit(1), 25_000);
     force.unref();

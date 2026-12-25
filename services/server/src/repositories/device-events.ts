@@ -1,6 +1,7 @@
 import { classifyUpdateEvent } from "@capuchoo/core";
 import { sql } from "kysely";
 import type { Db } from "../db/database";
+import { deviceModelName } from "./device-models";
 
 export interface NewDeviceEvent {
   appId: string;
@@ -72,7 +73,9 @@ export function listDeviceEvents(
       "devices.device_id",
       "devices.custom_id",
       "devices.device_name",
+      "devices.manufacturer",
       "devices.model",
+      deviceModelName.as("model_name"),
       "devices.attributes",
       "channels.name as channel_name",
     ])

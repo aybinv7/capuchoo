@@ -365,3 +365,5 @@ export {
   isShareDuration,
   type ShareTarget,
 } from "./share-link.js";
+
+export { deviceLabel, modelLabel, type DeviceHardware, type NamedDevice } from "./device-name.js";

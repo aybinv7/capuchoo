@@ -50,6 +50,12 @@ describe("buildCheckRequest", () => {
     expect(request.customId).toBe("qa-tablet");
   });
 
+  it("sends the key that survives a reinstall, except from an emulator", () => {
+    const stableKey = "a".repeat(64);
+    expect(buildCheckRequest({ ...FACTS, stableKey }).stableKey).toBe(stableKey);
+    expect("stableKey" in buildCheckRequest({ ...FACTS, stableKey, isEmulator: true })).toBe(false);
+  });
+
   it("omits what it could not determine, rather than sending a placeholder", () => {
     const request = buildCheckRequest(FACTS);
 

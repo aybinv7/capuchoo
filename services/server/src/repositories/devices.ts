@@ -1,10 +1,12 @@
 import { sql } from "kysely";
 import type { Db } from "../db/database";
 import type { Device, PlatformColumn } from "../db/schema";
+import { deviceModelName } from "./device-models";
 
 export interface DeviceObservation {
   appId: string;
   deviceId: string;
+  stableKey?: string | undefined;
   platform: PlatformColumn;
   customId?: string | undefined;
   isProd?: boolean | undefined;
@@ -44,6 +46,7 @@ export async function upsertDevice(
   const values = {
     app_id: observation.appId,
     device_id: observation.deviceId.slice(0, 255),
+    stable_key: observation.stableKey ?? null,
     platform: observation.platform,
     custom_id: clip(observation.customId, 255) ?? null,
     is_prod: observation.isProd ?? null,
@@ -77,6 +80,7 @@ export async function upsertDevice(
     .values(values)
     .onConflict((oc) =>
       oc.columns(["app_id", "device_id"]).doUpdateSet({
+        stable_key: keep("stable_key"),
         platform: (eb) => eb.ref("excluded.platform"),
         custom_id: keep("custom_id"),
         is_prod: keep("is_prod"),
@@ -117,6 +121,16 @@ export function findDevice(db: Db, appId: string, deviceId: string): Promise<Dev
 
 export function findDeviceById(db: Db, id: string): Promise<Device | undefined> {
   return db.selectFrom("devices").selectAll().where("id", "=", id).executeTakeFirst();
+}
+
+/** What the device's model is sold as, null when the catalogue does not name it. */
+export async function findModelName(db: Db, deviceUuid: string): Promise<string | null> {
+  const row = await db
+    .selectFrom("devices")
+    .select(deviceModelName.as("model_name"))
+    .where("id", "=", deviceUuid)
+    .executeTakeFirst();
+  return row?.model_name ?? null;
 }
 
 export interface DeviceListQuery {
@@ -161,6 +175,7 @@ export async function listDevices(db: Db, query: DeviceListQuery) {
         eb("devices.device_id", "ilike", term),
         eb("devices.custom_id", "ilike", term),
         eb("devices.model", "ilike", term),
+        eb(deviceModelName, "ilike", term),
         eb("devices.device_name", "ilike", term),
         eb(sql<string>`devices.attributes::text`, "ilike", term),
       ]),
@@ -170,7 +185,7 @@ export async function listDevices(db: Db, query: DeviceListQuery) {
     base
       .leftJoin("channels", "channels.id", "devices.channel_id")
       .selectAll("devices")
-      .select("channels.name as channel_name")
+      .select(["channels.name as channel_name", deviceModelName.as("model_name")])
       .orderBy("devices.last_seen_at", "desc")
       .limit(query.limit)
       .offset(query.offset)
@@ -184,12 +199,13 @@ export async function assignDeviceChannel(
   db: Db,
   id: string,
   channelId: string | null,
-): Promise<Device> {
+): Promise<Device & { model_name: string | null }> {
   return db
     .updateTable("devices")
     .set({ assigned_channel_id: channelId, updated_at: new Date() })
     .where("id", "=", id)
     .returningAll()
+    .returning(deviceModelName.as("model_name"))
     .executeTakeFirstOrThrow();
 }
 

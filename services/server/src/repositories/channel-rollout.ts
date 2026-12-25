@@ -1,5 +1,6 @@
 import { sql } from "kysely";
 import type { Db } from "../db/database";
+import { deviceModelName } from "./device-models";
 
 /** How many of a channel's devices run each web version, `builtin` when none was applied. */
 export function channelVersionMix(db: Db, channelId: string) {
@@ -25,7 +26,9 @@ export function devicesBehind(db: Db, channelId: string, version: string | null,
       "device_id",
       "custom_id",
       "device_name",
+      "manufacturer",
       "model",
+      deviceModelName.as("model_name"),
       "attributes",
       "version_name",
       "last_seen_at",

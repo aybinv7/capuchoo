@@ -117,8 +117,15 @@ export interface UpdateCheckRequest {
    * constant here defeats version comparison entirely.
    */
   version_name?: string;
-  /** Stable per-install identifier, used for channel overrides and stats. */
+  /** Per-install identifier, used for channel overrides and stats. A reinstall makes a new one. */
   deviceId?: string;
+  /**
+   * Lowercase SHA-256 hex that stays the same when the app is reinstalled on the same phone, so the
+   * server keeps one device instead of adding another. A hash of the bundle identifier and the
+   * platform's own id, never that id itself. Omitted when the platform offers none, and on
+   * emulators, whose images can share one.
+   */
+  stableKey?: string;
   isProd?: boolean;
   /**
    * Device facts the server stores but does not decide with. All optional: an
