@@ -1,6 +1,6 @@
 {
   "name": "@capuchoo/mobile-next",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Capuchoo on a phone, rewritten in Material 3 Expressive: every app, build, channel, session and error you are responsible for, across servers and organizations.",
   "type": "module",
