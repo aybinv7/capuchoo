@@ -148,7 +148,7 @@ Leaving the Assist page ends the session.
 The Capuchoo app ships through Capuchoo: `@capuchoo/updater` for its own updates and
 `@capuchoo/recorder` for its own sessions, so "report a problem" works inside Capuchoo itself.
 
-As built in Phase 7, waiting only on configuration:
+As built in Phase 7, and on for the dev flavour since 0.2.0:
 
 - **Off until configured.** `VITE_UPDATE_API_URL` and `VITE_UPDATE_CHANNEL` in a flavour's
   `build/<env>/.env.<env>` turn it on; with either missing, `capacitor.config.ts` switches the Capgo
@@ -162,9 +162,16 @@ As built in Phase 7, waiting only on configuration:
   and organizations' data while recordings go to one server, so the database is never recorded,
   every input is masked, and `/api/auth/*` is skipped. It loads lazily, and `notifyAppReady()` stays
   first in `main.ts`.
-- **To turn it on:** register Capuchoo's bundle id as an app on the server with a channel, set the
-  two variables for the flavour, `vp run -r build` (Capacitor loads the updater's built config
-  helper), then `cap sync`.
+- **To ship a version:** `vp run libs` (Capacitor loads the updater's built config helper) and
+  `vp run -t @capuchoo/cli#build`, then in `apps/mobile-next`
+  `node ../../packages/cli/bin/run.js deploy native -c dev -v minor --type debug --skip-assets`.
+- **The flavour files are not committed here**, unlike the other apps': they name the server, and
+  this repository is public. `capuchoo init` writes them again on another machine.
+- **A debug build is `com.ayb.capuchoo.next`**, registered on the app for the dev flavour, so it
+  lives next to `com.ayb.capuchoo` on one phone. `VITE_APP_ID` stays `com.ayb.capuchoo`: Gradle adds
+  the suffix.
+- **Staging and prod wait on a signing key** (see the swap checklist): there is no release
+  `signingConfig` yet.
 
 ## Swap checklist
 

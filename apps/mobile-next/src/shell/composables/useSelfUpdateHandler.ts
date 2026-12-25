@@ -1,9 +1,9 @@
-import { App as CapacitorApp } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { selfUpdates } from "@/app/selfUpdate.config";
 import { findAppsByBundle } from "@/domains/accounts/accounts.repository";
 import { useActiveTab } from "@/shared/composables/navigation/useActiveTab";
 import { getDatabase } from "@/shared/database";
+import { clearCookies } from "@/shared/native/cookies";
 import { useSession } from "@/shared/session/useSession";
 import { useFocusApp } from "@/shared/workspace/focusApp";
 
@@ -30,8 +30,11 @@ export function useSelfUpdateHandler(): void {
   const offered = new Set<string>();
 
   async function openOwnBuilds(): Promise<void> {
-    const { id } = await CapacitorApp.getInfo();
-    const [own] = await findAppsByBundle(getDatabase().db, id, session.accountId.value);
+    const [own] = await findAppsByBundle(
+      getDatabase().db,
+      selfUpdates.bundleId,
+      session.accountId.value,
+    );
     if (!own) {
       void snackbar.show({ message: t("selfUpdate.notListed") });
       return;
@@ -80,7 +83,8 @@ export function useSelfUpdateHandler(): void {
     });
   }
 
-  void import("@capuchoo/updater/vue")
+  void clearCookies()
+    .then(() => import("@capuchoo/updater/vue"))
     .then(async ({ useUpdater }) => {
       const updater = useUpdater();
       scope.run(() => follow(updater));
