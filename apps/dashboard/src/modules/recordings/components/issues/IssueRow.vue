@@ -10,10 +10,11 @@ import { cn } from "@/lib/utils";
 import { queryKeys } from "@/shared/api/query-keys";
 import RelativeTime from "@/shared/components/RelativeTime.vue";
 import StatusDot from "@/shared/components/StatusDot.vue";
+import { sessionDeviceTitle } from "@/shared/devices/lib/device-title";
 import { RouteName } from "@/shared/router/route-names";
 import { formatOffset } from "../../lib/activity";
 import { fetchIssueSessions } from "../../services/recordings.service";
-import type { IssueSession, RecordingIssueRow } from "../../types/recordings.types";
+import type { RecordingIssueRow } from "../../types/recordings.types";
 import StartBadge from "@/shared/components/recording/StartBadge.vue";
 import IssueFrame from "./IssueFrame.vue";
 
@@ -28,11 +29,6 @@ const sessions = useQuery({
 });
 
 const LEAD_MS = 1500;
-
-function deviceLabel(session: IssueSession): string {
-  const hardware = [session.device?.manufacturer, session.device?.model].filter(Boolean).join(" ");
-  return hardware || session.device_id;
-}
 
 const versions = computed(() =>
   props.issue.first_version === props.issue.last_version
@@ -121,7 +117,7 @@ const versions = computed(() =>
           :key="session.id"
           class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-xs"
         >
-          <span class="min-w-0 flex-1 truncate font-medium">{{ deviceLabel(session) }}</span>
+          <span class="min-w-0 flex-1 truncate font-medium">{{ sessionDeviceTitle(session) }}</span>
           <StartBadge :start="session.start" />
           <span class="font-mono text-[11px]">{{ session.version_name }}</span>
           <span v-if="session.occurrences > 1" class="text-muted-foreground tabular"

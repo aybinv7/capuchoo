@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { deviceLabel } from "@capuchoo/core";
 import L from "leaflet";
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
@@ -24,7 +25,7 @@ function line(tag: string, content: string, className?: string): HTMLElement {
 function popup(device: LocatedDevice): HTMLElement {
   const root = document.createElement("div");
   root.append(
-    line("strong", device.device_name || device.model || device.device_id),
+    line("strong", deviceLabel(device) ?? device.device_id),
     document.createElement("br"),
     line("code", device.version_name ?? "builtin"),
     document.createTextNode(` on ${device.channel_name ?? "no channel"}`),

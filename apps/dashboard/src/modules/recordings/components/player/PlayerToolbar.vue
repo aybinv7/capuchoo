@@ -25,7 +25,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import PlatformIcon from "@/shared/components/PlatformIcon.vue";
 import { RouteName } from "@/shared/router/route-names";
 import { formatOffset } from "../../lib/activity";
-import { sessionDeviceLabel } from "../../lib/recording-columns";
+import { sessionDeviceTitle } from "@/shared/devices/lib/device-title";
 import type { RecordingSession } from "../../types/recordings.types";
 import AssistButton from "./AssistButton.vue";
 import PlayerLiveControl from "./PlayerLiveControl.vue";
@@ -54,9 +54,9 @@ const emit = defineEmits<{ remove: []; copyLink: []; copyReport: []; exportTest:
           :to="{ name: RouteName.device, params: { deviceId: props.session.device_uuid } }"
           class="decoration-muted-foreground/50 underline-offset-4 hover:underline"
           title="Open the device"
-          >{{ sessionDeviceLabel(props.session) }}</RouterLink
+          >{{ sessionDeviceTitle(props.session) }}</RouterLink
         >
-        <template v-else>{{ sessionDeviceLabel(props.session) }}</template>
+        <template v-else>{{ sessionDeviceTitle(props.session) }}</template>
       </h1>
     </div>
 
@@ -89,7 +89,7 @@ const emit = defineEmits<{ remove: []; copyLink: []; copyReport: []; exportTest:
       <AssistButton
         v-if="props.session.device_uuid"
         :device-id="props.session.device_uuid"
-        :device-name="sessionDeviceLabel(props.session)"
+        :device-name="sessionDeviceTitle(props.session)"
       />
       <PlayerLiveControl :app-id="props.appId" :session="props.session" />
       <DropdownMenu>

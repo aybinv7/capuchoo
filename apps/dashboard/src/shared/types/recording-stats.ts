@@ -61,6 +61,7 @@ export interface SessionSummary {
   start: string;
   note: string | null;
   device: { model?: string | null; manufacturer?: string | null } | null;
+  model_name?: string | null;
   started_at: string;
   duration_ms: number;
   size_bytes: number;

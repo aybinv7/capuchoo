@@ -1,15 +1,20 @@
-/** The fields a device is named by; any of them may be missing on a partial row. */
-export interface NamedDevice {
-  device_name?: string | null;
-  manufacturer?: string | null;
-  model?: string | null;
+import { deviceLabel, modelLabel, type NamedDevice } from "@capuchoo/core";
+
+export type { NamedDevice };
+
+/** The name a device goes by: its own name, else its hardware, else `Unknown device`. */
+export function deviceTitle(device: NamedDevice): string {
+  return deviceLabel(device) ?? "Unknown device";
 }
 
-/** The name a device goes by: its own name, else maker and model, else `Unknown device`. */
-export function deviceTitle(device: NamedDevice): string {
-  return (
-    device.device_name ||
-    [device.manufacturer, device.model].filter(Boolean).join(" ") ||
-    "Unknown device"
-  );
+/** A recorded session, or a row like it, with the phone the recorder described. */
+export interface RecordedOn {
+  device_id: string;
+  model_name?: string | null | undefined;
+  device: { model?: string | null; manufacturer?: string | null } | null;
+}
+
+/** The hardware a session was recorded on, else the id the device reported. */
+export function sessionDeviceTitle(session: RecordedOn): string {
+  return modelLabel({ ...session.device, model_name: session.model_name }) ?? session.device_id;
 }

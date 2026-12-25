@@ -23,6 +23,8 @@ export interface Device {
   device_name: string | null;
   manufacturer: string | null;
   model: string | null;
+  /** What the model is sold as; null when the server does not know the code. */
+  model_name: string | null;
   mem_used_bytes: number | null;
   latitude: number | null;
   longitude: number | null;
@@ -96,7 +98,9 @@ export interface DeviceRef {
   id: string;
   custom_id: string | null;
   device_name: string | null;
+  manufacturer: string | null;
   model: string | null;
+  model_name: string | null;
   attributes: DeviceAttributes | null;
 }
 

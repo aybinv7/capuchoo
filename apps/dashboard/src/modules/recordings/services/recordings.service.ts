@@ -1,7 +1,9 @@
-import type {
-  RecordingPolicyPatch,
-  RecordingRuleScope,
-  ResolvedRecordingPolicy,
+import {
+  deviceLabel,
+  type NamedDevice,
+  type RecordingPolicyPatch,
+  type RecordingRuleScope,
+  type ResolvedRecordingPolicy,
 } from "@capuchoo/core";
 import { ApiError } from "@/shared/api/errors";
 import { http, requestText } from "@/shared/api/http";
@@ -144,13 +146,15 @@ export interface DeviceOption {
   detail: string;
 }
 
+type DeviceRow = NamedDevice & Record<string, unknown>;
+
 /** Devices matching a search, for choosing one to give its own rule. */
 export async function searchDevices(
   appId: string,
   search: string,
   signal?: AbortSignal,
 ): Promise<DeviceOption[]> {
-  const page = await http.get<{ devices?: Array<Record<string, unknown>> }>(
+  const page = await http.get<{ devices?: DeviceRow[] }>(
     `/apps/${encodeURIComponent(appId)}/devices`,
     { search: search.trim(), limit: 20 },
     signal,
@@ -158,8 +162,7 @@ export async function searchDevices(
   return (page?.devices ?? []).flatMap((device) => {
     if (typeof device.id !== "string") return [];
     const name =
-      [device.manufacturer, device.model].filter((part) => typeof part === "string").join(" ") ||
-      (typeof device.device_id === "string" ? device.device_id : device.id);
+      deviceLabel(device) ?? (typeof device.device_id === "string" ? device.device_id : device.id);
     return [
       {
         id: device.id,
@@ -170,17 +173,17 @@ export async function searchDevices(
   });
 }
 
-/** A device's name for a rule list: its custom id, else its hardware. */
+/** A device's name for a rule list: its custom id, else its own name, else its hardware. */
 export async function fetchDeviceLabel(deviceId: string, signal?: AbortSignal): Promise<string> {
-  const device = await http.get<Record<string, unknown>>(
+  const device = await http.get<DeviceRow>(
     `/devices/${encodeURIComponent(deviceId)}`,
     undefined,
     signal,
   );
   if (typeof device?.custom_id === "string" && device.custom_id) return device.custom_id;
-  const hardware = [device?.manufacturer, device?.model].filter((part) => typeof part === "string");
   return (
-    hardware.join(" ") || (typeof device?.device_id === "string" ? device.device_id : deviceId)
+    deviceLabel(device ?? {}) ??
+    (typeof device?.device_id === "string" ? device.device_id : deviceId)
   );
 }
 

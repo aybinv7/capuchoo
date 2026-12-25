@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { RouterLink } from "vue-router";
 import { RouteName } from "@/shared/router/route-names";
 import type { DeviceRef } from "../types/devices.types";
+import { deviceTitle } from "@/shared/devices/lib/device-title";
 import AttributeChips from "@/shared/devices/components/AttributeChips.vue";
 
 const props = defineProps<{ device: DeviceRef | null }>();
@@ -10,12 +11,12 @@ const props = defineProps<{ device: DeviceRef | null }>();
 const title = computed(() => {
   const device = props.device;
   if (!device) return "Removed device";
-  return device.custom_id ?? device.device_name ?? device.model ?? "Unknown device";
+  return device.custom_id ?? deviceTitle(device);
 });
 const secondary = computed(() => {
   const device = props.device;
   if (!device?.custom_id) return null;
-  return device.device_name ?? device.model;
+  return deviceTitle(device);
 });
 </script>
 

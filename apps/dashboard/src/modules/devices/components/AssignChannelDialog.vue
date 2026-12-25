@@ -5,6 +5,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import ConfirmDialog from "@/shared/components/ConfirmDialog.vue";
 import EnvBadge from "@/shared/components/EnvBadge.vue";
 import { useAppPermissions } from "@/shared/composables/useAppPermissions";
+import { deviceTitle } from "@/shared/devices/lib/device-title";
 import { orderChannels } from "@/shared/lib/channels";
 import type { Channel } from "@/shared/types/release";
 import type { useDeviceMutations } from "../composables/useDeviceMutations";
@@ -63,7 +64,7 @@ function confirm() {
   >
     <div class="bg-surface rounded-lg border px-4 py-3 text-sm">
       <div class="font-medium">
-        {{ props.device?.model ?? props.device?.device_name ?? "Device" }}
+        {{ props.device ? deviceTitle(props.device) : "Device" }}
       </div>
       <div class="text-muted-foreground font-mono text-xs">{{ props.device?.device_id }}</div>
       <div class="text-muted-foreground mt-1 text-xs">

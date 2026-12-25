@@ -37,6 +37,8 @@ export interface RecordingSession {
   mode: string;
   note: string | null;
   device: RecordingDeviceFacts | null;
+  /** What the model is sold as; null when the server does not know the code. */
+  model_name: string | null;
   recorder: string | null;
   started_at: string;
   ended_at: string;
@@ -90,6 +92,7 @@ export interface RecorderCheckIn {
   device_uuid: string | null;
   custom_id: string | null;
   model: string | null;
+  model_name: string | null;
   manufacturer: string | null;
   platform: string;
   version_name: string;
@@ -122,6 +125,8 @@ export interface IssueSession {
   id: string;
   device_id: string;
   device: RecordingDeviceFacts | null;
+  /** What the model is sold as; null when the server does not know the code. */
+  model_name: string | null;
   platform: string;
   version_name: string;
   start: string;

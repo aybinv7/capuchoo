@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { modelLabel } from "@capuchoo/core";
 import { computed } from "vue";
 import RelativeTime from "@/shared/components/RelativeTime.vue";
 import { platformLabel } from "../lib/device-hero";
@@ -8,7 +9,7 @@ import CopyableId from "./CopyableId.vue";
 const props = defineProps<{ device: Device; title: string }>();
 
 const hardware = computed(() => {
-  const text = [props.device.manufacturer, props.device.model].filter(Boolean).join(" ");
+  const text = modelLabel(props.device);
   return text && text !== props.title ? text : null;
 });
 const system = computed(() =>

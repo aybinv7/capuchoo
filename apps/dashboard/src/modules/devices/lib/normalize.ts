@@ -108,7 +108,9 @@ function deviceRefOf(value: unknown): DeviceRef | null {
     id,
     custom_id: text(value.custom_id),
     device_name: text(value.device_name),
+    manufacturer: text(value.manufacturer),
     model: text(value.model),
+    model_name: text(value.model_name),
     attributes: normalizeAttributes(value.attributes),
   };
 }

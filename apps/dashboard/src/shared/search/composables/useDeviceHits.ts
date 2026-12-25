@@ -1,3 +1,4 @@
+import { deviceLabel } from "@capuchoo/core";
 import { keepPreviousData, useQuery } from "@tanstack/vue-query";
 import { refDebounced } from "@vueuse/core";
 import { MonitorSmartphone } from "@lucide/vue";
@@ -9,11 +10,7 @@ import type { SearchItem } from "../types";
 
 const MIN_TERM = 2;
 
-const titleOf = (device: DeviceHit) =>
-  device.device_name ||
-  [device.manufacturer, device.model].filter(Boolean).join(" ") ||
-  device.custom_id ||
-  device.device_id;
+const titleOf = (device: DeviceHit) => deviceLabel(device) ?? device.custom_id ?? device.device_id;
 
 /**
  * Devices matching the term, asked of the server because the fleet is never loaded whole. The term

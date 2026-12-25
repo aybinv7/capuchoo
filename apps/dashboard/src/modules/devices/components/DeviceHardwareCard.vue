@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { modelLabel } from "@capuchoo/core";
 import { Cpu } from "@lucide/vue";
 import { computed } from "vue";
 import { formatBytes } from "@/shared/lib/format";
@@ -8,7 +9,8 @@ const props = defineProps<{ device: Device }>();
 
 const rows = computed(() => [
   { label: "Manufacturer", value: props.device.manufacturer ?? "—" },
-  { label: "Model", value: props.device.model ?? "—" },
+  { label: "Model", value: modelLabel(props.device) ?? "—" },
+  { label: "Model code", value: props.device.model ?? "—" },
   {
     label: "System",
     value: `${props.device.platform}${props.device.version_os ? ` ${props.device.version_os}` : ""}`,

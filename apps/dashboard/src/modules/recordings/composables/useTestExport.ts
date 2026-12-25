@@ -1,7 +1,7 @@
 import { refDebounced, useStorage } from "@vueuse/core";
 import { computed, ref, type Ref } from "vue";
 import { formatDateTime } from "@/shared/lib/format";
-import { sessionDeviceLabel } from "../lib/recording-columns";
+import { sessionDeviceTitle } from "@/shared/devices/lib/device-title";
 import { FORMATS, isExportFormat, type ExportFormat } from "../lib/test-export/formats";
 import { buildExportPlan } from "../lib/test-export/plan";
 import type { Lanes, RecordingSession } from "../types/recordings.types";
@@ -68,7 +68,7 @@ export function useTestExport(input: {
       lanes: input.lanes.value,
       from: input.bounds.value.start + settled.value[0],
       to: input.bounds.value.start + settled.value[1],
-      title: `${sessionDeviceLabel(session)} · ${session.version_name} · ${formatDateTime(session.started_at)}`,
+      title: `${sessionDeviceTitle(session)} · ${session.version_name} · ${formatDateTime(session.started_at)}`,
       viewport: shape ? { width: shape.width, height: shape.height, dpr: screen?.dpr ?? 1 } : null,
       platform: session.platform,
       stubs: info.value.stubs && stubs.value,

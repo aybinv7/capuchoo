@@ -10,6 +10,7 @@ export interface DeviceHit {
   device_name: string | null;
   manufacturer: string | null;
   model: string | null;
+  model_name?: string | null;
   platform: string;
   version_name: string | null;
   channel_name: string | null;

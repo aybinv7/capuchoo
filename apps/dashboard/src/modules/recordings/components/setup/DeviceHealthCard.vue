@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { modelLabel } from "@capuchoo/core";
 import { ArrowUpRight } from "@lucide/vue";
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
@@ -16,9 +17,7 @@ const checks = computed(() => (props.device.health ? healthChecks(props.device.h
 const tone = computed(() => (props.device.online ? overallTone(checks.value) : "muted"));
 const label = computed(
   () =>
-    props.device.custom_id ??
-    ([props.device.manufacturer, props.device.model].filter(Boolean).join(" ") ||
-      `${props.device.device_id.slice(0, 8)}…`),
+    props.device.custom_id ?? modelLabel(props.device) ?? `${props.device.device_id.slice(0, 8)}…`,
 );
 </script>
 

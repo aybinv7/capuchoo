@@ -96,7 +96,9 @@ describe("events", () => {
       id: "d",
       custom_id: "C-1",
       device_name: null,
+      manufacturer: null,
       model: null,
+      model_name: null,
       attributes: { rep: "A" },
     });
     expect(normalizeActivityEvent({ ...base, device: null })?.device).toBeNull();

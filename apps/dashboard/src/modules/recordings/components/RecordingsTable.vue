@@ -9,7 +9,8 @@ import VersionTag from "@/shared/components/VersionTag.vue";
 import { formatBytes, formatDateTime } from "@/shared/lib/format";
 import { RouteName } from "@/shared/router/route-names";
 import { formatOffset } from "../lib/activity";
-import { RECORDING_COLUMNS, sessionDeviceLabel } from "../lib/recording-columns";
+import { sessionDeviceTitle } from "@/shared/devices/lib/device-title";
+import { RECORDING_COLUMNS } from "../lib/recording-columns";
 import type { RecordingSession } from "../types/recordings.types";
 import StartBadge from "@/shared/components/recording/StartBadge.vue";
 
@@ -68,7 +69,7 @@ const emit = defineEmits<{ open: [session: RecordingSession]; loadMore: []; refr
       <div class="flex min-w-0 items-center gap-2">
         <PlatformIcon :platform="row.platform" class="text-muted-foreground size-4 shrink-0" />
         <div class="min-w-0">
-          <div class="truncate text-sm">{{ sessionDeviceLabel(row) }}</div>
+          <div class="truncate text-sm">{{ sessionDeviceTitle(row) }}</div>
           <div class="text-muted-foreground truncate font-mono text-[11px]" :title="row.device_id">
             {{ row.device_id }}
           </div>

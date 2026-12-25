@@ -25,7 +25,15 @@ export function activityEvent(
   return {
     ...deviceEvent(overrides),
     device: deviceId
-      ? { id: deviceId, custom_id: null, device_name: null, model: null, attributes: null }
+      ? {
+          id: deviceId,
+          custom_id: null,
+          device_name: null,
+          manufacturer: null,
+          model: null,
+          model_name: null,
+          attributes: null,
+        }
       : null,
   };
 }

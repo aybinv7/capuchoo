@@ -1,12 +1,8 @@
 import type { AnyColumnDef } from "@/shared/components/data-table";
+import { sessionDeviceTitle } from "@/shared/devices/lib/device-title";
 import { formatOffset } from "./activity";
 import { startStyle } from "@/shared/recording/start";
 import type { RecordingSession } from "../types/recordings.types";
-
-export function sessionDeviceLabel(session: RecordingSession): string {
-  const hardware = [session.device?.manufacturer, session.device?.model].filter(Boolean).join(" ");
-  return hardware || session.device_id;
-}
 
 export const RECORDING_COLUMNS: AnyColumnDef<RecordingSession>[] = [
   {
@@ -17,7 +13,7 @@ export const RECORDING_COLUMNS: AnyColumnDef<RecordingSession>[] = [
   },
   {
     id: "device",
-    accessorFn: sessionDeviceLabel,
+    accessorFn: sessionDeviceTitle,
     size: 230,
     meta: { title: "Device" },
   },

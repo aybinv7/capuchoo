@@ -48,7 +48,14 @@ const visible = computed(() => {
   const needle = search.value.trim().toLowerCase();
   if (!needle) return sessions.value;
   return sessions.value.filter((session) =>
-    [session.device_id, session.note, session.version_name, session.device?.model, session.channel]
+    [
+      session.device_id,
+      session.note,
+      session.version_name,
+      session.device?.model,
+      session.model_name,
+      session.channel,
+    ]
       .filter(Boolean)
       .some((value) => String(value).toLowerCase().includes(needle)),
   );

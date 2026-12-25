@@ -1,6 +1,6 @@
 import { formatOffset } from "./activity";
 import type { Issue } from "./issues";
-import { sessionDeviceLabel } from "./recording-columns";
+import { sessionDeviceTitle } from "@/shared/devices/lib/device-title";
 import { startStyle } from "@/shared/recording/start";
 import type { RecordingSession } from "../types/recordings.types";
 
@@ -23,9 +23,9 @@ export function bugReport(input: {
 }): string {
   const { session } = input;
   const lines = [
-    `### ${startStyle(session.start).label} - ${sessionDeviceLabel(session)}`,
+    `### ${startStyle(session.start).label} - ${sessionDeviceTitle(session)}`,
     "",
-    `- **Device:** ${sessionDeviceLabel(session)} (${session.device_id})`,
+    `- **Device:** ${sessionDeviceTitle(session)} (${session.device_id})`,
     `- **Bundle:** ${session.version_name}${session.version_code ? ` / native ${session.version_code}` : ""}`,
     `- **Channel:** ${session.channel ?? "unknown"}`,
     `- **When:** ${new Date(session.started_at).toLocaleString()} · ${formatOffset(session.duration_ms)} recorded`,

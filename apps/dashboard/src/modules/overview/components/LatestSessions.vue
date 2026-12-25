@@ -5,16 +5,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import RelativeTime from "@/shared/components/RelativeTime.vue";
 import StatusDot from "@/shared/components/StatusDot.vue";
 import StartBadge from "@/shared/components/recording/StartBadge.vue";
+import { sessionDeviceTitle } from "@/shared/devices/lib/device-title";
 import { formatSpan } from "@/shared/lib/format";
 import { RouteName } from "@/shared/router/route-names";
 import type { SessionSummary } from "@/shared/types/recording-stats";
 
 const props = defineProps<{ sessions: readonly SessionSummary[]; loading?: boolean }>();
-
-function deviceLabel(session: SessionSummary): string {
-  const hardware = [session.device?.manufacturer, session.device?.model].filter(Boolean).join(" ");
-  return hardware || session.device_id;
-}
 </script>
 
 <template>
@@ -38,10 +34,10 @@ function deviceLabel(session: SessionSummary): string {
         <span class="min-w-0">
           <span class="flex min-w-0 items-center gap-2 text-sm">
             <StatusDot v-if="session.live" tone="danger" pulse />
-            <span class="truncate">{{ session.note ?? deviceLabel(session) }}</span>
+            <span class="truncate">{{ session.note ?? sessionDeviceTitle(session) }}</span>
           </span>
           <span class="text-muted-foreground block truncate text-[11px]">
-            <template v-if="session.note">{{ deviceLabel(session) }} · </template>
+            <template v-if="session.note">{{ sessionDeviceTitle(session) }} · </template>
             <span class="font-mono">{{ session.version_name }}</span>
             <template v-if="session.channel"> · {{ session.channel }}</template>
           </span>

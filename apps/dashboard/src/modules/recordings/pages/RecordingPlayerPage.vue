@@ -37,7 +37,7 @@ import { useStageLayout } from "../composables/useStageLayout";
 import { bugReport, linkAt } from "../lib/bug-report";
 import { adjacentIssue, issuesOf } from "../lib/issues";
 import { rageTaps, recentTaps, tapsOf } from "../lib/taps";
-import { sessionDeviceLabel } from "../lib/recording-columns";
+import { sessionDeviceTitle } from "@/shared/devices/lib/device-title";
 import { buildTimeline, sessionBounds, timelineMarkers } from "../lib/timeline";
 import { trackMarks } from "../lib/track-marks";
 import { startWatch } from "../services/assist.service";
@@ -59,7 +59,7 @@ const session = computed(() => detail.data.value?.session ?? null);
 const segments = computed(() => detail.data.value?.segments);
 const assets = computed(() => detail.data.value?.assets);
 const missing = computed(() => isApiError(detail.error.value) && detail.error.value.status === 404);
-useBreadcrumbLabel(computed(() => (session.value ? sessionDeviceLabel(session.value) : null)));
+useBreadcrumbLabel(computed(() => (session.value ? sessionDeviceTitle(session.value) : null)));
 
 const stageView = useTemplateRef<InstanceType<typeof ReplayStage>>("stageView");
 const player = useReplayer({

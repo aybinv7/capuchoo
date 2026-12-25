@@ -24,7 +24,9 @@ export interface BehindDevice {
   device_id: string;
   custom_id: string | null;
   device_name: string | null;
+  manufacturer: string | null;
   model: string | null;
+  model_name: string | null;
   /** Not in the contract yet; drawn as an unknown platform when absent. */
   platform: string | null;
   attributes: DeviceAttributes | null;
