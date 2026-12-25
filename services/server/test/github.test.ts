@@ -255,6 +255,97 @@ describe("GitHub webhook", () => {
     expect(statuses.at(-1)).toBe("running");
   });
 
+  describe("a workflow two apps share", () => {
+    async function twoApps() {
+      const { owner, app, org, installation } = await linkedApp(ctx);
+      const other = await (
+        await ctx.request("/api/apps", {
+          method: "POST",
+          token: owner.token,
+          json: {
+            name: "Other",
+            app_id: "com.acme.other",
+            platform: "android",
+            organization_id: org.id,
+          },
+        })
+      ).json();
+      const linked = await ctx.request(`/api/apps/${other.id}/ci/github`, {
+        method: "PUT",
+        token: owner.token,
+        json: { installation: installation.id, repository_id: REPO_ID },
+      });
+      expect(linked.status).toBe(200);
+
+      const runs = async (appId: string) =>
+        (
+          await (
+            await ctx.request(`/api/apps/${appId}/builds?scope=top`, { token: owner.token })
+          ).json()
+        ).map((build: { external_id: string; status: string }) => [
+          build.external_id,
+          build.status,
+        ]);
+      const report = (overrides: Record<string, unknown>) =>
+        ctx.request(
+          "/api/integrations/github/webhook",
+          githubDelivery("workflow_run", runPayload(overrides)),
+        );
+      const deploy = (appId: string, runId: string) =>
+        ctx.request(`/api/apps/${appId}/builds`, {
+          method: "POST",
+          token: owner.token,
+          json: {
+            kind: "ota",
+            version: "1.0.1",
+            source: "github",
+            ci: { provider: "github", run_id: runId, run_attempt: 1, job: "publish-ota" },
+          },
+        });
+      return { app, other, runs, report, deploy };
+    }
+
+    it("shows a run on both until one of them has been deployed", async () => {
+      const { app, other, runs, report } = await twoApps();
+      await report({ id: 600 });
+      expect(await runs(app.id)).toEqual([["600", "queued"]]);
+      expect(await runs(other.id)).toEqual([["600", "queued"]]);
+    });
+
+    it("shows the next run, as it starts, on the app the last one deployed", async () => {
+      const { app, other, runs, report, deploy } = await twoApps();
+      await deploy(app.id, "601");
+      await deploy(other.id, "602");
+      await report({ id: 603 });
+      expect(await runs(other.id)).toEqual([
+        ["603", "queued"],
+        ["602", "running"],
+      ]);
+      expect(await runs(app.id)).toEqual([["601", "running"]]);
+
+      await report({ id: 603, status: "completed", conclusion: "failure" });
+      expect((await runs(other.id))[0]).toEqual(["603", "failed"]);
+    });
+
+    it("keeps a run with the app it is known to be for, whichever was deployed last", async () => {
+      const { app, other, runs, report, deploy } = await twoApps();
+      await deploy(app.id, "604");
+      await deploy(other.id, "605");
+      await report({ id: 604, status: "completed", conclusion: "success" });
+      expect(await runs(app.id)).toEqual([["604", "succeeded"]]);
+      expect(await runs(other.id)).toEqual([["605", "running"]]);
+    });
+
+    it("shows a run on every app the last one deployed", async () => {
+      const { app, other, runs, report, deploy } = await twoApps();
+      await deploy(app.id, "606");
+      await deploy(other.id, "606");
+      await report({ id: 607 });
+      expect((await runs(app.id))[0]).toEqual(["607", "queued"]);
+      expect((await runs(other.id))[0]).toEqual(["607", "queued"]);
+    });
+  });
+
   it("adopts a run when its job arrives first, only if it is the linked workflow", async () => {
     const { owner, app } = await linkedApp(ctx);
     github.on(`GET /repos/${REPO}/actions/runs/555`, {

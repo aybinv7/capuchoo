@@ -67,8 +67,12 @@ so the run's id is known before GitHub starts it and the dashboard shows the run
 started any other way (push, tag, pull request) arrives through `workflow_run`.
 
 A repository can serve several apps. A run is attributed to every app linked to the repository
-**and** the workflow path. When more than one app shares the same workflow, only runs started from
-the dashboard (known by id) and runs a CLI deploy reports into are attributed.
+**and** the workflow path. When more than one app shares the same workflow, a run goes to the apps
+already known to have it (started from Capuchoo, or a CLI deploy reported into it), otherwise to the
+apps that workflow last deployed, otherwise to all of them - so it shows from the moment it starts,
+and a run that fails before deploying shows at all. When a run then deploys another app it is listed
+there too, and stays listed under the first. An app that has moved to a new identifier is best
+unlinked from the repository.
 
 ### Missed webhooks
 

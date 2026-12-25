@@ -18,6 +18,7 @@ import {
 import { publishBuild } from "../services/build-feed";
 import { asInstallation, requireGithubApp } from "./client";
 import { recordJob, recordRun, schedulePlan } from "./run-ingest";
+import { runOwners } from "./run-owners";
 import { asDate, asRecord, asText, mapWorkflowJob, mapWorkflowRun } from "./run-mapper";
 
 export interface GithubDelivery {
@@ -89,12 +90,9 @@ async function onWorkflowRun(deps: Deps, payload: Record<string, unknown>): Prom
   if (!run || linked.length === 0) return { handled: false };
   const forWorkflow = linked.filter((target) => target.workflowPath === run.path);
   if (forWorkflow.length === 0) return { handled: false };
-  const shared = forWorkflow.length > 1;
   let apps = 0;
-  for (const target of forWorkflow) {
-    const appId = target.integration.app_id;
-    if (shared && !(await findRunByExternalId(deps.db, appId, "github", run.runId))) continue;
-    const build = await recordRun(deps, appId, run);
+  for (const target of await runOwners(deps, forWorkflow, run.runId)) {
+    const build = await recordRun(deps, target.integration.app_id, run);
     schedulePlan(deps, build, target, run.path, run.headSha);
     apps += 1;
   }
