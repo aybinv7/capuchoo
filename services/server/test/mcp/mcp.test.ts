@@ -180,8 +180,33 @@ describe("the MCP endpoint", () => {
       "rollback_channel",
       "pause_channel",
       "resume_channel",
+      "app_configuration",
+      "update_app",
+      "add_identifier",
+      "remove_identifier",
+      "create_channel",
+      "update_channel",
+      "delete_channel",
+      "list_refs",
+      "start_pipeline",
+      "cancel_pipeline",
+      "rerun_pipeline",
+      "job_log",
+      "edit_release",
+      "delete_release",
+      "assign_device",
+      "remove_device",
+      "list_share_links",
+      "create_share_link",
+      "turn_off_share_link",
+      "list_recording_rules",
+      "delete_recording_rule",
+      "delete_session",
     ];
     expect(expected.filter((name) => !tools.has(name))).toEqual([]);
+    const deletes = [...tools].filter(([name]) => /^(delete|remove)_/.test(name));
+    for (const [name, { annotations }] of deletes)
+      expect({ name, readOnly: annotations?.readOnlyHint }).toEqual({ name, readOnly: false });
     expect(tools.get("session_timeline")!.annotations?.readOnlyHint).toBe(true);
     expect(tools.get("deliver_release")!.annotations?.destructiveHint).toBe(true);
 

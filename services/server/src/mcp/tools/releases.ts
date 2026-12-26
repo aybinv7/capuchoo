@@ -11,6 +11,7 @@ import { appAccess, guarded, iso, type ToolContext } from "../context";
 
 const READ = { readOnlyHint: true, openWorldHint: false } as const;
 const LOG_LINES = 40;
+const NOTES = 200;
 const FAILED_JOBS = 3;
 
 type Kind = "ota" | "native" | "both";
@@ -56,6 +57,8 @@ export function registerReleaseTools(server: McpServer, ctx: ToolContext) {
             flavour: bundle.flavour,
             platform: bundle.platform,
             min_native_code: bundle.min_native_version,
+            required: bundle.required,
+            notes: bundle.release_notes?.slice(0, NOTES) ?? null,
             uploaded_at: iso(bundle.created_at),
             uploaded_by: bundle.uploaded_by_email ?? null,
             served_by: servedBy(bundle.id),
@@ -66,6 +69,8 @@ export function registerReleaseTools(server: McpServer, ctx: ToolContext) {
             version_code: native.version_code,
             flavour: native.flavour,
             platform: native.platform,
+            required: native.required,
+            notes: native.release_notes?.slice(0, NOTES) ?? null,
             uploaded_at: iso(native.created_at),
             uploaded_by: native.uploaded_by_email ?? null,
             served_by: servedBy(native.id),

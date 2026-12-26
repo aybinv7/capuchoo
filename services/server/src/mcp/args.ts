@@ -39,6 +39,13 @@ export const reasonArg = z
   .max(500)
   .describe("Why, in a sentence. It is shown in the channel's history and the audit log.");
 
+export const whyArg = z
+  .string()
+  .min(3)
+  .max(500)
+  .optional()
+  .describe("Why, in a sentence, for the audit log.");
+
 export const confirmationArg = z
   .string()
   .max(400)

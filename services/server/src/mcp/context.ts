@@ -8,12 +8,15 @@ import { isUuid } from "../repositories/apps";
 import { writeAudit } from "../repositories/audit";
 import { findChannel, findChannelByName } from "../repositories/channels";
 import { findDevice, findDeviceById } from "../repositories/devices";
+import type { ChangeActor } from "../services/change-actor";
 
 /** Who is calling, through which key and from where: what every tool works on behalf of. */
 export interface ToolContext {
   deps: Deps;
   principal: Principal;
   ip: string | null;
+  /** This server's public address, for the links an answer hands out. */
+  origin: string;
 }
 
 export interface ToolResult {
@@ -114,6 +117,14 @@ export function audit(
     ip: ctx.ip,
   });
 }
+
+/** The caller as whoever makes a change; the audit log says why, and that it came through MCP. */
+export const actorOf = (ctx: ToolContext, access: AppAccess, reason?: string): ChangeActor => ({
+  access,
+  principal: ctx.principal,
+  ip: ctx.ip,
+  auditDetails: { ...(reason === undefined ? {} : { reason }), via: "mcp" },
+});
 
 export const iso = (value: Date | string | null | undefined) =>
   value ? new Date(value).toISOString() : null;

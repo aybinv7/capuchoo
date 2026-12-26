@@ -5,9 +5,9 @@ import { channelHistory } from "../../repositories/channels";
 import { channelHealth } from "../../repositories/device-events";
 import { channelRollout } from "../../services/channel-rollout";
 import { channelArg, optionalApp } from "../args";
+import { READ } from "../annotations";
 import { guarded, iso, resolveChannel, type ToolContext } from "../context";
-
-const READ = { readOnlyHint: true, openWorldHint: false } as const;
+import { describeChannel } from "../describe";
 
 export function registerChannelTools(server: McpServer, ctx: ToolContext) {
   server.registerTool(
@@ -15,7 +15,7 @@ export function registerChannelTools(server: McpServer, ctx: ToolContext) {
     {
       title: "Channel details",
       description:
-        "One channel: the web bundle and native build it serves, whether it is paused, how far its devices have moved to the current release (version mix, devices behind), installs and failures, and its recent history with who moved it and why.",
+        "One channel: the web bundle and native build it serves, whether it is paused, its switches (who it serves), how far its devices have moved to the current release (version mix, devices behind), installs and failures, and its recent history with who moved it and why.",
       inputSchema: {
         app: optionalApp,
         channel: channelArg,
@@ -41,14 +41,7 @@ export function registerChannelTools(server: McpServer, ctx: ToolContext) {
           args.history > 0 ? channelHistory(ctx.deps.db, channel.id, args.history) : [],
         ]);
         return {
-          channel: {
-            id: channel.id,
-            name: channel.name,
-            environment: channel.environment,
-            kind: channel.kind,
-            paused: channel.paused,
-            allow_downgrade: channel.allow_downgrade,
-          },
+          channel: describeChannel(channel),
           serving: {
             ota: bundle
               ? {

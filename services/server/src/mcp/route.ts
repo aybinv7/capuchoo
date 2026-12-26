@@ -1,7 +1,7 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { Hono, type Context } from "hono";
 import type { AppEnv } from "../http/context";
-import { readText } from "../http/body";
+import { baseUrl, readText } from "../http/body";
 import { RateLimiter } from "../lib/rate-limit";
 import { createMcpServer } from "./server";
 
@@ -68,7 +68,12 @@ export function mcpRoutes() {
       return refuse(c, 400, -32_700, "The body is not JSON, or it is too large.");
     }
 
-    const server = createMcpServer({ deps: c.get("deps"), principal: who, ip: c.get("clientIp") });
+    const server = createMcpServer({
+      deps: c.get("deps"),
+      principal: who,
+      ip: c.get("clientIp"),
+      origin: baseUrl(c),
+    });
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,

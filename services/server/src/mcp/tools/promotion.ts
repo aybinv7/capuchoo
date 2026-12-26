@@ -73,7 +73,7 @@ export function registerPromotionTools(server: McpServer, ctx: ToolContext) {
     "promote_release",
     {
       title: "Promote a release to the next channel",
-      description: `Points the next channel (dev to staging to prod, skipping what the app does not have) at what a channel serves now: its web bundle, its native build, or whichever of the two differs. Nothing is rebuilt. Works for an app that builds once for every channel; one that builds per channel is refused with \`flavour-mismatch\`, and its admin turns the setting on in the dashboard. ${CONFIRM_HOW}`,
+      description: `Points the next channel (dev to staging to prod, skipping what the app does not have) at what a channel serves now: its web bundle, its native build, or whichever of the two differs. Nothing is rebuilt. Works for an app that builds once for every channel; one that builds per channel is refused with \`flavour-mismatch\`, and its admin turns the setting on with update_app. ${CONFIRM_HOW}`,
       inputSchema: {
         app: optionalApp,
         from: z
