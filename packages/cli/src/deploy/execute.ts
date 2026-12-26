@@ -55,7 +55,7 @@ import {
   uploadIcon,
   type IconPlan,
 } from "./app-icon-sync.js";
-import { restoreVersionFiles, snapshotVersionFiles } from "./version-guard.js";
+import { describeRestored, restoreProject, snapshotProject } from "./project-snapshot.js";
 import { runnable } from "../cli/invocation.js";
 
 /** A cancelled CI job is killed a few seconds after it is told to stop. */
@@ -95,7 +95,7 @@ export const commonDeployFlags = {
   }),
   "skip-assets": Flags.boolean({
     default: false,
-    description: "Do not regenerate launcher icons",
+    description: "Do not regenerate launcher icons, which only a native build does",
   }),
   "skip-build": Flags.boolean({
     default: false,
@@ -103,7 +103,7 @@ export const commonDeployFlags = {
   }),
   "dry-run": Flags.boolean({
     default: false,
-    description: "Build and package, but upload nothing",
+    description: "Build and package, upload nothing, and leave the project's files as they were",
   }),
   json: Flags.boolean({
     default: false,
@@ -589,11 +589,23 @@ export async function executeDeploy(options: DeployCommandOptions): Promise<void
 
   // Read before anything is written, so a deploy that does not publish can put
   // the working tree back exactly as it was.
-  const versionFiles = snapshotVersionFiles(appDir, project.versionCodeFile, project.androidDir);
+  const snapshot = snapshotProject({
+    appDir,
+    versionCodeFile: project.versionCodeFile,
+    androidDir: project.androidDir,
+    iosDir: project.iosDir,
+  });
+  const putBack = () => {
+    const restored = restoreProject(snapshot);
+    if (restored.length > 0)
+      process.stderr.write(
+        chalk.dim(`\n  Nothing was published, so ${describeRestored(restored)}.\n`),
+      );
+  };
 
   // Written before the build rather than after: an app may read its own
-  // package.json version while building, and the restore on failure is what
-  // makes writing early safe.
+  // package.json version while building, and putting it back when nothing is
+  // published is what makes writing early safe.
   if (bump) writeAppVersion(appDir, version);
 
   // Hoisted so the failure path can tell "nothing was published, put it back"
@@ -611,14 +623,15 @@ export async function executeDeploy(options: DeployCommandOptions): Promise<void
   }
   const publishedAs = () =>
     publishedId ? { [kind === "ota" ? "bundle_id" : "native_id"]: publishedId } : {};
-  const interruption = onInterruption(() =>
-    tracker.finish(
+  const interruption = onInterruption(async () => {
+    await tracker.finish(
       uploaded
         ? { status: "succeeded", ...publishedAs() }
         : { status: "cancelled", error: "Interrupted" },
       INTERRUPTED_FLUSH_MS,
-    ),
-  );
+    );
+    if (flags["dry-run"]) putBack();
+  });
 
   try {
     const outcome = prebuilt
@@ -713,7 +726,10 @@ export async function executeDeploy(options: DeployCommandOptions): Promise<void
       }
     }
 
-    if (flags["dry-run"]) reporter.note(`app icon: ${describeIconPlan(iconPlan, true)}`);
+    if (flags["dry-run"]) {
+      reporter.note(`app icon: ${describeIconPlan(iconPlan, true)}`);
+      putBack();
+    }
 
     reporter.finish(
       flags["dry-run"]
@@ -784,16 +800,7 @@ export async function executeDeploy(options: DeployCommandOptions): Promise<void
       // than by telling the operator to run git checkout: a tool that knows it
       // left a file wrong should put it back, and that message was easy to miss
       // under a wall of build errors.
-      const restored = restoreVersionFiles(versionFiles);
-
-      if (restored.length > 0) {
-        process.stderr.write(
-          chalk.dim(
-            `\n  Nothing was published, so ${restored.join(" and ")} ` +
-              `${restored.length === 1 ? "was" : "were"} restored.\n`,
-          ),
-        );
-      }
+      putBack();
     }
 
     if (json) {

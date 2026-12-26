@@ -751,8 +751,8 @@ FLAGS
   -t, --type=<option>      Gradle variant to assemble. Defaults to release; debug is refused on prod and client channels
                            <options: debug|release>
   -v, --version=<value>    major, minor or patch bumps package.json; auto publishes a prerelease of the next patch on
-                           dev and staging and package.json as-is on prod, or the next plain version on every
-                           channel when the app builds once for all of them; 1.2.3 or v1.2.3 publishes exactly that
+                           dev and staging and package.json as-is on prod, or the next plain version on every channel
+                           when the app builds once for all of them; 1.2.3 or v1.2.3 publishes exactly that
   -y, --yes                Accept every prompt - required in CI
       --allow-cert-change  Publish an APK signed with a different certificate than the previous release. Installed
                            devices cannot upgrade to it.
@@ -762,10 +762,10 @@ FLAGS
                            install it.
       --apk=<value>        Publish this APK instead of building one: any Android app, Capacitor or native Kotlin/Java.
                            Its version is the one compiled into it
-      --dry-run            Build and package, but upload nothing
+      --dry-run            Build and package, upload nothing, and leave the project's files as they were
       --flavor=<value>     Gradle product flavour to build, when the project has more than one
       --json               Emit a machine-readable result on stdout
-      --skip-assets        Do not regenerate launcher icons
+      --skip-assets        Do not regenerate launcher icons, which only a native build does
       --skip-build         Publish the existing build output as-is
       --verbose            Stream build output to the terminal
 
@@ -800,15 +800,15 @@ FLAGS
   -n, --note=<value>        Release notes shown to users
   -r, --[no-]required       Users cannot postpone this release
   -v, --version=<value>     major, minor or patch bumps package.json; auto publishes a prerelease of the next patch on
-                            dev and staging and package.json as-is on prod, or the next plain version on every
-                            channel when the app builds once for all of them; 1.2.3 or v1.2.3 publishes exactly that
+                            dev and staging and package.json as-is on prod, or the next plain version on every channel
+                            when the app builds once for all of them; 1.2.3 or v1.2.3 publishes exactly that
   -y, --yes                 Accept every prompt - required in CI
       --allow-local-env     Build prod even when .env / .env.local define VITE_* keys the flavour file does not,
                             shipping this machine's values
-      --dry-run             Build and package, but upload nothing
+      --dry-run             Build and package, upload nothing, and leave the project's files as they were
       --json                Emit a machine-readable result on stdout
       --min-native=<value>  Native build number this bundle needs. Devices below it are offered the binary instead.
-      --skip-assets         Do not regenerate launcher icons
+      --skip-assets         Do not regenerate launcher icons, which only a native build does
       --skip-build          Publish the existing build output as-is
       --verbose             Stream build output to the terminal
 

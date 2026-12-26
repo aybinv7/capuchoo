@@ -37,6 +37,9 @@ command, and a bundler collapses them.
   anything that writes or uploads.
 - **Never write to an env file.** Build values are passed as environment. `version-code.json` is the
   only tracked file a deploy touches, written after the artefact exists.
+- **A deploy that publishes nothing changes nothing.** A failure or a `--dry-run` puts the project
+  back (`deploy/project-snapshot.ts`). A step that starts writing another tracked file adds it to
+  `deploy/deploy-writes.ts`; `deploy/dry-run.test.ts` runs whole deploys in a git repository.
 - **The OTA archive format is not ours to choose.** Forward-slash entry names (the Android unzip
   rejects a backslash outright) and `index.html` at the root. `pipeline/zip.test.ts` pins both.
 - **Never publish an unsigned release APK.** Gradle produces one happily when the project has no

@@ -7,6 +7,7 @@ import {
   type ResolvedProjectConfig,
 } from "@capuchoo/core";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { CommandError, type RunOptions } from "../utils/exec.js";
 import { Reporter, type Step } from "../utils/reporter.js";
@@ -111,6 +112,14 @@ export interface DeployOutcome {
 
 export const DEPLOY_LOG_FILE = "capuchoo-deploy.log";
 
+/** Launcher icons ship inside the binary, so an OTA deploy has no use for new ones. */
+const drawsLauncherAssets = (request: DeployRequest) =>
+  request.kind === "native" && !request.skipAssets;
+
+/** Where a bundle is packaged: outside the project when it is only a rehearsal. */
+const bundleDir = (request: DeployRequest) =>
+  request.dryRun ? fs.mkdtempSync(path.join(os.tmpdir(), "capuchoo-")) : request.appDir;
+
 /**
  * Builds the step list for a request.
  *
@@ -122,7 +131,7 @@ export function planSteps(request: DeployRequest): Step[] {
   const gradleOnly = request.project.runtime === "android";
 
   if (!request.skipBuild && !gradleOnly) {
-    if (!request.skipAssets) {
+    if (drawsLauncherAssets(request)) {
       steps.push({ id: "assets", label: "Generating launcher assets" });
     }
     steps.push({ id: "web", label: "Building web assets" });
@@ -317,7 +326,7 @@ export async function runDeploy(
   let nativeConfigMethod = "not run";
 
   if (!request.skipBuild) {
-    if (!request.skipAssets) {
+    if (drawsLauncherAssets(request)) {
       reporter.begin("assets");
       const outcome = await generateAssets(context, request.platform);
       if (!outcome.ran) {
@@ -398,13 +407,17 @@ export async function runDeploy(
   if (request.kind === "ota") {
     reporter.begin("bundle");
     const webDir = path.resolve(request.appDir, request.project.webDir);
-    const outFile = path.join(request.appDir, bundleFileName(request.project.appId, state.version));
+    const outFile = path.join(
+      bundleDir(request),
+      bundleFileName(request.project.appId, state.version),
+    );
     const bundle = createBundleZip({ webDir, outFile });
     const maps = bundle.sourceMaps.length
       ? `, ${bundle.sourceMaps.length} source maps kept out of it`
       : "";
     reporter.note(
-      `${bundle.fileCount} files, ${formatBytes(bundle.byteSize)} -> ${path.basename(bundle.zipPath)}${maps}`,
+      `${bundle.fileCount} files, ${formatBytes(bundle.byteSize)} -> ` +
+        `${request.dryRun ? bundle.zipPath : path.basename(bundle.zipPath)}${maps}`,
     );
     artifact = {
       kind: "ota",

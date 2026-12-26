@@ -392,7 +392,10 @@ capuchoo deploy ota --channel staging --yes --json > result.json
 }
 ```
 
-`--dry-run` runs everything except the upload, which makes it a real pre-merge check.
+`--dry-run` runs everything except the upload, which makes it a real pre-merge check. It leaves the
+project's files as they were: the version, the native project and the launcher icons are put back
+when it ends, whether it worked or not, and an OTA bundle is packaged in the system's temporary
+directory (`artifact.path`). Only `capuchoo-deploy.log` and build output are written to the project.
 
 On failure the document is `{ "ok": false, "error": "..." }`, and the process exits non-zero. Full
 command output is appended to `capuchoo-deploy.log` in the app directory.
