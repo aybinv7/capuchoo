@@ -41,6 +41,7 @@ export function toSnapshot(accountId: string, me: MeResponse, apps: ServerApp[])
               device_count: app.counts?.devices ?? 0,
               native_count: app.counts?.natives ?? 0,
               bundle_count: app.counts?.bundles ?? 0,
+              shared_builds_from: app.shared_builds_from ?? null,
             },
           ]
         : [],

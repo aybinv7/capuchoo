@@ -14,6 +14,7 @@ function toWorkspaceApp(app: App): WorkspaceApp {
     organizationId: app.organization_id,
     role: app.role,
     prodRole: app.prod_role,
+    sharedBuildsFrom: app.shared_builds_from,
   };
 }
 

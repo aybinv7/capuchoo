@@ -223,6 +223,8 @@ declare global {
   const useBuildDownload: typeof import('./src/modules/releases/composables/useBuildDownload').useBuildDownload
   const useBuildList: typeof import('./src/modules/releases/composables/useBuildList').useBuildList
   const useCached: typeof import('@vueuse/core').useCached
+  const useChannelAccess: typeof import('./src/modules/releases/composables/useChannelAccess').useChannelAccess
+  const useChannelChange: typeof import('./src/modules/releases/composables/useChannelChange').useChannelChange
   const useChannelDetail: typeof import('./src/modules/releases/composables/useChannelDetail').useChannelDetail
   const useClipboard: typeof import('@vueuse/core').useClipboard
   const useClipboardItems: typeof import('@vueuse/core').useClipboardItems
@@ -342,6 +344,7 @@ declare global {
   const usePreferredReducedMotion: typeof import('@vueuse/core').usePreferredReducedMotion
   const usePreferredReducedTransparency: typeof import('@vueuse/core').usePreferredReducedTransparency
   const usePrevious: typeof import('@vueuse/core').usePrevious
+  const usePromotion: typeof import('./src/modules/releases/composables/usePromotion').usePromotion
   const usePullGesture: typeof import('./src/shared/composables/gesture/usePullGesture').usePullGesture
   const usePushPreferences: typeof import('./src/modules/inbox/composables/usePushPreferences').usePushPreferences
   const useRafFn: typeof import('@vueuse/core').useRafFn
@@ -531,10 +534,13 @@ declare global {
   export type { BuildItem, FlavourCount } from './src/modules/releases/composables/useBuildList'
   import('./src/modules/releases/composables/useBuildList')
   // @ts-ignore
+  export type { ChannelChange, ChangeOutcome } from './src/modules/releases/composables/useChannelChange'
+  import('./src/modules/releases/composables/useChannelChange')
+  // @ts-ignore
   export type { ChannelView } from './src/modules/releases/composables/useChannelDetail'
   import('./src/modules/releases/composables/useChannelDetail')
   // @ts-ignore
-  export type { Artefact, DeliveryBlock } from './src/modules/releases/composables/useDelivery'
+  export type { DeliveryBlock } from './src/modules/releases/composables/useDelivery'
   import('./src/modules/releases/composables/useDelivery')
   // @ts-ignore
   export type { FlavourKey } from './src/modules/releases/composables/useFlavours'
@@ -777,6 +783,8 @@ declare module 'vue' {
     readonly useBuildDownload: UnwrapRef<typeof import('./src/modules/releases/composables/useBuildDownload')['useBuildDownload']>
     readonly useBuildList: UnwrapRef<typeof import('./src/modules/releases/composables/useBuildList')['useBuildList']>
     readonly useCached: UnwrapRef<typeof import('@vueuse/core')['useCached']>
+    readonly useChannelAccess: UnwrapRef<typeof import('./src/modules/releases/composables/useChannelAccess')['useChannelAccess']>
+    readonly useChannelChange: UnwrapRef<typeof import('./src/modules/releases/composables/useChannelChange')['useChannelChange']>
     readonly useChannelDetail: UnwrapRef<typeof import('./src/modules/releases/composables/useChannelDetail')['useChannelDetail']>
     readonly useClipboard: UnwrapRef<typeof import('@vueuse/core')['useClipboard']>
     readonly useClipboardItems: UnwrapRef<typeof import('@vueuse/core')['useClipboardItems']>
@@ -896,6 +904,7 @@ declare module 'vue' {
     readonly usePreferredReducedMotion: UnwrapRef<typeof import('@vueuse/core')['usePreferredReducedMotion']>
     readonly usePreferredReducedTransparency: UnwrapRef<typeof import('@vueuse/core')['usePreferredReducedTransparency']>
     readonly usePrevious: UnwrapRef<typeof import('@vueuse/core')['usePrevious']>
+    readonly usePromotion: UnwrapRef<typeof import('./src/modules/releases/composables/usePromotion')['usePromotion']>
     readonly usePullGesture: UnwrapRef<typeof import('./src/shared/composables/gesture/usePullGesture')['usePullGesture']>
     readonly usePushPreferences: UnwrapRef<typeof import('./src/modules/inbox/composables/usePushPreferences')['usePushPreferences']>
     readonly useRafFn: UnwrapRef<typeof import('@vueuse/core')['useRafFn']>

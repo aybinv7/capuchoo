@@ -42,8 +42,8 @@
 <script setup lang="ts">
 import type { Router } from "framework7/types";
 import DefinitionFields from "../components/config/DefinitionFields.vue";
-import PhraseField from "../components/config/PhraseField.vue";
-import RefusalNote from "../components/config/RefusalNote.vue";
+import PhraseField from "@/shared/components/confirm/PhraseField.vue";
+import RefusalNote from "@/shared/components/confirm/RefusalNote.vue";
 import ValueControl from "../components/config/ValueControl.vue";
 import { useNewSetting } from "../composables/config/useNewSetting";
 import { useRemoteConfig } from "../composables/config/useRemoteConfig";

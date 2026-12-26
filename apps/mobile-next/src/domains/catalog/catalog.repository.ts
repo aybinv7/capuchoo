@@ -15,6 +15,13 @@ export type Bundle = Selectable<BundleTable>;
 export type AppStats = Selectable<AppStatsTable>;
 export type ChannelEvent = Selectable<ChannelEventTable>;
 
+/** A channel with the builds it points at; null where it points at none, or at one not synced. */
+export interface ServedChannel {
+  channel: Channel;
+  native: NativeBuild | null;
+  bundle: Bundle | null;
+}
+
 const CHUNK = 50;
 
 async function insertChunked<T extends keyof Database>(
@@ -100,6 +107,44 @@ export function listChannels(
     .where("app_id", "=", appId)
     .orderBy("name")
     .execute();
+}
+
+const ids = (values: readonly (string | null)[]): string[] => [
+  ...new Set(values.filter((value) => value !== null)),
+];
+
+/** An app's channels with what each serves. Reads `channel`, `native_build` and `bundle`. */
+export async function listServedChannels(
+  db: Kysely<Database>,
+  accountId: string,
+  appId: string,
+): Promise<ServedChannel[]> {
+  const channels = await listChannels(db, accountId, appId);
+  const nativeIds = ids(channels.map((channel) => channel.current_native_id));
+  const bundleIds = ids(channels.map((channel) => channel.current_bundle_id));
+  const [natives, bundles] = await Promise.all([
+    nativeIds.length > 0
+      ? db
+          .selectFrom("native_build")
+          .selectAll()
+          .where("account_id", "=", accountId)
+          .where("id", "in", nativeIds)
+          .execute()
+      : [],
+    bundleIds.length > 0
+      ? db
+          .selectFrom("bundle")
+          .selectAll()
+          .where("account_id", "=", accountId)
+          .where("id", "in", bundleIds)
+          .execute()
+      : [],
+  ]);
+  return channels.map((channel) => ({
+    channel,
+    native: natives.find((row) => row.id === channel.current_native_id) ?? null,
+    bundle: bundles.find((row) => row.id === channel.current_bundle_id) ?? null,
+  }));
 }
 
 export async function findChannel(

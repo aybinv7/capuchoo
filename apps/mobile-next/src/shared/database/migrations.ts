@@ -531,4 +531,13 @@ export const migrations: MigrationSet = {
       await db.schema.alterTable("issue_session").addColumn("device_label", "text").execute();
     },
   },
+  "012_shared_builds": {
+    up: async (db) => {
+      await db.schema.alterTable("app").addColumn("shared_builds_from", "integer").execute();
+      await db.schema
+        .alterTable("channel")
+        .addColumn("android_enabled", "integer", (col) => col.notNull().defaultTo(1))
+        .execute();
+    },
+  },
 };

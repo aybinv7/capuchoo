@@ -37,7 +37,7 @@ import type { Router } from "framework7/types";
 import EmptyState from "@/shared/components/layout/EmptyState.vue";
 import DetailSkeleton from "@/shared/components/skeleton/DetailSkeleton.vue";
 import DefinitionFields from "../components/config/DefinitionFields.vue";
-import RefusalNote from "../components/config/RefusalNote.vue";
+import RefusalNote from "@/shared/components/confirm/RefusalNote.vue";
 import { useRemoteConfig } from "../composables/config/useRemoteConfig";
 import { useSettingEdit } from "../composables/config/useSettingEdit";
 import { useSettingPage } from "../composables/config/useSettingPage";

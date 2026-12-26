@@ -595,6 +595,11 @@
       "done": "{channel} ramené à {version}",
       "unknown": "Le build précédent n'est pas encore sur ce téléphone. Tirez pour actualiser, puis réessayez."
     },
+    "reach": {
+      "production": "{channel} est la production.",
+      "paused": "{channel} est en pause : aucun téléphone ne le reçoit avant la reprise du canal.",
+      "nativeRollback": "Les téléphones qui ont déjà installé le build Android plus récent le gardent : Android n'installe jamais un numéro de build inférieur. Seuls ceux qui ne l'ont pas, comme les nouvelles installations, reçoivent {version}."
+    },
     "pause": {
       "headline": "Mettre {channel} en pause ?",
       "text": "Les appareils gardent ce qu'ils ont et ne reçoivent rien jusqu'à la reprise.",
@@ -610,19 +615,57 @@
       "role": "Distribuer demande le rôle développeur.",
       "prodRole": "Cette application réserve la production à un rôle plus élevé que le vôtre.",
       "flavour": "La saveur de ce build ne correspond pas à {channel}.",
-      "current": "{channel} sert déjà ce build."
+      "current": "{channel} sert déjà ce build.",
+      "unflavoured": "Ce build n'indique pas sa saveur. Publiez-le à nouveau avec une CLI à jour.",
+      "platform": "{channel} ne sert pas Android.",
+      "gate": "Il demande un build Android plus récent que celui de {channel}. Distribuez d'abord celui-là.",
+      "strands": "Le bundle servi par {channel} demande un build Android plus récent que celui-ci.",
+      "older": "{channel} sert déjà une version plus récente. Utilisez Revenir pour aller à une plus ancienne.",
+      "notLower": "{channel} sert une version plus ancienne que celle-ci : ce n'est pas un retour en arrière.",
+      "oldNumber": "Son numéro date d'avant le partage d'un même build entre les canaux de cette application. Publiez un nouveau build.",
+      "oldGate": "Il demande un build Android numéroté avant le partage entre les canaux de cette application. Publiez-le à nouveau.",
+      "signer": "Il est signé avec un autre certificat que le build servi par {channel}. Android refuserait de l'installer.",
+      "signerUnknown": "Il n'indique pas quel certificat l'a signé. Publiez-le à nouveau avec une CLI à jour.",
+      "other": "{channel} ne peut pas servir ce build."
     },
     "sheet": {
       "title": "Distribuer sur un canal",
       "ready": "Reçu à la prochaine vérification",
+      "paused": "En pause jusqu'à la reprise",
       "none": "Cette application n'a pas de canal de publication.",
       "blocked": {
         "role": "Rôle développeur requis",
         "prodRole": "La production demande un rôle plus élevé",
         "flavour": "Autre saveur",
-        "current": "Le sert déjà"
+        "current": "Le sert déjà",
+        "unflavoured": "Saveur inconnue",
+        "platform": "Ne sert pas Android",
+        "gate": "Demande d'abord un APK plus récent",
+        "strands": "Son bundle veut un APK plus récent",
+        "older": "Sert une version plus récente",
+        "notLower": "Sert une version plus ancienne",
+        "oldNumber": "Numéroté avant le partage",
+        "oldGate": "Demande un APK d'avant le partage",
+        "signer": "Signé avec un autre certificat",
+        "signerUnknown": "Certificat de signature inconnu",
+        "other": "Ne peut pas servir ce build"
       }
     }
+  },
+  "promote": {
+    "to": "Promouvoir vers {channel}",
+    "about": "Les mêmes fichiers avancent. Rien n'est recompilé.",
+    "moves": "Ce qui avance",
+    "nothing": "rien encore",
+    "becomes": "devient",
+    "include": "Promouvoir aussi : {build}",
+    "devices": "Aucun téléphone ne suit encore {channel}. | Un téléphone suit {channel}. | {count} téléphones suivent {channel}.",
+    "busy": "Promotion en cours",
+    "done": "Promotion vers {channel} faite : {versions}"
+  },
+  "phrase": {
+    "label": "Tapez {phrase} pour confirmer",
+    "about": "Cela touche les personnes qui utilisent l’app."
   },
   "push": {
     "channel": "Versions et canaux"
@@ -1235,10 +1278,6 @@
       "none": "Les téléphones reçoivent la même chose qu’avant.",
       "becomes": "devient",
       "kept": "{channels} garde sa propre valeur. | {channels} gardent leur propre valeur."
-    },
-    "phrase": {
-      "label": "Tapez {phrase} pour confirmer",
-      "about": "Cela touche les personnes qui utilisent l’app."
     },
     "blocked": {
       "role": "Modifier une valeur demande le rôle développeur.",

@@ -52,6 +52,7 @@ export function toCatalog(
         environment: environment(row.environment),
         kind: row.kind === "client" ? "client" : "release",
         base_channel_id: row.base_channel_id ?? null,
+        android_enabled: bit(row.android_enabled ?? true),
         paused: bit(row.paused),
         current_native_id: row.current_native_id ?? null,
         current_bundle_id: row.current_bundle_id ?? null,

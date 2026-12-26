@@ -15,8 +15,8 @@
     <M3List v-if="props.options.length > 0" class="pb-4" :label="t('delivery.sheet.title')">
       <M3ListItem
         v-for="option in props.options"
-        :key="option.channel.id"
-        :headline="option.channel.name"
+        :key="option.served.channel.id"
+        :headline="option.served.channel.name"
         :clickable="option.block === null"
         :disabled="option.block !== null"
         @click="choose(option)"
@@ -34,12 +34,10 @@
             <i-ms-alt-route-rounded class="size-5" />
           </M3Shape>
         </template>
-        <template #supporting>
-          {{
-            option.block ? t(`delivery.sheet.blocked.${option.block}`) : t("delivery.sheet.ready")
-          }}
+        <template #supporting>{{ describe(option) }}</template>
+        <template #trailing>
+          <EnvironmentTag :environment="option.served.channel.environment" />
         </template>
-        <template #trailing><EnvironmentTag :environment="option.channel.environment" /></template>
       </M3ListItem>
     </M3List>
     <p v-else class="type-body-medium px-6 pb-6 text-on-surface-variant">
@@ -49,12 +47,12 @@
 </template>
 
 <script setup lang="ts">
-import type { Channel } from "@/domains/catalog/catalog.repository";
+import type { ServedChannel } from "@/domains/catalog/catalog.repository";
 import EnvironmentTag from "@/shared/components/catalog/EnvironmentTag.vue";
 import type { DeliveryBlock } from "../composables/useDelivery";
 
 export interface DeliverOption {
-  channel: Channel;
+  served: ServedChannel;
   block: DeliveryBlock | null;
 }
 
@@ -63,13 +61,18 @@ export interface DeliverOption {
  * a channel that silently vanished from the list would read as a missing channel, not a rule.
  */
 const props = defineProps<{ version: string; options: readonly DeliverOption[] }>();
-const emit = defineEmits<{ choose: [channel: Channel] }>();
+const emit = defineEmits<{ choose: [served: ServedChannel] }>();
 const open = defineModel<boolean>("open", { required: true });
 const { t } = useI18n();
+
+function describe({ served, block }: DeliverOption): string {
+  if (block) return t(`delivery.sheet.blocked.${block}`);
+  return t(served.channel.paused ? "delivery.sheet.paused" : "delivery.sheet.ready");
+}
 
 function choose(option: DeliverOption) {
   if (option.block !== null) return;
   open.value = false;
-  emit("choose", option.channel);
+  emit("choose", option.served);
 }
 </script>

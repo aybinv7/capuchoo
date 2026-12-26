@@ -18,6 +18,8 @@ export interface ServerApp {
   organization_id: string;
   icon_url?: string | null;
   prod_role?: AppRole;
+  /** Absent from servers that predate one build for every channel. */
+  shared_builds_from?: number | null;
   role?: AppRole;
   counts?: { channels: number; devices: number; bundles: number; natives: number };
 }
@@ -42,6 +44,7 @@ export interface ServerChannel {
   environment: ServerEnvironment | null;
   kind?: "release" | "client";
   base_channel_id?: string | null;
+  android_enabled?: boolean;
   paused?: boolean;
   current_native_id?: string | null;
   current_bundle_id?: string | null;
