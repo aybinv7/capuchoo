@@ -4,7 +4,7 @@
     <div class="flex flex-col gap-3 pb-10">
       <div class="flex gap-2 overflow-x-auto px-4" data-no-drawer-swipe>
         <M3Chip
-          v-for="filter in FILTERS"
+          v-for="filter in ACTIVITY_FILTERS"
           :key="filter"
           kind="filter"
           :label="chipLabel(filter)"
@@ -47,18 +47,23 @@ import EmptyState from "@/shared/components/layout/EmptyState.vue";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
 import DeviceEventRow from "../components/DeviceEventRow.vue";
 import FetchNotice from "../components/FetchNotice.vue";
-import { useActivityFeed, type ActivityFilter } from "../composables/useActivityFeed";
+import {
+  ACTIVITY_FILTERS,
+  isActivityFilter,
+  useActivityFeed,
+  type ActivityFilter,
+} from "../composables/useActivityFeed";
 
-const FILTERS: readonly ActivityFilter[] = ["all", "delivered", "failed", "check"];
-
-const props = defineProps<{ f7router: Router.Router }>();
+/** What every device did lately; `?show=failed` opens it on one kind. */
+const props = defineProps<{ f7route: Router.Route; f7router: Router.Router }>();
 const { t } = useI18n();
 const { app } = useWorkspace();
-const feed = useActivityFeed();
+const asked = props.f7route.query.show;
+const feed = useActivityFeed(isActivityFilter(asked) ? asked : "all");
 
 function chipLabel(filter: ActivityFilter): string {
   const name = t(`devices.filter.${filter}`);
   const count = feed.counts.value[filter];
-  return count > 0 ? `${name} ${count}` : name;
+  return count ? `${name} ${count}` : name;
 }
 </script>

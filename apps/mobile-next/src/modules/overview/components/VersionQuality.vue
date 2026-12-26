@@ -3,8 +3,10 @@
     <M3ListItem
       v-for="row in props.versions"
       :key="row.version"
+      clickable
       :headline="row.version"
       :supporting="supporting(row)"
+      @click="emit('open', row.version)"
     >
       <template #leading>
         <span class="mono type-label-large text-on-surface-variant" dir="ltr">v</span>
@@ -36,8 +38,12 @@ import type { VersionCount } from "../composables/useOverview";
 
 const WARN = 0.05;
 
-/** Each recent version with the share of its sessions that hit an error: which release hurts. */
+/**
+ * Each recent version with the share of its sessions that hit an error: which release hurts. A row
+ * opens that version's sessions.
+ */
 const props = defineProps<{ versions: readonly VersionCount[] }>();
+const emit = defineEmits<{ open: [version: string] }>();
 const { t, locale } = useI18n();
 
 function rate(row: VersionCount): number {

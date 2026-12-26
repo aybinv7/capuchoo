@@ -496,6 +496,8 @@
     "about": {
       "title": "À propos",
       "version": "Version",
+      "channel": "Canal",
+      "build": "Build installé",
       "platform": "Plateforme"
     },
     "role": {
@@ -903,7 +905,16 @@
     "requiredTitle": "Mettre à jour Capuchoo",
     "requiredText": "Capuchoo {version} est requis. Installez-le depuis les builds de Capuchoo.",
     "later": "Plus tard",
-    "notListed": "Capuchoo ne fait partie de vos apps sur aucun serveur connecté."
+    "notListed": "Capuchoo ne fait partie de vos apps sur aucun serveur connecté.",
+    "check": "Rechercher une mise à jour",
+    "checking": "Recherche en cours",
+    "applying": "Téléchargement de la mise à jour",
+    "current": "À jour, vérifié {when}",
+    "never": "Pas encore vérifié",
+    "unreachable": "Le serveur de mise à jour n'a pas répondu. Touchez pour réessayer.",
+    "refused": "La mise à jour n'a pas abouti : {reason}",
+    "howNative": "À installer depuis les builds de Capuchoo",
+    "howBundle": "Prête après un redémarrage"
   },
   "devices": {
     "title": "Appareils",
@@ -976,6 +987,21 @@
       "title": "Sessions récentes",
       "all": "Toutes les sessions de ce téléphone",
       "none": "Ce téléphone n’a enregistré aucune session."
+    },
+    "refine": {
+      "seen": "Vu",
+      "anyTime": "N'importe quand",
+      "today": "Actifs aujourd'hui",
+      "days": "{days} derniers jours",
+      "version": "Version",
+      "anyVersion": "Toutes les versions",
+      "channel": "Canal",
+      "anyChannel": "Tous les canaux",
+      "clear": "Effacer les filtres",
+      "none": {
+        "headline": "Aucun appareil ne correspond",
+        "text": "Aucun appareil de cette application ne correspond à tous les filtres choisis."
+      }
     }
   },
   "runs": {
@@ -1360,5 +1386,11 @@
       "confirm": "Abandonner",
       "keep": "Continuer"
     }
+  },
+  "person": {
+    "title": "Utilisateur",
+    "name": "Nom",
+    "email": "E-mail",
+    "now": "La personne connectée sur ce téléphone maintenant, selon l'application. Ce n'est pas forcément celle de la session enregistrée."
   }
 }

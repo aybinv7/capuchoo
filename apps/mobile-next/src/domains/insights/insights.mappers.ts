@@ -91,6 +91,9 @@ export function toIssues(
   }));
 }
 
+const attributesOf = (row: { attributes?: Record<string, unknown> | null }) =>
+  row.attributes === undefined ? null : JSON.stringify(row.attributes ?? {});
+
 /** Sessions from several pages - the latest, and the latest reports - once each. */
 export function toRecordings(
   accountId: string,
@@ -114,6 +117,7 @@ export function toRecordings(
         start: row.start,
         note: row.note?.trim() ? row.note : null,
         device: JSON.stringify({ ...row.device, model_name: row.model_name ?? null }),
+        attributes: attributesOf(row),
         started_at: new Date(row.started_at).toISOString(),
         ended_at: new Date(row.ended_at).toISOString(),
         duration_ms: count(row.duration_ms),
@@ -143,6 +147,7 @@ export function toIssueSessions(
       { ...row.device, model_name: row.model_name },
       row.device_id.slice(0, 8),
     ),
+    attributes: attributesOf(row),
     version_name: row.version_name ?? null,
     note: row.note ?? null,
     started_at: new Date(row.started_at).toISOString(),

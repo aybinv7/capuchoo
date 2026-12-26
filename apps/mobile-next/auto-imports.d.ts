@@ -8,6 +8,7 @@
 // biome-ignore lint: disable
 export {}
 declare global {
+  const ACTIVITY_FILTERS: typeof import('./src/modules/devices/composables/useActivityFeed').ACTIVITY_FILTERS
   const CONTAINER_TRANSITION: typeof import('./src/shared/composables/navigation/useContainerTransform').CONTAINER_TRANSITION
   const CONTRAST_LEVELS: typeof import('./src/shared/utils/theme/themeSettings').CONTRAST_LEVELS
   const DEFAULT_THEME: typeof import('./src/shared/utils/theme/themeSettings').DEFAULT_THEME
@@ -24,6 +25,7 @@ declare global {
   const RAIL_ROW_HEIGHT: typeof import('./src/modules/sessions/composables/useRailWindow').RAIL_ROW_HEIGHT
   const TONE_CLASSES: typeof import('./src/shared/utils/tone').TONE_CLASSES
   const asyncComputed: typeof import('@vueuse/core').asyncComputed
+  const attributeFacts: typeof import('./src/shared/utils/device/attributeFacts').attributeFacts
   const autoResetRef: typeof import('@vueuse/core').autoResetRef
   const buildActivity: typeof import('./src/modules/sessions/composables/useSessionActivity').buildActivity
   const buildConsole: typeof import('./src/modules/sessions/composables/useSessionActivity').buildConsole
@@ -57,6 +59,7 @@ declare global {
   const debouncedWatch: typeof import('@vueuse/core').debouncedWatch
   const defineAsyncComponent: typeof import('vue').defineAsyncComponent
   const defineComponent: typeof import('vue').defineComponent
+  const describeOwner: typeof import('./src/shared/utils/device/deviceOwner').describeOwner
   const eagerComputed: typeof import('@vueuse/core').eagerComputed
   const effectScope: typeof import('vue').effectScope
   const extendRef: typeof import('@vueuse/core').extendRef
@@ -88,6 +91,7 @@ declare global {
   const inject: typeof import('vue').inject
   const injectLocal: typeof import('@vueuse/core').injectLocal
   const installNavigationGuard: typeof import('./src/shared/composables/navigation/useNavigationGuard').installNavigationGuard
+  const isActivityFilter: typeof import('./src/modules/devices/composables/useActivityFeed').isActivityFilter
   const isBuildKind: typeof import('./src/modules/releases/composables/useBuildDetail').isBuildKind
   const isDefined: typeof import('@vueuse/core').isDefined
   const isProxy: typeof import('vue').isProxy
@@ -122,8 +126,11 @@ declare global {
   const onUnmounted: typeof import('vue').onUnmounted
   const onUpdated: typeof import('vue').onUpdated
   const onWatcherCleanup: typeof import('vue').onWatcherCleanup
+  const ownedDeviceLabel: typeof import('./src/shared/utils/device/deviceOwner').ownedDeviceLabel
+  const ownerLabel: typeof import('./src/shared/utils/device/deviceOwner').ownerLabel
   const paletteOverrides: typeof import('./src/shared/utils/theme/palette').paletteOverrides
   const paletteStylesheet: typeof import('./src/shared/utils/theme/palette').paletteStylesheet
+  const parseAttributes: typeof import('./src/shared/utils/device/deviceOwner').parseAttributes
   const parseThemeSettings: typeof import('./src/shared/utils/theme/themeSettings').parseThemeSettings
   const pausableWatch: typeof import('@vueuse/core').pausableWatch
   const pause: typeof import('./src/shared/utils/async/pause').pause
@@ -248,6 +255,7 @@ declare global {
   const useDebounceFn: typeof import('@vueuse/core').useDebounceFn
   const useDebouncedRefHistory: typeof import('@vueuse/core').useDebouncedRefHistory
   const useDelivery: typeof import('./src/modules/releases/composables/useDelivery').useDelivery
+  const useDeviceChoices: typeof import('./src/modules/devices/composables/useDeviceChoices').useDeviceChoices
   const useDeviceDetail: typeof import('./src/modules/devices/composables/useDeviceDetail').useDeviceDetail
   const useDeviceList: typeof import('./src/modules/devices/composables/useDeviceList').useDeviceList
   const useDeviceLiveSwitch: typeof import('./src/modules/sessions/composables/useDeviceLiveSwitch').useDeviceLiveSwitch
@@ -373,6 +381,7 @@ declare global {
   const useSessionActivity: typeof import('./src/modules/sessions/composables/useSessionActivity').useSessionActivity
   const useSessionLenses: typeof import('./src/modules/sessions/composables/useSessionActivity').useSessionLenses
   const useSessionList: typeof import('./src/modules/sessions/composables/useSessionList').useSessionList
+  const useSessionOwner: typeof import('./src/modules/sessions/composables/useSessionOwner').useSessionOwner
   const useSessionPlayback: typeof import('./src/modules/sessions/composables/useSessionPlayback').useSessionPlayback
   const useSessionStorage: typeof import('@vueuse/core').useSessionStorage
   const useSettingEdit: typeof import('./src/modules/appsettings/composables/config/useSettingEdit').useSettingEdit
@@ -417,6 +426,7 @@ declare global {
   const useToString: typeof import('@vueuse/core').useToString
   const useToggle: typeof import('@vueuse/core').useToggle
   const useTransition: typeof import('@vueuse/core').useTransition
+  const useUpdateRow: typeof import('./src/modules/settings/composables/useUpdateRow').useUpdateRow
   const useUrlSearchParams: typeof import('@vueuse/core').useUrlSearchParams
   const useUserMedia: typeof import('@vueuse/core').useUserMedia
   const useVModel: typeof import('@vueuse/core').useVModel
@@ -488,6 +498,9 @@ declare global {
   // @ts-ignore
   export type { ThemeControls } from './src/shared/composables/theme/useThemeSettings'
   import('./src/shared/composables/theme/useThemeSettings')
+  // @ts-ignore
+  export type { DeviceAttributes, DeviceOwner } from './src/shared/utils/device/deviceOwner'
+  import('./src/shared/utils/device/deviceOwner')
   // @ts-ignore
   export type { LensIntent } from './src/shared/utils/navigation/tabLens'
   import('./src/shared/utils/navigation/tabLens')
@@ -566,6 +579,9 @@ declare global {
   // @ts-ignore
   export type { RoleOption } from './src/modules/settings/composables/useRoleSwitch'
   import('./src/modules/settings/composables/useRoleSwitch')
+  // @ts-ignore
+  export type { UpdateRowState } from './src/modules/settings/composables/useUpdateRow'
+  import('./src/modules/settings/composables/useUpdateRow')
 }
 
 // for vue template auto import
@@ -573,6 +589,7 @@ import { UnwrapRef } from 'vue'
 declare module 'vue' {
   interface GlobalComponents {}
   interface ComponentCustomProperties {
+    readonly ACTIVITY_FILTERS: UnwrapRef<typeof import('./src/modules/devices/composables/useActivityFeed')['ACTIVITY_FILTERS']>
     readonly CONTAINER_TRANSITION: UnwrapRef<typeof import('./src/shared/composables/navigation/useContainerTransform')['CONTAINER_TRANSITION']>
     readonly CONTRAST_LEVELS: UnwrapRef<typeof import('./src/shared/utils/theme/themeSettings')['CONTRAST_LEVELS']>
     readonly DEFAULT_THEME: UnwrapRef<typeof import('./src/shared/utils/theme/themeSettings')['DEFAULT_THEME']>
@@ -589,6 +606,7 @@ declare module 'vue' {
     readonly RAIL_ROW_HEIGHT: UnwrapRef<typeof import('./src/modules/sessions/composables/useRailWindow')['RAIL_ROW_HEIGHT']>
     readonly TONE_CLASSES: UnwrapRef<typeof import('./src/shared/utils/tone')['TONE_CLASSES']>
     readonly asyncComputed: UnwrapRef<typeof import('@vueuse/core')['asyncComputed']>
+    readonly attributeFacts: UnwrapRef<typeof import('./src/shared/utils/device/attributeFacts')['attributeFacts']>
     readonly autoResetRef: UnwrapRef<typeof import('@vueuse/core')['autoResetRef']>
     readonly buildActivity: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionActivity')['buildActivity']>
     readonly buildConsole: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionActivity')['buildConsole']>
@@ -621,6 +639,7 @@ declare module 'vue' {
     readonly debouncedWatch: UnwrapRef<typeof import('@vueuse/core')['debouncedWatch']>
     readonly defineAsyncComponent: UnwrapRef<typeof import('vue')['defineAsyncComponent']>
     readonly defineComponent: UnwrapRef<typeof import('vue')['defineComponent']>
+    readonly describeOwner: UnwrapRef<typeof import('./src/shared/utils/device/deviceOwner')['describeOwner']>
     readonly eagerComputed: UnwrapRef<typeof import('@vueuse/core')['eagerComputed']>
     readonly effectScope: UnwrapRef<typeof import('vue')['effectScope']>
     readonly extendRef: UnwrapRef<typeof import('@vueuse/core')['extendRef']>
@@ -651,6 +670,7 @@ declare module 'vue' {
     readonly inject: UnwrapRef<typeof import('vue')['inject']>
     readonly injectLocal: UnwrapRef<typeof import('@vueuse/core')['injectLocal']>
     readonly installNavigationGuard: UnwrapRef<typeof import('./src/shared/composables/navigation/useNavigationGuard')['installNavigationGuard']>
+    readonly isActivityFilter: UnwrapRef<typeof import('./src/modules/devices/composables/useActivityFeed')['isActivityFilter']>
     readonly isBuildKind: UnwrapRef<typeof import('./src/modules/releases/composables/useBuildDetail')['isBuildKind']>
     readonly isDefined: UnwrapRef<typeof import('@vueuse/core')['isDefined']>
     readonly isProxy: UnwrapRef<typeof import('vue')['isProxy']>
@@ -685,8 +705,11 @@ declare module 'vue' {
     readonly onUnmounted: UnwrapRef<typeof import('vue')['onUnmounted']>
     readonly onUpdated: UnwrapRef<typeof import('vue')['onUpdated']>
     readonly onWatcherCleanup: UnwrapRef<typeof import('vue')['onWatcherCleanup']>
+    readonly ownedDeviceLabel: UnwrapRef<typeof import('./src/shared/utils/device/deviceOwner')['ownedDeviceLabel']>
+    readonly ownerLabel: UnwrapRef<typeof import('./src/shared/utils/device/deviceOwner')['ownerLabel']>
     readonly paletteOverrides: UnwrapRef<typeof import('./src/shared/utils/theme/palette')['paletteOverrides']>
     readonly paletteStylesheet: UnwrapRef<typeof import('./src/shared/utils/theme/palette')['paletteStylesheet']>
+    readonly parseAttributes: UnwrapRef<typeof import('./src/shared/utils/device/deviceOwner')['parseAttributes']>
     readonly parseThemeSettings: UnwrapRef<typeof import('./src/shared/utils/theme/themeSettings')['parseThemeSettings']>
     readonly pausableWatch: UnwrapRef<typeof import('@vueuse/core')['pausableWatch']>
     readonly pause: UnwrapRef<typeof import('./src/shared/utils/async/pause')['pause']>
@@ -808,6 +831,7 @@ declare module 'vue' {
     readonly useDebounceFn: UnwrapRef<typeof import('@vueuse/core')['useDebounceFn']>
     readonly useDebouncedRefHistory: UnwrapRef<typeof import('@vueuse/core')['useDebouncedRefHistory']>
     readonly useDelivery: UnwrapRef<typeof import('./src/modules/releases/composables/useDelivery')['useDelivery']>
+    readonly useDeviceChoices: UnwrapRef<typeof import('./src/modules/devices/composables/useDeviceChoices')['useDeviceChoices']>
     readonly useDeviceDetail: UnwrapRef<typeof import('./src/modules/devices/composables/useDeviceDetail')['useDeviceDetail']>
     readonly useDeviceList: UnwrapRef<typeof import('./src/modules/devices/composables/useDeviceList')['useDeviceList']>
     readonly useDeviceLiveSwitch: UnwrapRef<typeof import('./src/modules/sessions/composables/useDeviceLiveSwitch')['useDeviceLiveSwitch']>
@@ -932,6 +956,7 @@ declare module 'vue' {
     readonly useScrubber: UnwrapRef<typeof import('./src/modules/sessions/composables/useScrubber')['useScrubber']>
     readonly useSessionLenses: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionActivity')['useSessionLenses']>
     readonly useSessionList: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionList')['useSessionList']>
+    readonly useSessionOwner: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionOwner')['useSessionOwner']>
     readonly useSessionPlayback: UnwrapRef<typeof import('./src/modules/sessions/composables/useSessionPlayback')['useSessionPlayback']>
     readonly useSessionStorage: UnwrapRef<typeof import('@vueuse/core')['useSessionStorage']>
     readonly useSettingEdit: UnwrapRef<typeof import('./src/modules/appsettings/composables/config/useSettingEdit')['useSettingEdit']>
@@ -976,6 +1001,7 @@ declare module 'vue' {
     readonly useToString: UnwrapRef<typeof import('@vueuse/core')['useToString']>
     readonly useToggle: UnwrapRef<typeof import('@vueuse/core')['useToggle']>
     readonly useTransition: UnwrapRef<typeof import('@vueuse/core')['useTransition']>
+    readonly useUpdateRow: UnwrapRef<typeof import('./src/modules/settings/composables/useUpdateRow')['useUpdateRow']>
     readonly useUrlSearchParams: UnwrapRef<typeof import('@vueuse/core')['useUrlSearchParams']>
     readonly useUserMedia: UnwrapRef<typeof import('@vueuse/core')['useUserMedia']>
     readonly useVModel: UnwrapRef<typeof import('@vueuse/core')['useVModel']>

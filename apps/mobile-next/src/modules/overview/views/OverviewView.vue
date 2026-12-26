@@ -27,6 +27,8 @@
               :label="t('overview.tiles.active')"
               :value="count(delivery.active_24h)"
               :hint="t('overview.tiles.devices', { devices: count(delivery.devices) })"
+              clickable
+              @open="props.f7router.navigate('/devices/?active=1')"
             />
             <StatTile
               v-if="delivery"
@@ -41,12 +43,16 @@
               :tone="
                 delivery.failures > 0 && (delivery.success_rate ?? 1) < 0.9 ? 'warning' : 'neutral'
               "
+              clickable
+              @open="openInstalls(delivery.failures)"
             />
             <StatTile
               v-if="recording"
               :label="t('overview.tiles.sessions')"
               :value="count(recording.sessions)"
               :hint="t('overview.tiles.devices', { devices: count(recording.devices) })"
+              clickable
+              @open="openSessions('all')"
             />
             <StatTile
               v-if="recording"
@@ -54,6 +60,8 @@
               :value="formatPercent(recording.error_rate, locale)"
               :hint="t('overview.tiles.errorSessions', { count: count(recording.error_sessions) })"
               :tone="(recording.error_rate ?? 0) >= 0.05 ? 'rec' : 'neutral'"
+              clickable
+              @open="openSessions('errors')"
             />
           </div>
         </template>
@@ -101,7 +109,7 @@
 
         <SectionHeader :title="t('overview.fleet.title')" />
         <M3Card v-if="overview.adoption.value.length > 0" variant="filled" class="bevel mx-4 p-4">
-          <FleetAdoption :slices="overview.adoption.value" />
+          <FleetAdoption :slices="overview.adoption.value" @open="openVersion" />
         </M3Card>
         <M3List variant="segmented" inset :label="t('overview.fleet.title')">
           <M3ListItem
@@ -139,7 +147,7 @@
 
         <template v-if="overview.versions.value.length > 0">
           <SectionHeader :title="t('overview.versions.title')" />
-          <VersionQuality :versions="overview.versions.value" />
+          <VersionQuality :versions="overview.versions.value" @open="openSessions('all', $event)" />
         </template>
 
         <EmptyState
@@ -185,9 +193,18 @@ function share(): void {
     appShare.open({ accountId: app.value.accountId, appId: app.value.id, nativeId: null });
 }
 
-function openSessions(filter: SessionFilter): void {
-  sessionFilter.request(filter);
+function openSessions(filter: SessionFilter, version: string | null = null): void {
+  sessionFilter.request(filter, version);
   show("sessions");
+}
+
+function openInstalls(failures: number): void {
+  const kind = failures > 0 ? "failed" : "delivered";
+  props.f7router.navigate(`/devices/activity/?show=${kind}`);
+}
+
+function openVersion(version: string): void {
+  props.f7router.navigate(`/devices/?${new URLSearchParams({ version }).toString()}`);
 }
 
 function count(value: number): string {

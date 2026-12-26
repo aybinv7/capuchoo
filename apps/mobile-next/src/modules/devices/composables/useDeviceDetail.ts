@@ -3,6 +3,7 @@ import { toDevice, toDeviceEvents } from "@/domains/fleet/fleet.mappers";
 import { findDevice, listDeviceEvents, saveDeviceDetail } from "@/domains/fleet/fleet.repository";
 import { fleetApi } from "@/shared/api/fleet";
 import { getDatabase, rdb, useReactiveQuery } from "@/shared/database";
+import { describeOwner } from "@/shared/utils/device/deviceOwner";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
 import { useFleetFetch } from "./useFleetFetch";
 
@@ -54,16 +55,15 @@ export function useDeviceDetail(deviceId: string) {
   });
 
   const device = computed(() => query.data.value?.device ?? null);
+  const described = computed(() => describeOwner(device.value?.attributes));
 
   return {
     device,
     events: computed(() => query.data.value?.events ?? []),
     summary: computed(() => parseJson<DeviceSummary>(device.value?.summary)),
-    attributes: computed(() =>
-      Object.entries(parseJson<Record<string, unknown>>(device.value?.attributes) ?? {}).filter(
-        ([, value]) => value !== null && value !== undefined && value !== "",
-      ),
-    ),
+    /** Who is on the phone, and everything else its app attached to it. */
+    owner: computed(() => described.value.owner),
+    attributes: computed(() => described.value.rest),
     loaded: computed(() => query.data.value !== null && query.data.value !== undefined),
     loading: fetch.loading,
     error: fetch.error,

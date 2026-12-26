@@ -7,6 +7,7 @@ import {
   toDeviceEvents,
 } from "../src/domains/fleet/fleet.mappers.js";
 import {
+  countActivity,
   findDevice,
   listActivity,
   listDeviceEvents,
@@ -19,6 +20,7 @@ import type { ServerDevice } from "../src/shared/api/fleet.types.js";
 import { migratedDatabase } from "./support/database.js";
 
 const AT = "2026-12-19T10:00:00.000Z";
+const NOW = Date.parse("2026-12-20T10:00:00.000Z");
 const ACCOUNT = "https://one.test#u1";
 const APP = "app1";
 
@@ -101,10 +103,81 @@ describe("fleet repository", () => {
     const db = await seeded();
     await saveDevices(db, ACCOUNT, APP, [
       toDevice(ACCOUNT, device("d1", AT, { custom_id: "store-oran" })),
-      toDevice(ACCOUNT, device("d2", AT, { model: "Pixel 8" })),
+      toDevice(ACCOUNT, device("d2", AT, { model: "Pixel 8", attributes: null })),
     ]);
     expect((await listDevices(db, ACCOUNT, APP, "oran")).map((row) => row.id)).toEqual(["d1"]);
     expect((await listDevices(db, ACCOUNT, APP, "pixel")).map((row) => row.id)).toEqual(["d2"]);
+  });
+
+  test("search finds who is on a phone, by what the app attached and not by its keys", async () => {
+    const db = await seeded();
+    const person = { name: "Amina B.", email: "amina@acme.test" };
+    await saveDevices(db, ACCOUNT, APP, [
+      toDevice(ACCOUNT, device("d1", AT, { attributes: person })),
+      toDevice(ACCOUNT, device("d2", AT, { attributes: { name: "Karim" } })),
+    ]);
+    const found = async (term: string) =>
+      (await listDevices(db, ACCOUNT, APP, term)).map((row) => row.id);
+    expect(await found("amina")).toEqual(["d1"]);
+    expect(await found("acme.test")).toEqual(["d1"]);
+    expect(await found("email")).toEqual([]);
+  });
+
+  test("the list narrows by when a device was seen, its channel and its version", async () => {
+    const db = await seeded();
+    await saveDevices(db, ACCOUNT, APP, [
+      toDevice(ACCOUNT, device("new", "2026-12-20T09:00:00.000Z")),
+      toDevice(ACCOUNT, device("old", "2026-12-10T09:00:00.000Z", { channel_id: "c2" })),
+      toDevice(ACCOUNT, device("bare", "2026-12-09T09:00:00.000Z", { version_name: "builtin" })),
+      toDevice(ACCOUNT, device("none", "2026-12-08T09:00:00.000Z", { version_name: null })),
+    ]);
+    const kept = async (filter: Parameters<typeof listDevices>[4]) =>
+      (await listDevices(db, ACCOUNT, APP, "", filter)).map((row) => row.id);
+    expect(await kept({ activeSince: "2026-12-19T10:00:00.000Z" })).toEqual(["new"]);
+    expect(await kept({ channelId: "c2" })).toEqual(["old"]);
+    expect(await kept({ version: "1.2.0" })).toEqual(["new", "old"]);
+    expect(await kept({ version: "builtin" })).toEqual(["bare", "none"]);
+    expect(await kept({ version: "1.2.0", channelId: "c1" })).toEqual(["new"]);
+    expect(await kept({})).toHaveLength(4);
+  });
+
+  test("a narrowed fetch replaces only what it asked about", async () => {
+    const db = await seeded();
+    await saveDevices(db, ACCOUNT, APP, [
+      toDevice(ACCOUNT, device("a", "2026-12-20T09:00:00.000Z")),
+      toDevice(ACCOUNT, device("gone", "2026-12-20T08:00:00.000Z")),
+      toDevice(ACCOUNT, device("quiet", "2026-12-01T09:00:00.000Z")),
+    ]);
+    await saveDevices(
+      db,
+      ACCOUNT,
+      APP,
+      [
+        toDevice(ACCOUNT, device("a", "2026-12-20T09:30:00.000Z")),
+        toDevice(ACCOUNT, device("quiet", "2026-12-20T09:20:00.000Z")),
+      ],
+      { filter: { activeSince: "2026-12-19T10:00:00.000Z" } },
+    );
+    expect((await listDevices(db, ACCOUNT, APP)).map((row) => [row.id, row.last_seen_at])).toEqual([
+      ["a", "2026-12-20T09:30:00.000Z"],
+      ["quiet", "2026-12-20T09:20:00.000Z"],
+    ]);
+  });
+
+  test("a page that is not the whole fleet keeps the older devices it never listed", async () => {
+    const db = await seeded();
+    await saveDevices(db, ACCOUNT, APP, [
+      toDevice(ACCOUNT, device("removed", "2026-12-20T08:00:00.000Z")),
+      toDevice(ACCOUNT, device("older", "2026-12-01T09:00:00.000Z")),
+    ]);
+    await saveDevices(
+      db,
+      ACCOUNT,
+      APP,
+      [toDevice(ACCOUNT, device("a", "2026-12-20T07:00:00.000Z"))],
+      { complete: false },
+    );
+    expect((await listDevices(db, ACCOUNT, APP)).map((row) => row.id)).toEqual(["a", "older"]);
   });
 
   test("a model is found by the name it is sold under, and a later read can add that name", async () => {
@@ -133,6 +206,7 @@ describe("fleet repository", () => {
         },
         { ...event("e2", "2026-12-19T11:00:00.000Z"), device: null },
       ]),
+      { now: NOW },
     );
 
     expect((await listActivity(db, ACCOUNT, APP)).map((item) => item.device_label)).toEqual([
@@ -145,6 +219,52 @@ describe("fleet repository", () => {
       "e3",
     ]);
     expect(await listActivity(db, ACCOUNT, APP)).toHaveLength(1);
+  });
+
+  test("one kind of the feed is fetched beside the rest, which lasts a month", async () => {
+    const db = await seeded();
+    const ref = {
+      id: "d1",
+      custom_id: null,
+      device_name: null,
+      model: "Redmi",
+      attributes: { name: "Amina B." },
+    };
+    const page = (...rows: [id: string, category: string, at: string][]) =>
+      toActivity(
+        ACCOUNT,
+        APP,
+        rows.map(([id, category, at]) => ({ ...event(id, at), category, device: ref })),
+      );
+    await saveActivity(
+      db,
+      ACCOUNT,
+      APP,
+      page(["c1", "check", "2026-12-20T09:00:00.000Z"], ["f1", "failed", AT]),
+      { complete: false, now: NOW },
+    );
+    await saveActivity(
+      db,
+      ACCOUNT,
+      APP,
+      page(
+        ["f2", "failed", "2026-12-18T09:00:00.000Z"],
+        ["f3", "failed", "2026-12-02T09:00:00.000Z"],
+      ),
+      { category: "failed", now: NOW },
+    );
+    const kept = async (category: string | null = null) =>
+      (await listActivity(db, ACCOUNT, APP, category)).map((row) => row.id);
+    expect(await kept()).toEqual(["c1", "f2", "f3"]);
+    expect(await kept("failed")).toEqual(["f2", "f3"]);
+    expect(await countActivity(db, ACCOUNT, APP)).toEqual({ check: 1, failed: 2 });
+    expect((await listActivity(db, ACCOUNT, APP))[0]?.device_label).toBe("Amina B. · Redmi");
+
+    await saveActivity(db, ACCOUNT, APP, page(["c2", "check", "2027-01-10T09:00:00.000Z"]), {
+      complete: false,
+      now: Date.parse("2027-01-10T10:00:00.000Z"),
+    });
+    expect(await kept()).toEqual(["c2", "c1", "f2"]);
   });
 
   test("removing an account removes its devices and events", async () => {

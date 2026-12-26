@@ -29,8 +29,9 @@
 
 <script setup lang="ts">
 import type { RecordingFacets } from "@/domains/insights/insights.repository";
+import FilterMenuChip, { type FilterOption } from "@/shared/components/filters/FilterMenuChip.vue";
+import { ownedDeviceLabel, ownerLabel } from "@/shared/utils/device/deviceOwner";
 import { recordedDeviceLabel } from "@/shared/utils/device/recordedDevice";
-import FilterMenuChip, { type FilterOption } from "./FilterMenuChip.vue";
 
 export interface SessionRefineState {
   deviceUuid: string | null;
@@ -46,7 +47,10 @@ const { t } = useI18n();
 const devices = computed<FilterOption[]>(() =>
   props.facets.devices.map((row) => ({
     value: row.uuid,
-    label: row.label ?? recordedDeviceLabel(row.device, row.deviceId.slice(0, 8)),
+    label: ownedDeviceLabel(
+      ownerLabel(row.attributes),
+      row.label ?? recordedDeviceLabel(row.device, row.deviceId.slice(0, 8)),
+    ),
     count: row.sessions,
   })),
 );

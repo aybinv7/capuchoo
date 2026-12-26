@@ -1,10 +1,13 @@
-import type { Kysely, Selectable } from "kysely";
+import { sql, type Kysely, type Selectable, type SqlBool } from "kysely";
 import type { Database, DeviceEventTable, DeviceTable } from "@/shared/database/schema";
+import { matchesDevice, type DeviceFilter } from "./deviceFilter";
 
 export type Device = Selectable<DeviceTable>;
 export type DeviceEvent = Selectable<DeviceEventTable>;
 
 const CHUNK = 100;
+const FEED_DAYS = 30;
+const DAY_MS = 86_400_000;
 
 const SEARCHED = [
   "device_id",
@@ -29,15 +32,19 @@ async function insertChunks<T extends "device" | "device_event">(
 }
 
 /**
- * Replaces an app's device list with the server's latest page. A device's summary, fetched by its
- * own page, survives the swap so a revisit shows it at once.
+ * Replaces what a page of the server's device list answers for: the devices its `filter` covers
+ * and, when more exist than the page holds (`complete` false), only those as recent as its last
+ * row. Everything else stays, so a narrowed list never empties the full one. A device's summary,
+ * fetched by its own page, survives the swap so a revisit shows it at once.
  */
 export async function saveDevices(
   db: Kysely<Database>,
   accountId: string,
   appId: string,
   rows: readonly DeviceTable[],
+  { filter = {}, complete = true }: { filter?: DeviceFilter; complete?: boolean } = {},
 ): Promise<void> {
+  const oldest = complete ? null : (rows.at(-1)?.last_seen_at ?? null);
   await db.transaction().execute(async (trx) => {
     const kept = await trx
       .selectFrom("device")
@@ -47,11 +54,21 @@ export async function saveDevices(
       .where("summary", "is not", null)
       .execute();
     const summaries = new Map(kept.map((row) => [row.id, row.summary]));
-    await trx
+    let answered = trx
       .deleteFrom("device")
       .where("account_id", "=", accountId)
       .where("app_id", "=", appId)
-      .execute();
+      .where(matchesDevice(filter));
+    if (oldest) answered = answered.where("last_seen_at", ">=", oldest);
+    await answered.execute();
+    for (let i = 0; i < rows.length; i += CHUNK) {
+      const ids = rows.slice(i, i + CHUNK).map((row) => row.id);
+      await trx
+        .deleteFrom("device")
+        .where("account_id", "=", accountId)
+        .where("id", "in", ids)
+        .execute();
+    }
     await insertChunks(
       trx,
       "device",
@@ -98,23 +115,40 @@ export async function saveDeviceDetail(
   });
 }
 
+export interface ActivityPage {
+  /** The one category the page was asked for; null when it holds them all. */
+  category?: string | null;
+  /** False when the server has older events than the page's last. */
+  complete?: boolean;
+  now?: number;
+}
+
 /**
- * Replaces the app-wide feed. An event a device page already holds is the same row: it gains the
- * feed's device label rather than being written twice, and a device page's own sync keeps it.
+ * Replaces what a page of the app-wide feed answers for: its category, back to its last event when
+ * older ones exist. Those older ones stay, up to a month. An event a device page already holds is
+ * the same row: it gains the feed's device label rather than being written twice, and a device
+ * page's own sync keeps it.
  */
 export async function saveActivity(
   db: Kysely<Database>,
   accountId: string,
   appId: string,
   events: readonly DeviceEventTable[],
+  { category = null, complete = true, now = Date.now() }: ActivityPage = {},
 ): Promise<void> {
+  const oldest = complete ? null : (events.at(-1)?.created_at ?? null);
+  const expired = new Date(now - FEED_DAYS * DAY_MS).toISOString();
   await db.transaction().execute(async (trx) => {
-    await trx
+    const feed = trx
       .deleteFrom("device_event")
       .where("account_id", "=", accountId)
       .where("app_id", "=", appId)
-      .where("device_label", "is not", null)
-      .execute();
+      .where("device_label", "is not", null);
+    let answered = feed;
+    if (category) answered = answered.where("category", "=", category);
+    if (oldest) answered = answered.where("created_at", ">=", oldest);
+    await answered.execute();
+    await feed.where("created_at", "<", expired).execute();
     for (let i = 0; i < events.length; i += CHUNK)
       await trx
         .insertInto("device_event")
@@ -128,22 +162,33 @@ export async function saveActivity(
   });
 }
 
-/** Devices of an app, most recently seen first; `term` matches any name the device carries. */
+const attachedLike = (like: string) => sql<SqlBool>`EXISTS (
+  SELECT 1 FROM json_each(device.attributes) AS attached WHERE attached.value LIKE ${like}
+)`;
+
+/**
+ * Devices of an app, most recently seen first; `term` matches any name the device carries and
+ * whatever the app attached to it, such as who is signed in.
+ */
 export function listDevices(
   db: Kysely<Database>,
   accountId: string,
   appId: string,
   term = "",
+  filter: DeviceFilter = {},
 ): Promise<Device[]> {
   let query = db
     .selectFrom("device")
     .selectAll()
     .where("account_id", "=", accountId)
-    .where("app_id", "=", appId);
+    .where("app_id", "=", appId)
+    .where(matchesDevice(filter));
   const needle = term.trim();
   if (needle) {
     const like = `%${needle}%`;
-    query = query.where((eb) => eb.or(SEARCHED.map((column) => eb(column, "like", like))));
+    query = query.where((eb) =>
+      eb.or([...SEARCHED.map((column) => eb(column, "like", like)), attachedLike(like)]),
+    );
   }
   return query.orderBy("last_seen_at", "desc").limit(500).execute();
 }
@@ -177,20 +222,37 @@ export function listDeviceEvents(
     .execute();
 }
 
-/** The app-wide feed, newest first. */
+/** The app-wide feed or one `category` of it, newest first. */
 export function listActivity(
   db: Kysely<Database>,
   accountId: string,
   appId: string,
+  category: string | null = null,
   limit = 100,
 ): Promise<DeviceEvent[]> {
-  return db
+  let query = db
     .selectFrom("device_event")
     .selectAll()
     .where("account_id", "=", accountId)
     .where("app_id", "=", appId)
+    .where("device_label", "is not", null);
+  if (category) query = query.where("category", "=", category);
+  return query.orderBy("created_at", "desc").limit(limit).execute();
+}
+
+/** How many events of each category the phone holds of the app-wide feed. */
+export async function countActivity(
+  db: Kysely<Database>,
+  accountId: string,
+  appId: string,
+): Promise<Record<string, number>> {
+  const rows = await db
+    .selectFrom("device_event")
+    .select((eb) => ["category", eb.fn.countAll<number>().as("events")])
+    .where("account_id", "=", accountId)
+    .where("app_id", "=", appId)
     .where("device_label", "is not", null)
-    .orderBy("created_at", "desc")
-    .limit(limit)
+    .groupBy("category")
     .execute();
+  return Object.fromEntries(rows.map((row) => [row.category, Number(row.events)]));
 }

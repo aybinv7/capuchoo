@@ -33,6 +33,13 @@
           </template>
         </ReplayControls>
       </ReplayStage>
+      <SessionIdentity
+        v-if="session && !fullscreen"
+        class="shrink-0"
+        :person="person"
+        :phone="title"
+        @open="infoOpen = true"
+      />
       <PlaybackBar
         :time="scrubber.time.value"
         :duration="playback.duration.value"
@@ -80,6 +87,8 @@
       v-model:open="infoOpen"
       :title="title"
       :session="session"
+      :owner="owner"
+      :attributes="attributes"
       :can-assist="access.allows('tester')"
       @share="shareSession"
       @device="openDevice"
@@ -91,6 +100,7 @@
 import type { Router } from "framework7/types";
 import { useAccess } from "@/shared/access/useAccess";
 import { credentialsOf } from "@/shared/session/useSession";
+import { ownedDeviceLabel } from "@/shared/utils/device/deviceOwner";
 import { recordedDeviceLabel } from "@/shared/utils/device/recordedDevice";
 import { formatBytes, formatRelative } from "@/shared/utils/format/format";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
@@ -98,10 +108,12 @@ import ActivitySheet from "../components/ActivitySheet.vue";
 import PlaybackBar from "../components/PlaybackBar.vue";
 import ReplayControls from "../components/ReplayControls.vue";
 import ReplayStage from "../components/ReplayStage.vue";
+import SessionIdentity from "../components/SessionIdentity.vue";
 import SessionInfoSheet from "../components/SessionInfoSheet.vue";
 import ReplayLenses from "../components/ReplayLenses.vue";
 import { useSessionLenses, type ActivityItem } from "../composables/useSessionActivity";
 import { useScrubber } from "../composables/useScrubber";
+import { useSessionOwner } from "../composables/useSessionOwner";
 import { useSessionPlayback } from "../composables/useSessionPlayback";
 import { useReplayFullscreen } from "../composables/useReplayFullscreen";
 import { useSystemShare } from "@/shared/composables/share/useSystemShare";
@@ -130,6 +142,8 @@ const lenses = useSessionLenses(playback.lanes, playback.origin, player.time);
 const marks = computed(() => timelineMarks(lenses.story.value, playback.duration.value));
 
 const session = computed(() => playback.detail.value?.session ?? null);
+const { owner, attributes } = useSessionOwner(session);
+const person = computed(() => owner.value.name ?? owner.value.email);
 const opened = shallowRef<ActivityItem | null>(null);
 const infoOpen = ref(false);
 const fullscreen = useReplayFullscreen();
@@ -185,7 +199,10 @@ function playFrom(ms: number): void {
 function openDevice(kind: "live" | "assist"): void {
   const current = session.value;
   if (!current?.device_uuid) return;
-  const query = new URLSearchParams({ session: current.id, name: title.value });
+  const query = new URLSearchParams({
+    session: current.id,
+    name: ownedDeviceLabel(person.value, title.value),
+  });
   f7router.navigate(`/${kind}/${encodeURIComponent(current.device_uuid)}/?${query.toString()}`);
 }
 </script>

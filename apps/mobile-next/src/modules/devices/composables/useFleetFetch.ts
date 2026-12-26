@@ -15,13 +15,14 @@ interface FleetContext {
  * query; this says whether a fetch is under way and why the last one failed.
  */
 export function useFleetFetch<T = void>(
-  scope: readonly string[],
+  scope: MaybeRefOrGetter<readonly unknown[]>,
   run: (context: FleetContext) => Promise<T>,
 ) {
   const { app } = useWorkspace();
 
   return useServerFetch<T | undefined>({
-    key: () => (app.value ? ["devices", ...scope, app.value.accountId, app.value.id] : null),
+    key: () =>
+      app.value ? ["devices", ...toValue(scope), app.value.accountId, app.value.id] : null,
     run: async (signal) => {
       const current = app.value;
       const found = current ? credentialsOf(current.accountId) : null;

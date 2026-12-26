@@ -56,6 +56,7 @@ export interface ServerDeviceRef {
   manufacturer?: string | null;
   model: string | null;
   model_name?: string | null;
+  attributes?: Record<string, unknown> | null;
 }
 
 /** One row of `GET /api/apps/:id/device-events`. */

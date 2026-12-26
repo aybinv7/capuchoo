@@ -8,7 +8,7 @@
       </M3Shape>
     </template>
     <span class="flex items-center gap-2">
-      <span class="type-body-large truncate text-on-surface">{{ model }}</span>
+      <span class="type-body-large truncate text-on-surface">{{ person ?? model }}</span>
       <span
         v-if="props.session.live"
         class="type-label-small rounded-full bg-live px-2 text-on-live"
@@ -21,6 +21,7 @@
         <span v-if="props.session.note" class="line-clamp-2 text-on-surface"
           >“{{ props.session.note }}”</span
         >
+        <span v-if="person" class="truncate">{{ model }}</span>
         <span>{{ facts }}</span>
       </span>
     </template>
@@ -40,15 +41,21 @@
 <script setup lang="ts">
 import type { MaterialShapeName } from "@cavulsqa/m3e";
 import type { Recording } from "@/domains/insights/insights.repository";
+import { ownerLabel } from "@/shared/utils/device/deviceOwner";
 import { recordedDeviceLabel } from "@/shared/utils/device/recordedDevice";
 import { formatDuration, formatRelative } from "@/shared/utils/format/format";
 
-/** One recorded session: whose phone, which build, how long, and whether it is a report. */
-const props = defineProps<{ session: Recording }>();
+/**
+ * One recorded session: who is on the phone, which phone, which build, how long, and whether it is
+ * a report. A list of one phone's sessions leaves `owner_attributes` out, since every row would
+ * name the same person.
+ */
+const props = defineProps<{ session: Recording & { owner_attributes?: string | null } }>();
 const emit = defineEmits<{ open: [] }>();
 const { t, te, locale } = useI18n();
 
 const model = computed(() => recordedDeviceLabel(props.session.device, props.session.device_id));
+const person = computed(() => ownerLabel(props.session.owner_attributes));
 const length = computed(() => formatDuration(props.session.duration_ms));
 const facts = computed(() =>
   [

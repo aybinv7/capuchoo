@@ -7,6 +7,7 @@ import type {
   ServerDeviceRef,
 } from "@/shared/api/fleet.types";
 import type { DeviceEventTable, DeviceTable } from "@/shared/database/schema";
+import { ownedDeviceLabel, ownerLabel } from "@/shared/utils/device/deviceOwner";
 
 /** The name a person would recognise a device by, most specific first. */
 export function deviceLabel(
@@ -75,7 +76,7 @@ export function toDeviceEvents(
 }
 
 function refLabel(ref: ServerDeviceRef | null): string | null {
-  return ref ? deviceLabel(ref) : null;
+  return ref ? ownedDeviceLabel(ownerLabel(ref.attributes), deviceLabel(ref)) : null;
 }
 
 export function toActivity(

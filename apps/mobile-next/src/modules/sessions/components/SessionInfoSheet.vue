@@ -11,9 +11,15 @@
           class="flex size-16 items-center justify-center bg-secondary-container text-on-secondary-container"
           aria-hidden="true"
         >
-          <i-ms-phone-android-outline-rounded class="size-7" />
+          <i-ms-person-outline-rounded v-if="person" class="size-7" />
+          <i-ms-phone-android-outline-rounded v-else class="size-7" />
         </M3Shape>
-        <h2 class="type-title-large m-0 break-words text-on-surface">{{ props.title }}</h2>
+        <h2 class="type-title-large m-0 max-w-full break-words text-on-surface" dir="auto">
+          {{ person ?? props.title }}
+        </h2>
+        <span v-if="person" class="type-body-large break-words text-on-surface">
+          {{ props.title }}
+        </span>
         <span v-if="system" class="type-body-medium text-on-surface-variant">{{ system }}</span>
         <div class="flex flex-wrap justify-center gap-2 pt-1">
           <span
@@ -89,6 +95,13 @@
         </figcaption>
       </figure>
 
+      <section v-if="person" class="flex flex-col gap-2">
+        <h3 class="type-title-small-emphasized m-0 px-2 text-primary">{{ t("person.title") }}</h3>
+        <PersonCard :owner="props.owner" />
+        <p class="type-body-small m-0 px-2 text-on-surface-variant">{{ t("person.now") }}</p>
+      </section>
+
+      <FactList v-if="attached.length > 0" :facts="attached" />
       <FactList :facts="facts" />
     </div>
   </M3BottomSheet>
@@ -103,17 +116,24 @@ import {
   formatRelative,
 } from "@/shared/utils/format/format";
 import { useCopy } from "@/shared/composables/clipboard/useCopy";
+import PersonCard from "@/shared/components/identity/PersonCard.vue";
 import FactList, { type Fact } from "@/shared/components/layout/FactList.vue";
+import { attributeFacts } from "@/shared/utils/device/attributeFacts";
+import type { DeviceOwner } from "@/shared/utils/device/deviceOwner";
 
 /**
- * The session itself, one tap from the replay: the device it ran on, the build, the reporter's
- * note, and what to do with it - share it, copy the device's id, watch or assist that device now.
+ * The session itself, one tap from the replay: who is on the phone and which phone, the build, the
+ * reporter's note, and what to do with it - share it, copy the device's id, watch or assist that
+ * device now.
  */
 const props = defineProps<{
   open: boolean;
   /** The device the session was recorded on; the replay has no bar to carry it. */
   title: string;
   session: ServerRecording;
+  owner: DeviceOwner;
+  /** Everything else the app attached to the phone. */
+  attributes: readonly [key: string, value: unknown][];
   canAssist: boolean;
 }>();
 const emit = defineEmits<{
@@ -126,6 +146,8 @@ const { copy } = useCopy();
 
 const text = (value: unknown) => (typeof value === "string" && value ? value : null);
 const device = computed(() => props.session.device ?? {});
+const person = computed(() => props.owner.name ?? props.owner.email);
+const attached = computed(() => attributeFacts(props.attributes));
 
 const system = computed(() => {
   const maker = text(device.value.manufacturer);

@@ -11,6 +11,7 @@
           <template #leading><i-ms-search-rounded /></template>
         </M3SearchBar>
       </div>
+      <DeviceRefine :refine="list.refine.value" @update="list.refine.value = $event" />
       <FetchNotice :loading="list.loading.value" :error="list.error.value" />
 
       <p v-if="countLine" class="type-label-medium m-0 px-6 text-on-surface-variant">
@@ -34,10 +35,13 @@
       <EmptyState
         v-else-if="list.loaded.value && !list.loading.value"
         shape="cookie6Sided"
-        :headline="t(list.term.value ? 'devices.noMatch.headline' : 'devices.empty.headline')"
-        :text="t(list.term.value ? 'devices.noMatch.text' : 'devices.empty.text')"
+        :headline="t(`devices.${nothing}.headline`)"
+        :text="t(`devices.${nothing}.text`)"
       >
         <template #icon><i-ms-devices-rounded class="size-10" /></template>
+        <M3Button v-if="list.refined.value" variant="tonal" size="s" @click="list.clearRefine">
+          {{ t("devices.refine.clear") }}
+        </M3Button>
       </EmptyState>
     </div>
   </AppPage>
@@ -49,16 +53,23 @@ import type { Router } from "framework7/types";
 import EmptyState from "@/shared/components/layout/EmptyState.vue";
 import { formatCount } from "@/shared/utils/format/format";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
+import DeviceRefine from "../components/DeviceRefine.vue";
 import DeviceRow from "../components/DeviceRow.vue";
 import FetchNotice from "../components/FetchNotice.vue";
 import { useDeviceList } from "../composables/useDeviceList";
+import { refineFromQuery } from "../utils/deviceRefine";
 
-const props = defineProps<{ f7router: Router.Router }>();
+/** The app's fleet, searched and narrowed; another screen may open it already narrowed. */
+const props = defineProps<{ f7route: Router.Route; f7router: Router.Router }>();
 const { t, locale } = useI18n();
 const { app } = useWorkspace();
-const list = useDeviceList();
+const list = useDeviceList(refineFromQuery(props.f7route.query));
 const now = Date.now();
 
+const nothing = computed(() => {
+  if (list.term.value) return "noMatch";
+  return list.refined.value ? "refine.none" : "empty";
+});
 const countLine = computed(() => {
   const shown = list.devices.value.length;
   const total = list.total.value;

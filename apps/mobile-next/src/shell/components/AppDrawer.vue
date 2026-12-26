@@ -12,9 +12,9 @@
         <BrandMark class="size-9 shrink-0 text-on-surface" />
         <div class="flex min-w-0 flex-col">
           <span class="type-title-large-emphasized truncate text-on-surface">{{ appName }}</span>
-          <span class="mono type-label-small text-on-surface-variant" dir="ltr"
-            >v{{ version }}</span
-          >
+          <span class="mono type-label-small truncate text-on-surface-variant" dir="ltr">
+            {{ running }}
+          </span>
         </div>
       </div>
     </template>
@@ -72,6 +72,7 @@ import DownloadIcon from "~icons/material-symbols/download-rounded";
 import SettingsIcon from "~icons/material-symbols/settings-outline-rounded";
 import BrandMark from "@/shared/components/brand/BrandMark.vue";
 import { useSession } from "@/shared/session/useSession";
+import { selfUpdate } from "@/shared/updates/selfUpdate";
 import { useDrawerContext } from "../composables/useDrawerContext";
 import AccountSwitcher from "./AccountSwitcher.vue";
 import DrawerAccount from "./DrawerAccount.vue";
@@ -96,7 +97,11 @@ const context = useDrawerContext();
 const { active, open } = useActiveTab();
 const switcherOpen = ref(false);
 const appName = __APP_NAME__;
-const version = __APP_VERSION__;
+const running = computed(() =>
+  [`v${selfUpdate.status.value.version}`, selfUpdate.status.value.channel]
+    .filter(Boolean)
+    .join(" · "),
+);
 
 function go(path: string) {
   drawer.close();

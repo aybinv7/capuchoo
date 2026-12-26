@@ -24,7 +24,7 @@
       v-for="option in props.options"
       :key="option.value"
       :label="option.label"
-      :trailing-text="String(option.count)"
+      :trailing-text="option.count === undefined ? undefined : String(option.count)"
       :selected="option.value === props.value"
       checkable
       @select="emit('choose', option.value)"
@@ -36,12 +36,13 @@
 export interface FilterOption {
   value: string;
   label: string;
-  count: number;
+  /** How many rows the choice keeps, where that is known. */
+  count?: number;
 }
 
 /**
- * One way to narrow the list, as a chip that names what it is set to and opens its choices, each
- * with how many sessions it keeps. "Any" clears it.
+ * One way to narrow a list, as a chip that names what it is set to and opens its choices, each
+ * with how many rows it keeps. "Any" clears it.
  */
 const props = defineProps<{
   label: string;

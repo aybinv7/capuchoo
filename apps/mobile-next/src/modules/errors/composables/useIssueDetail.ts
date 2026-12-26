@@ -17,7 +17,7 @@ import { useWorkspace } from "@/shared/workspace/useWorkspace";
 /**
  * One error and the sessions it happened in. The sessions are fetched when the page opens - they
  * are only ever needed here - and kept, so a second visit and an offline one show them at once.
- * Reads `issue` and `issue_session`.
+ * Reads `issue`, `issue_session` and `device`.
  */
 export function useIssueDetail(issueId: string) {
   const { app } = useWorkspace();
@@ -39,7 +39,7 @@ export function useIssueDetail(issueId: string) {
       return { issue, sessions };
     },
     {
-      tables: ["issue", "issue_session"],
+      tables: ["issue", "issue_session", "device"],
       queryKey: () => ["errors:detail", app.value?.accountId, issueId],
       debounce: 50,
     },

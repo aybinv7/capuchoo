@@ -130,6 +130,21 @@ Modules import from `shared` and `domains` only, never from each other.
   console, network and steps.
 - Problem reports are a filtered view of sessions (`start = shake | manual`) with the note first.
 
+**Whose session it is.** An app attaches who is signed in with `setDeviceAttributes`, under keys of
+its own choosing; `shared/utils/device/deviceOwner.ts` finds the name and email among them. The
+person heads a session's row, the line under the replay and its details, and a device's row and
+page. The server returns `attributes` on a session from the phone's row, so it is **who is on the
+phone now**, not who was when it was recorded: a phone handed over names its new holder, and one
+signed out names nobody. A server from before that field is asked for its devices after each insight
+sync, and the lists join them. The person is never put in the text shared to another app.
+
+**The overview opens what it counts.** Active today, a version of the fleet and an install outcome
+open the devices and the update activity already narrowed (`/devices/?active=1`, `?version=`,
+`?channel=`, `/devices/activity/?show=failed`); sessions, sessions with errors and a version of
+sessions ask the Sessions section through `sessionFilter`. Each filter is asked of the server as
+well as of the phone's rows, and `saveDevices` / `saveActivity` replace only what such a page
+answers for, so a narrowed fetch never empties the full list.
+
 ### Live and assist
 
 - Watch: viewer WebSocket, rendered through the same replay surface in live mode.
@@ -155,6 +170,10 @@ As built in Phase 7, and on for the dev flavour since 0.2.0:
   plugin off explicitly (`autoUpdate: false`, empty URLs) - its defaults would otherwise check and
   report to `plugin.capgo.app` - and neither the updater nor the recorder is loaded.
 - **Web bundles** come through the updater and are offered as a restart.
+- **Settings > About** checks by hand and shows the channel the server last answered for, the
+  version running and the installed build under it. `shared/updates/selfUpdate.ts` holds that
+  status; only the shell knows the updater. An update found by hand is offered there and not
+  announced twice.
 - **Native versions** are not downloaded by the updater. Capuchoo already installs APKs with its own
   PackageInstaller path and library, so the offer opens Capuchoo's own Builds on whichever signed-in
   server lists its bundle id; the updater's four native-path plugins are not installed.

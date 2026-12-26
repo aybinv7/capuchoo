@@ -212,6 +212,8 @@ export interface ServerRecording {
   device: Record<string, unknown> | null;
   /** What the phone's model is sold as; absent from servers that do not know. */
   model_name?: string | null;
+  /** What the app has on that phone now, such as who is signed in; absent from older servers. */
+  attributes?: Record<string, unknown> | null;
   started_at: string;
   ended_at: string;
   duration_ms: number;
@@ -227,6 +229,7 @@ export interface ServerIssueSession {
   device_id: string;
   device?: Record<string, unknown> | null;
   model_name?: string | null;
+  attributes?: Record<string, unknown> | null;
   version_name: string | null;
   note: string | null;
   started_at: string;

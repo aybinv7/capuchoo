@@ -71,6 +71,18 @@
         </p>
       </section>
 
+      <section v-if="person" class="flex flex-col gap-2">
+        <h2 class="type-title-small-emphasized m-0 px-2 text-primary">{{ t("person.title") }}</h2>
+        <PersonCard :owner="detail.owner.value" />
+      </section>
+
+      <section v-if="attached.length > 0" class="flex flex-col gap-2">
+        <h2 class="type-title-small-emphasized m-0 px-2 text-primary">
+          {{ t("devices.attributes") }}
+        </h2>
+        <FactList :facts="attached" />
+      </section>
+
       <section class="flex flex-col gap-2">
         <h2 class="type-title-small-emphasized m-0 px-2 text-primary">
           {{ t("devices.sessions.title") }}
@@ -108,13 +120,6 @@
         <FactList :facts="facts" />
       </section>
 
-      <section v-if="attributeFacts.length > 0" class="flex flex-col gap-2">
-        <h2 class="type-title-small-emphasized m-0 px-2 text-primary">
-          {{ t("devices.attributes") }}
-        </h2>
-        <FactList :facts="attributeFacts" />
-      </section>
-
       <section class="flex flex-col gap-2">
         <h2 class="type-title-small-emphasized m-0 px-2 text-primary">
           {{ t("devices.timeline") }}
@@ -142,9 +147,12 @@ import BrandPullToRefresh from "@/shared/components/brand/BrandPullToRefresh.vue
 import { modelLabel } from "@capuchoo/core";
 import type { Router } from "framework7/types";
 import { deviceLabel } from "@/domains/fleet/fleet.mappers";
+import PersonCard from "@/shared/components/identity/PersonCard.vue";
 import FactList, { type Fact } from "@/shared/components/layout/FactList.vue";
 import SessionRow from "@/shared/components/sessions/SessionRow.vue";
 import { useDeviceSessions } from "@/shared/insights/useDeviceSessions";
+import { attributeFacts } from "@/shared/utils/device/attributeFacts";
+import { ownedDeviceLabel } from "@/shared/utils/device/deviceOwner";
 import { formatRelative } from "@/shared/utils/format/format";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
 import DeviceEventRow from "../components/DeviceEventRow.vue";
@@ -163,10 +171,13 @@ const detail = useDeviceDetail(String(props.f7route.params.id));
 const device = detail.device;
 const deviceUuid = String(props.f7route.params.id);
 const sessions = useDeviceSessions(deviceUuid, 3);
-const allSessionsPath = computed(
-  () => `/sessions/device/${deviceUuid}/?${new URLSearchParams({ label: label.value }).toString()}`,
-);
+const allSessionsPath = computed(() => {
+  const query = new URLSearchParams({ label: ownedDeviceLabel(person.value, label.value) });
+  return `/sessions/device/${deviceUuid}/?${query.toString()}`;
+});
 
+const person = computed(() => detail.owner.value.name ?? detail.owner.value.email);
+const attached = computed(() => attributeFacts(detail.attributes.value));
 const label = computed(() => (device.value ? deviceLabel(device.value) : t("devices.device")));
 const active = computed(
   () => !!device.value && Date.now() - Date.parse(device.value.last_seen_at) < ACTIVE_MS,
@@ -212,14 +223,6 @@ const facts = computed<Fact[]>(() => {
   ];
   return list.filter((fact): fact is Fact => fact !== null);
 });
-
-const attributeFacts = computed<Fact[]>(() =>
-  detail.attributes.value.map(([key, value]) => ({
-    key,
-    title: key,
-    value: typeof value === "string" ? value : JSON.stringify(value),
-  })),
-);
 
 async function copyId(): Promise<void> {
   if (!device.value) return;

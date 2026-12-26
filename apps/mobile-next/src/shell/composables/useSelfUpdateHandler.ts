@@ -5,7 +5,9 @@ import { useActiveTab } from "@/shared/composables/navigation/useActiveTab";
 import { getDatabase } from "@/shared/database";
 import { clearCookies } from "@/shared/native/cookies";
 import { useSession } from "@/shared/session/useSession";
+import { provideSelfUpdate, reportSelfUpdate } from "@/shared/updates/selfUpdate";
 import { useFocusApp } from "@/shared/workspace/focusApp";
+import { useSelfUpdateStatus } from "./useSelfUpdateStatus";
 
 type Updater = ReturnType<typeof import("@capuchoo/updater/vue").useUpdater>;
 
@@ -13,8 +15,9 @@ type Updater = ReturnType<typeof import("@capuchoo/updater/vue").useUpdater>;
  * Capuchoo updating itself. A web bundle is offered as a restart; a new native version is not
  * downloaded here at all - Capuchoo already installs APKs, with its own installer and its own
  * library, so the offer opens Capuchoo's builds on whichever signed-in server ships it, the way
- * any other app is updated from this phone. Nothing runs, and the updater is not even loaded,
- * without a configured server.
+ * any other app is updated from this phone. A check asked for by hand shows its answer where it was
+ * asked, so only one found in the background is announced. Nothing runs, and the updater is not
+ * even loaded, without a configured server.
  */
 export function useSelfUpdateHandler(): void {
   if (!selfUpdates.enabled || !Capacitor.isNativePlatform()) return;
@@ -28,6 +31,7 @@ export function useSelfUpdateHandler(): void {
   const scope = effectScope();
   onScopeDispose(() => scope.stop());
   const offered = new Set<string>();
+  let askedByHand = false;
 
   async function openOwnBuilds(): Promise<void> {
     const [own] = await findAppsByBundle(
@@ -70,25 +74,57 @@ export function useSelfUpdateHandler(): void {
   }
 
   function follow(updater: Updater): void {
-    watch(updater.currentUpdate, (update) => {
-      if (!update) return;
-      const key = `${update.kind}:${update.version}`;
-      if (offered.has(key)) return;
-      offered.add(key);
-      if (update.kind === "native") void offerNative(update.version, update.required);
-      else void offerBundle(updater, update.version);
-    });
+    useSelfUpdateStatus(updater);
+    watch(
+      updater.currentUpdate,
+      (update) => {
+        if (!update) return;
+        const key = `${update.kind}:${update.version}`;
+        if (offered.has(key)) return;
+        offered.add(key);
+        if (askedByHand) return;
+        if (update.kind === "native") void offerNative(update.version, update.required);
+        else void offerBundle(updater, update.version);
+      },
+      { flush: "sync" },
+    );
     watch(updater.error, (error) => {
       if (error) console.warn("[self-update]", error);
     });
   }
 
-  void clearCookies()
+  async function checkByHand(updater: Updater): Promise<void> {
+    askedByHand = true;
+    try {
+      await updater.check();
+    } finally {
+      askedByHand = false;
+    }
+  }
+
+  async function apply(updater: Updater): Promise<void> {
+    const update = updater.currentUpdate.value;
+    if (!update) return;
+    if (update.kind === "native") await openOwnBuilds();
+    else await updater.startDownload();
+  }
+
+  reportSelfUpdate({ supported: true, channel: selfUpdates.channel });
+  const started = clearCookies()
     .then(() => import("@capuchoo/updater/vue"))
-    .then(async ({ useUpdater }) => {
+    .then(({ useUpdater }) => {
       const updater = useUpdater();
       scope.run(() => follow(updater));
-      await updater.init();
-    })
-    .catch((error: unknown) => console.error("[self-update] the updater could not start", error));
+      return updater;
+    });
+  provideSelfUpdate({
+    check: async () => checkByHand(await started),
+    apply: async () => apply(await started),
+  });
+  started
+    .then((updater) => updater.init())
+    .catch((error: unknown) => {
+      console.error("[self-update] the updater could not start", error);
+      reportSelfUpdate({ problem: { kind: "refused", detail: String(error) } });
+    });
 }

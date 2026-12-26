@@ -14,6 +14,13 @@ export type Recording = Selectable<RecordingTable>;
 export type RecordingStats = Selectable<RecordingStatsTable>;
 export type IssueSession = Selectable<IssueSessionTable>;
 
+/** The attributes of the phone a session came from: the server's word, else the device list's. */
+interface Owned {
+  owner_attributes: string | null;
+}
+export type OwnedRecording = Recording & Owned;
+export type OwnedIssueSession = IssueSession & Owned;
+
 const CHUNK = 100;
 
 async function insertChunks<T extends "issue" | "recording" | "issue_session">(
@@ -126,17 +133,27 @@ export async function findIssue(
   return row ?? null;
 }
 
+/** Where an error happened, newest first. Reads `issue_session` and `device`. */
 export function listIssueSessions(
   db: Kysely<Database>,
   accountId: string,
   issueId: string,
-): Promise<IssueSession[]> {
+): Promise<OwnedIssueSession[]> {
   return db
     .selectFrom("issue_session")
-    .selectAll()
-    .where("account_id", "=", accountId)
-    .where("issue_id", "=", issueId)
-    .orderBy("started_at", "desc")
+    .leftJoin("device", (join) =>
+      join
+        .onRef("device.account_id", "=", "issue_session.account_id")
+        .onRef("device.app_id", "=", "issue_session.app_id")
+        .onRef("device.device_id", "=", "issue_session.device_id"),
+    )
+    .selectAll("issue_session")
+    .select((eb) =>
+      eb.fn.coalesce("issue_session.attributes", "device.attributes").as("owner_attributes"),
+    )
+    .where("issue_session.account_id", "=", accountId)
+    .where("issue_session.issue_id", "=", issueId)
+    .orderBy("issue_session.started_at", "desc")
     .execute();
 }
 
@@ -149,24 +166,33 @@ export interface RecordingRefine {
   channel?: string | null;
 }
 
+/** An app's stored sessions with whose phone each came from. Reads `recording` and `device`. */
 export function listRecordings(
   db: Kysely<Database>,
   accountId: string,
   appId: string,
   filter: RecordingFilter,
   refine: RecordingRefine = {},
-): Promise<Recording[]> {
+): Promise<OwnedRecording[]> {
   let query = db
     .selectFrom("recording")
-    .selectAll()
-    .where("account_id", "=", accountId)
-    .where("app_id", "=", appId);
-  if (filter === "errors") query = query.where("error_count", ">", 0);
-  if (filter === "reports") query = query.where("note", "is not", null);
-  if (refine.deviceUuid) query = query.where("device_uuid", "=", refine.deviceUuid);
-  if (refine.version) query = query.where("version_name", "=", refine.version);
-  if (refine.channel) query = query.where("channel", "=", refine.channel);
-  return query.orderBy("started_at", "desc").execute();
+    .leftJoin("device", (join) =>
+      join
+        .onRef("device.account_id", "=", "recording.account_id")
+        .onRef("device.id", "=", "recording.device_uuid"),
+    )
+    .selectAll("recording")
+    .select((eb) =>
+      eb.fn.coalesce("recording.attributes", "device.attributes").as("owner_attributes"),
+    )
+    .where("recording.account_id", "=", accountId)
+    .where("recording.app_id", "=", appId);
+  if (filter === "errors") query = query.where("recording.error_count", ">", 0);
+  if (filter === "reports") query = query.where("recording.note", "is not", null);
+  if (refine.deviceUuid) query = query.where("recording.device_uuid", "=", refine.deviceUuid);
+  if (refine.version) query = query.where("recording.version_name", "=", refine.version);
+  if (refine.channel) query = query.where("recording.channel", "=", refine.channel);
+  return query.orderBy("recording.started_at", "desc").execute();
 }
 
 export interface RecordingFacets {
@@ -175,6 +201,7 @@ export interface RecordingFacets {
     device: string;
     deviceId: string;
     label: string | null;
+    attributes: string | null;
     sessions: number;
   }[];
   versions: { value: string; sessions: number }[];
@@ -215,6 +242,7 @@ export async function recordingFacets(
             ),
           )
           .as("label"),
+        eb.fn.max(eb.fn.coalesce("recording.attributes", "device.attributes")).as("attributes"),
         eb.fn.countAll<number>().as("sessions"),
       ])
       .groupBy("recording.device_uuid")
@@ -239,6 +267,7 @@ export async function recordingFacets(
       device: String(row.device ?? "{}"),
       deviceId: String(row.deviceId ?? ""),
       label: row.label ? String(row.label) : null,
+      attributes: row.attributes ? String(row.attributes) : null,
       sessions: Number(row.sessions),
     })),
     versions: versions.map((row) => ({ value: String(row.value), sessions: Number(row.sessions) })),
@@ -280,6 +309,7 @@ export async function upsertRecordings(
           channel: eb.ref("excluded.channel"),
           note: eb.ref("excluded.note"),
           device: eb.ref("excluded.device"),
+          attributes: eb.ref("excluded.attributes"),
           ended_at: eb.ref("excluded.ended_at"),
           duration_ms: eb.ref("excluded.duration_ms"),
           segment_count: eb.ref("excluded.segment_count"),

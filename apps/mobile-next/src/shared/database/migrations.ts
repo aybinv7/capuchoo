@@ -540,4 +540,10 @@ export const migrations: MigrationSet = {
         .execute();
     },
   },
+  "013_session_people": {
+    up: async (db) => {
+      await db.schema.alterTable("recording").addColumn("attributes", "text").execute();
+      await db.schema.alterTable("issue_session").addColumn("attributes", "text").execute();
+    },
+  },
 };

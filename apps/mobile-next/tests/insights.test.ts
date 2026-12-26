@@ -1,6 +1,8 @@
 import { emptyLanes } from "@capuchoo/replay";
 import { describe, expect, test } from "vite-plus/test";
 import { deleteAccount, upsertAccount } from "../src/domains/accounts/accounts.repository.js";
+import { toDevice } from "../src/domains/fleet/fleet.mappers.js";
+import { saveDevices } from "../src/domains/fleet/fleet.repository.js";
 import {
   toIssueSessions,
   toIssues,
@@ -173,6 +175,82 @@ describe("insights repository", () => {
     expect(row?.note).toBeNull();
     expect(row?.device_uuid).toBe("dev-uuid-1");
     expect(row?.error_count).toBe(0);
+  });
+});
+
+describe("whose session it was", () => {
+  const phone = (attributes: Record<string, unknown>) =>
+    toDevice(ACCOUNT, {
+      id: "dev-uuid-1",
+      app_id: APP,
+      device_id: "phone-1",
+      custom_id: null,
+      platform: "android",
+      is_emulator: false,
+      version_name: "1.2.0",
+      version_builtin: null,
+      version_code: null,
+      version_os: null,
+      channel_id: null,
+      channel_name: null,
+      device_name: null,
+      manufacturer: null,
+      model: "Pixel",
+      attributes,
+      last_seen_at: AT,
+      created_at: AT,
+    });
+  const issueSession = (attributes?: Record<string, unknown>) =>
+    toIssueSessions(ACCOUNT, APP, "i1", [
+      {
+        id: "r1",
+        device_id: "phone-1",
+        attributes,
+        version_name: null,
+        note: null,
+        started_at: AT,
+        offset_ms: 0,
+        occurrences: 1,
+      },
+    ]);
+  const amina = JSON.stringify({ name: "Amina B." });
+
+  test("the session's own word comes first, even when it says nobody", async () => {
+    const db = await seeded();
+    await saveDevices(db, ACCOUNT, APP, [phone({ name: "Karim" })]);
+    await upsertRecordings(
+      db,
+      toRecordings(ACCOUNT, APP, [
+        [
+          recording("r1", { attributes: { name: "Amina B." } }),
+          recording("r2", { attributes: {} }),
+        ],
+      ]),
+    );
+    const rows = await listRecordings(db, ACCOUNT, APP, "all");
+    expect(new Map(rows.map((row) => [row.id, row.owner_attributes]))).toEqual(
+      new Map([
+        ["r1", amina],
+        ["r2", "{}"],
+      ]),
+    );
+  });
+
+  test("a server that does not say is answered by the phone's own row", async () => {
+    const db = await seeded();
+    await upsertRecordings(db, toRecordings(ACCOUNT, APP, [[recording("r1")]]));
+    await saveIssueSessions(db, ACCOUNT, "i1", issueSession());
+    expect((await listRecordings(db, ACCOUNT, APP, "all"))[0]?.owner_attributes).toBeNull();
+
+    await saveDevices(db, ACCOUNT, APP, [phone({ name: "Amina B." })]);
+    expect((await listRecordings(db, ACCOUNT, APP, "all"))[0]?.owner_attributes).toBe(amina);
+    expect((await listIssueSessions(db, ACCOUNT, "i1"))[0]?.owner_attributes).toBe(amina);
+    expect((await recordingFacets(db, ACCOUNT, APP)).devices[0]?.attributes).toBe(amina);
+
+    await saveIssueSessions(db, ACCOUNT, "i1", issueSession({ name: "Nadia" }));
+    expect((await listIssueSessions(db, ACCOUNT, "i1"))[0]?.owner_attributes).toBe(
+      JSON.stringify({ name: "Nadia" }),
+    );
   });
 });
 

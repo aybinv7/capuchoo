@@ -496,6 +496,8 @@
     "about": {
       "title": "About",
       "version": "Version",
+      "channel": "Channel",
+      "build": "Installed build",
       "platform": "Platform"
     },
     "role": {
@@ -903,7 +905,16 @@
     "requiredTitle": "Update Capuchoo",
     "requiredText": "Capuchoo {version} is required. Install it from Capuchoo's own builds.",
     "later": "Later",
-    "notListed": "Capuchoo itself is not among your apps on any signed-in server."
+    "notListed": "Capuchoo itself is not among your apps on any signed-in server.",
+    "check": "Check for updates",
+    "checking": "Checking for updates",
+    "applying": "Downloading the update",
+    "current": "Up to date, checked {when}",
+    "never": "Not checked yet",
+    "unreachable": "The update server did not answer. Tap to try again.",
+    "refused": "The update did not go through: {reason}",
+    "howNative": "Install it from Capuchoo's own builds",
+    "howBundle": "Ready after a restart"
   },
   "devices": {
     "title": "Devices",
@@ -976,6 +987,21 @@
       "title": "Recent sessions",
       "all": "All sessions of this phone",
       "none": "This phone has not recorded a session."
+    },
+    "refine": {
+      "seen": "Seen",
+      "anyTime": "Any time",
+      "today": "Active today",
+      "days": "Last {days} days",
+      "version": "Version",
+      "anyVersion": "Any version",
+      "channel": "Channel",
+      "anyChannel": "Any channel",
+      "clear": "Clear filters",
+      "none": {
+        "headline": "No device matches",
+        "text": "No device of this app fits every filter you set."
+      }
     }
   },
   "runs": {
@@ -1360,5 +1386,11 @@
       "confirm": "Discard",
       "keep": "Keep editing"
     }
+  },
+  "person": {
+    "title": "User",
+    "name": "Name",
+    "email": "Email",
+    "now": "Who is on this phone now, as the app says. It can be someone else than when the session was recorded."
   }
 }

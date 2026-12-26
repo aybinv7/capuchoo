@@ -245,6 +245,8 @@ export interface RecordingTable {
   note: string | null;
   /** JSON object the recorder reported about the device, with the server's `model_name`. */
   device: string;
+  /** JSON object of what the app has on that phone; null when the server does not say. */
+  attributes: string | null;
   started_at: string;
   ended_at: string;
   duration_ms: number;
@@ -264,6 +266,8 @@ export interface IssueSessionTable {
   device_id: string;
   /** The phone in words, null on rows stored before migration 011. */
   device_label: string | null;
+  /** JSON object of what the app has on that phone; null when the server does not say. */
+  attributes: string | null;
   version_name: string | null;
   note: string | null;
   started_at: string;

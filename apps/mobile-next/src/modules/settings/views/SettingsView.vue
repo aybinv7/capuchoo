@@ -67,21 +67,13 @@
     </M3List>
 
     <SectionHeader :title="t('settings.about.title')" />
-    <M3List variant="segmented" inset>
-      <M3ListItem :headline="t('settings.about.version')">
-        <template #leading><i-ms-verified-outline-rounded /></template>
-        <template #trailing><span class="mono type-body-medium">{{ version }}</span></template>
-      </M3ListItem>
-      <M3ListItem :headline="t('settings.about.platform')" :trailing-text="platform">
-        <template #leading><i-ms-phone-android-outline-rounded /></template>
-      </M3ListItem>
-    </M3List>
+    <AboutThisApp class="mb-10" />
   </AppPage>
 </template>
 
 <script setup lang="ts">
-import { Capacitor } from "@capacitor/core";
 import type { Router } from "framework7/types";
+import AboutThisApp from "../components/AboutThisApp.vue";
 import PalettePicker from "../components/PalettePicker.vue";
 import SettingsChoice from "../components/SettingsChoice.vue";
 import { useAppearance } from "../composables/useAppearance";
@@ -92,6 +84,4 @@ defineProps<{ f7router: Router.Router }>();
 const { t } = useI18n();
 const appearance = useAppearance();
 const language = useLanguagePicker();
-const version = __APP_VERSION__;
-const platform = Capacitor.getPlatform();
 </script>
