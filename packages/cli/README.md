@@ -37,7 +37,7 @@ $ npm install -g @capuchoo/cli
 $ capuchoo COMMAND
 running command...
 $ capuchoo (--version)
-@capuchoo/cli/0.17.0 win32-x64 node-v26.15.1
+@capuchoo/cli/0.18.0 win32-x64 node-v26.15.1
 $ capuchoo --help [COMMAND]
 USAGE
   $ capuchoo COMMAND
@@ -115,7 +115,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/app/delete.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/app/delete.ts)_
+[src/commands/app/delete.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/app/delete.ts)_
 
 ## `capuchoo app grant EMAIL ROLE`
 
@@ -139,7 +139,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/app/grant.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/app/grant.ts)_
+[src/commands/app/grant.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/app/grant.ts)_
 
 ## `capuchoo app icon`
 
@@ -170,7 +170,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/app/icon.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/app/icon.ts)_
+[src/commands/app/icon.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/app/icon.ts)_
 
 ## `capuchoo app identifier [ACTION] [BUNDLEID]`
 
@@ -239,7 +239,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/app/identifiers.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/app/identifiers.ts)_
+[src/commands/app/identifiers.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/app/identifiers.ts)_
 
 ## `capuchoo app list`
 
@@ -257,7 +257,7 @@ DESCRIPTION
 ```
 
 _See code:
-[src/commands/app/list.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/app/list.ts)_
+[src/commands/app/list.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/app/list.ts)_
 
 ## `capuchoo app revoke EMAIL`
 
@@ -281,7 +281,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/app/revoke.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/app/revoke.ts)_
+[src/commands/app/revoke.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/app/revoke.ts)_
 
 ## `capuchoo app roles`
 
@@ -299,7 +299,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/app/roles.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/app/roles.ts)_
+[src/commands/app/roles.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/app/roles.ts)_
 
 ## `capuchoo auth issue`
 
@@ -325,7 +325,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/auth/issue.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/auth/issue.ts)_
+[src/commands/auth/issue.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/auth/issue.ts)_
 
 ## `capuchoo auth keys`
 
@@ -343,7 +343,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/auth/keys.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/auth/keys.ts)_
+[src/commands/auth/keys.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/auth/keys.ts)_
 
 ## `capuchoo auth login`
 
@@ -367,7 +367,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/auth/login.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/auth/login.ts)_
+[src/commands/auth/login.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/auth/login.ts)_
 
 ## `capuchoo auth logout`
 
@@ -382,7 +382,7 @@ DESCRIPTION
 ```
 
 _See code:
-[src/commands/auth/logout.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/auth/logout.ts)_
+[src/commands/auth/logout.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/auth/logout.ts)_
 
 ## `capuchoo auth revoke ID`
 
@@ -406,7 +406,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/auth/revoke.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/auth/revoke.ts)_
+[src/commands/auth/revoke.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/auth/revoke.ts)_
 
 ## `capuchoo auth whoami`
 
@@ -424,7 +424,7 @@ DESCRIPTION
 ```
 
 _See code:
-[src/commands/auth/whoami.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/auth/whoami.ts)_
+[src/commands/auth/whoami.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/auth/whoami.ts)_
 
 ## `capuchoo channel create [NAME]`
 
@@ -459,7 +459,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/channel/create.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/channel/create.ts)_
+[src/commands/channel/create.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/channel/create.ts)_
 
 ## `capuchoo channel delete [NAME]`
 
@@ -485,7 +485,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/channel/delete.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/channel/delete.ts)_
+[src/commands/channel/delete.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/channel/delete.ts)_
 
 ## `capuchoo channel history CHANNEL`
 
@@ -507,7 +507,7 @@ DESCRIPTION
 ```
 
 _See code:
-[src/commands/channel/history.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/channel/history.ts)_
+[src/commands/channel/history.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/channel/history.ts)_
 
 ## `capuchoo channel list`
 
@@ -525,7 +525,7 @@ DESCRIPTION
 ```
 
 _See code:
-[src/commands/channel/list.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/channel/list.ts)_
+[src/commands/channel/list.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/channel/list.ts)_
 
 ## `capuchoo channel pause CHANNEL`
 
@@ -547,7 +547,7 @@ DESCRIPTION
 ```
 
 _See code:
-[src/commands/channel/pause.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/channel/pause.ts)_
+[src/commands/channel/pause.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/channel/pause.ts)_
 
 ## `capuchoo channel point CHANNEL`
 
@@ -585,7 +585,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/channel/point.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/channel/point.ts)_
+[src/commands/channel/point.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/channel/point.ts)_
 
 ## `capuchoo channel promote CHANNEL`
 
@@ -623,7 +623,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/channel/promote.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/channel/promote.ts)_
+[src/commands/channel/promote.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/channel/promote.ts)_
 
 ## `capuchoo channel resume CHANNEL`
 
@@ -644,7 +644,7 @@ DESCRIPTION
 ```
 
 _See code:
-[src/commands/channel/resume.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/channel/resume.ts)_
+[src/commands/channel/resume.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/channel/resume.ts)_
 
 ## `capuchoo ci init`
 
@@ -687,7 +687,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/ci/init.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/ci/init.ts)_
+[src/commands/ci/init.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/ci/init.ts)_
 
 ## `capuchoo config list`
 
@@ -705,7 +705,7 @@ DESCRIPTION
 ```
 
 _See code:
-[src/commands/config/list.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/config/list.ts)_
+[src/commands/config/list.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/config/list.ts)_
 
 ## `capuchoo config set KEY VALUE`
 
@@ -729,7 +729,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/config/set.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/config/set.ts)_
+[src/commands/config/set.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/config/set.ts)_
 
 ## `capuchoo deploy native`
 
@@ -783,7 +783,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/deploy/native.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/deploy/native.ts)_
+[src/commands/deploy/native.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/deploy/native.ts)_
 
 ## `capuchoo deploy ota`
 
@@ -826,7 +826,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/deploy/ota.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/deploy/ota.ts)_
+[src/commands/deploy/ota.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/deploy/ota.ts)_
 
 ## `capuchoo doctor`
 
@@ -844,7 +844,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/doctor.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/doctor.ts)_
+[src/commands/doctor.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/doctor.ts)_
 
 ## `capuchoo help [COMMAND]`
 
@@ -916,7 +916,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/init.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/init.ts)_
+[src/commands/init.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/init.ts)_
 
 ## `capuchoo keys init`
 
@@ -947,7 +947,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/keys/init.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/keys/init.ts)_
+[src/commands/keys/init.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/keys/init.ts)_
 
 ## `capuchoo keys show`
 
@@ -965,7 +965,7 @@ DESCRIPTION
 ```
 
 _See code:
-[src/commands/keys/show.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/keys/show.ts)_
+[src/commands/keys/show.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/keys/show.ts)_
 
 ## `capuchoo menu`
 
@@ -985,7 +985,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/menu.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/menu.ts)_
+[src/commands/menu.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/menu.ts)_
 
 ## `capuchoo org create [NAME]`
 
@@ -1011,7 +1011,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/org/create.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/org/create.ts)_
+[src/commands/org/create.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/org/create.ts)_
 
 ## `capuchoo org invite EMAIL ROLE`
 
@@ -1036,7 +1036,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/org/invite.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/org/invite.ts)_
+[src/commands/org/invite.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/org/invite.ts)_
 
 ## `capuchoo org list`
 
@@ -1054,7 +1054,7 @@ DESCRIPTION
 ```
 
 _See code:
-[src/commands/org/list.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/org/list.ts)_
+[src/commands/org/list.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/org/list.ts)_
 
 ## `capuchoo org members`
 
@@ -1075,7 +1075,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/org/members.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/org/members.ts)_
+[src/commands/org/members.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/org/members.ts)_
 
 ## `capuchoo release list`
 
@@ -1100,7 +1100,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/release/list.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/release/list.ts)_
+[src/commands/release/list.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/release/list.ts)_
 
 ## `capuchoo setup`
 
@@ -1178,7 +1178,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/unlink.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/unlink.ts)_
+[src/commands/unlink.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/unlink.ts)_
 
 ## `capuchoo version bump TYPE`
 
@@ -1205,7 +1205,7 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/version/bump.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/version/bump.ts)_
+[src/commands/version/bump.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/version/bump.ts)_
 
 ## `capuchoo version sync`
 
@@ -1231,5 +1231,5 @@ EXAMPLES
 ```
 
 _See code:
-[src/commands/version/sync.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/version/sync.ts)_
+[src/commands/version/sync.ts](https://github.com/aybinv7/capuchoo/blob/v0.18.0/src/commands/version/sync.ts)_
 <!-- commandsstop -->

@@ -87,8 +87,8 @@ With the setting on:
 - Every native build is a release build signed with production's certificate, on `dev` too: phones
   on `prod` will install that same file.
 - A bundle's `--min-native` has to be one of the shared numbers, checked before anything is built.
-- The version is not changed by a promotion: a bundle published as `0.1.11-dev.2` is `0.1.11-dev.2`
-  on prod. Publish with `-v patch` or an exact version when that matters.
+- A promotion does not change the version, so `-v auto` gives plain names on every channel:
+  `0.1.11`, then `0.1.12`. A bundle published as `0.1.11-dev.2` before that keeps that name on prod.
 
 ## Versions
 
@@ -107,7 +107,8 @@ Neither commits nor tags. A deploy takes its version from `-v`:
 - `auto` - on dev and staging, a prerelease of the next patch numbered after the highest one the
   server holds: `0.1.10` publishes `0.1.11-dev.1`, then `0.1.11-dev.2`. It sorts above what devices
   run and below the `0.1.11` a prod release will take, and needs no commit, so every CI push gets a
-  fresh version. On prod it publishes `package.json` as-is, because a prod version is a decision.
+  fresh version. On prod it publishes `package.json` as-is, because a prod version is a decision. An
+  app that builds once for every channel gets the next plain version instead, on any channel.
 
 Bundle versions are unique per app across every flavour. A deploy whose version the server already
 holds is refused before anything is built; a dry run says so and continues.
@@ -222,7 +223,7 @@ that already has a workflow, the composite action runs a single deploy:
     project-directory: apps/presalio
     channel: staging
     type: ota
-    cli-version: 0.16.0 # pin this in production
+    cli-version: 0.18.0 # pin this in production
     release-notes: Presalio v20.0.1
   env:
     CAPUCHOO_ENDPOINT: ${{ vars.CAPUCHOO_ENDPOINT }}

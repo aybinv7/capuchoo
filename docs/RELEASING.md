@@ -13,12 +13,14 @@ Three packages publish to npm. The apps and the backend do not - they are `priva
 ## How a release happens
 
 1. Bump the version in the package's `package.json`. That file is the source of truth for what gets
-   released.
+   released. Add an entry to [`CHANGELOG.md`](../CHANGELOG.md): what breaks, what is new, what an
+   app has to do. The updater's version is also `RUNTIME_VERSION` in the CLI.
 2. Run `vp run -r build && vp run release:check`. It tells you what will publish, what will be
    skipped, and what is unsafe — see [The gate](#the-gate) below.
 3. Run the **release** workflow (Actions > release > Run workflow). Leave `dry-run` checked the
    first time and read the log.
 4. Run it again with `dry-run` unchecked.
+5. Publish a GitHub release with the changelog's entry as its text, so other apps can follow.
 
 `npm publish` refuses a version that already exists, so a run only ships the packages you actually
 bumped and re-running is safe. Nothing writes back to the repository, so no bot commit races a
