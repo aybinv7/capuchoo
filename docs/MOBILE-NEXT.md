@@ -192,14 +192,21 @@ As built in Phase 7, and on for the dev flavour since 0.2.0:
   first in `main.ts`.
 - **To ship a version:** `vp run libs` (Capacitor loads the updater's built config helper) and
   `vp run -t @capuchoo/cli#build`, then in `apps/mobile-next`
-  `node ../../packages/cli/bin/run.js deploy native -c dev -v minor --type debug --skip-assets`.
+  `node ../../packages/cli/bin/run.js deploy native -c dev -v minor --type release --skip-assets`.
+  One build serves every channel, so `dev` takes release-signed builds only, as `prod` does.
+- **The signing key** is made once, by the person who will keep it:
+  `powershell -ExecutionPolicy Bypass -File tooling/signing/create-release-key.ps1`. It asks for a
+  password, puts the key in `~/keystores` and writes four `CAPUCHOO_KEY*` settings to
+  `android/local.properties`, which git ignores; the same names in the environment win over the
+  file. Without them a release build comes out unsigned and the CLI refuses to publish it. Back up
+  the key and its password: Android only updates an app with the key it was installed with.
+- **The first release-signed version** follows debug-signed ones, so it needs `--allow-cert-change`
+  once. Phones holding the debug build install it as a second app.
 - **The flavour files are not committed here**, unlike the other apps': they name the server, and
   this repository is public. `capuchoo init` writes them again on another machine.
 - **A debug build is `com.ayb.capuchoo.next`**, registered on the app for the dev flavour, so it
   lives next to `com.ayb.capuchoo` on one phone. `VITE_APP_ID` stays `com.ayb.capuchoo`: Gradle adds
   the suffix.
-- **Staging and prod wait on a signing key** (see the swap checklist): there is no release
-  `signingConfig` yet.
 
 ## Swap checklist
 
@@ -223,9 +230,9 @@ is in git history: `git show 749e88b:apps/mobile/<path>`.
 are now what stands between this app and the phones that run the old one:
 
 1. **Open.** Every screen of Phases 2-7 seen on a device against a real server.
-2. **Open.** The production flavour builds `com.ayb.capuchoo`, signed with the old app's key -
-   Android refuses an update signed by another key - so installed phones update in place. The key
-   was never in the repository; it is on the machine that built the old app.
+2. **Open.** A release build is `com.ayb.capuchoo`, the old app's own name, signed with a key made
+   for this app. The old app never had a release `signingConfig`, so its installs carry a debug key,
+   and Android refuses an update signed by another: a phone that still has it uninstalls it first.
 3. Nothing migrates from the old app's storage: people sign in again once.
 4. **Done.** `apps/mobile` removed, with its mentions in the READMEs and `docs/MONOREPO.md`; no
    workspace script or CI job referred to it.

@@ -19,3 +19,8 @@ ios
 
 # Firebase project configuration: supplied per environment, never committed.
 android/app/google-services.json
+
+# Signing keys. The release key lives outside the repository; nothing that looks like one is committed.
+*.jks
+*.keystore
+*.p12

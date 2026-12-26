@@ -199,7 +199,7 @@ goes unnoticed for weeks.
 ## 6. Native signing, for `deploy native --type release`
 
 Android needs a real `signingConfig` in `android/app/build.gradle`, driven by
-`CAPUCHOO_KEYSTORE_PATH`, `CAPUCHOO_KEYSTORE_PASSWORD`, `CAPUCHOO_KEY_ALIAS`,
+`CAPUCHOO_KEYSTORE_FILE`, `CAPUCHOO_KEYSTORE_PASSWORD`, `CAPUCHOO_KEY_ALIAS`,
 `CAPUCHOO_KEY_PASSWORD`. Gradle will happily produce `app-release-unsigned.apk` without one, and
 Android will refuse to install it - so the CLI inspects the artefact and will not publish an
 unsigned release unless you pass `--allow-unsigned`.
