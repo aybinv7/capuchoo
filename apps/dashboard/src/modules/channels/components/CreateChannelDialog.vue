@@ -172,7 +172,7 @@ function submit() {
           <Field orientation="horizontal">
             <FieldContent>
               <FieldLabel for="channel-public">Public</FieldLabel>
-              <FieldDescription>Devices that name no channel may land here.</FieldDescription>
+              <FieldDescription>Named in the list a phone can ask for.</FieldDescription>
             </FieldContent>
             <Switch id="channel-public" v-model="isPublic" />
           </Field>

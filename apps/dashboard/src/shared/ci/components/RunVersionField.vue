@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,16 +13,20 @@ const props = defineProps<{
   /** Deliver pins an exact version, so the other modes are not offered. */
   exactOnly: boolean;
   suggestion: string | null;
+  /** The app builds once for every channel, so its versions are one plain line. */
+  sharedBuilds: boolean;
   error: string | null;
 }>();
 
 const emit = defineEmits<{ edited: [] }>();
 
-const HINTS: Record<VersionMode, string> = {
+const hints = computed<Record<VersionMode, string>>(() => ({
   ref: "The workflow picks the version for the ref, exactly as on a push.",
-  auto: "Bumps the patch of the latest release on the channel.",
+  auto: props.sharedBuilds
+    ? "The next free version, such as 1.4.3. The build keeps it on every channel."
+    : "The next test version of the channel, such as 1.4.3-dev.2.",
   exact: "Publishes or delivers exactly this version.",
-};
+}));
 
 function setMode(value: unknown) {
   if (value === "ref" || value === "auto" || value === "exact") mode.value = value;
@@ -77,7 +82,7 @@ function useSuggestion() {
     <FieldDescription v-else>{{
       props.exactOnly
         ? "The version the client should run. It must already be on prod."
-        : HINTS[mode]
+        : hints[mode]
     }}</FieldDescription>
   </Field>
 </template>

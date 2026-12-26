@@ -3,6 +3,8 @@ import {
   channelForRef,
   createRunForm,
   describeRunForm,
+  productionTarget,
+  startingChannel,
   toRunInput,
   validateRunForm,
   versionFromRef,
@@ -51,6 +53,45 @@ describe("versionFromRef", () => {
     expect(versionFromRef("2.0.0-rc.1", ["2.0.0-rc.1"])).toBe("2.0.0-rc.1");
     expect(versionFromRef("v1.4.2", [])).toBeNull();
     expect(versionFromRef("release-1", ["release-1"])).toBeNull();
+  });
+});
+
+describe("startingChannel", () => {
+  it("follows the ref to a test channel, and never to production", () => {
+    expect(startingChannel("staging", CONTEXT)).toBe("staging");
+    expect(startingChannel("main", CONTEXT)).toBe("dev");
+    expect(startingChannel("v1.4.2", CONTEXT)).toBe("dev");
+  });
+
+  it("falls back to staging, then to nothing", () => {
+    const only = (...names: string[]): RunContext => ({
+      ...CONTEXT,
+      channels: CONTEXT.channels.filter((channel) => names.includes(channel.name)),
+    });
+    expect(startingChannel("main", only("staging", "prod"))).toBe("staging");
+    expect(startingChannel("main", only("prod", "prod-acme"))).toBe("");
+  });
+});
+
+describe("productionTarget", () => {
+  it("names the production channel a run changes", () => {
+    expect(productionTarget(form({ channel: "prod" }), CONTEXT)).toBe("prod");
+    expect(productionTarget(form({ action: "native", channel: "prod" }), CONTEXT)).toBe("prod");
+    expect(productionTarget(form({ action: "deliver", client: "acme" }), CONTEXT)).toBe(
+      "prod-acme",
+    );
+  });
+
+  it("treats a run without a channel as production, as the server does", () => {
+    expect(productionTarget(form({ ref: "main" }), CONTEXT)).toBe("prod");
+    expect(productionTarget(form({ ref: "feature/x" }), CONTEXT)).toBe("prod");
+    expect(productionTarget(form({ ref: "dev" }), CONTEXT)).toBeNull();
+  });
+
+  it("asks nothing for a test channel, a rehearsal or a client not picked yet", () => {
+    expect(productionTarget(form({ channel: "dev" }), CONTEXT)).toBeNull();
+    expect(productionTarget(form({ action: "check", channel: "prod" }), CONTEXT)).toBeNull();
+    expect(productionTarget(form({ action: "deliver" }), CONTEXT)).toBeNull();
   });
 });
 

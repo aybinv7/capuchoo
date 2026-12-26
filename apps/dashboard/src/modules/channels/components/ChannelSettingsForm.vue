@@ -4,19 +4,17 @@ import { Lock } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { RouterLink } from "vue-router";
 import { toast } from "vue-sonner";
-import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { Switch } from "@/components/ui/switch";
 import EnvBadge from "@/shared/components/EnvBadge.vue";
 import ErrorNotice from "@/shared/components/ErrorNotice.vue";
-import { errorMessage, errorTitle, isApiError } from "@/shared/api/errors";
+import { isApiError } from "@/shared/api/errors";
 import { useAppPermissions } from "@/shared/composables/useAppPermissions";
 import { ENVIRONMENT_ORDER, clientsOf } from "@/shared/lib/channels";
 import { RouteName } from "@/shared/router/route-names";
 import type { Channel, ChannelHistoryEntry } from "@/shared/types/release";
 import { useChannelMutations } from "../composables/useChannelMutations";
-import { DELIVERY_FLAGS, hasServed } from "../lib/channel-flags";
-import type { ChannelFlag } from "../types/channels.types";
+import { hasServed } from "../lib/channel-flags";
+import ChannelFlagSwitches from "./ChannelFlagSwitches.vue";
 
 const props = defineProps<{
   channel: Channel;
@@ -30,7 +28,6 @@ const permissions = useAppPermissions();
 const { update } = useChannelMutations(() => props.channel.app_id);
 
 const gate = computed(() => permissions.manageChannels.value);
-const pendingFlag = ref<ChannelFlag | null>(null);
 const environmentError = ref<unknown>(null);
 const environmentKey = ref(0);
 
@@ -45,19 +42,6 @@ const environmentLock = computed(() => {
     return "Client channels follow this one, so its environment is fixed.";
   return null;
 });
-
-function setFlag(flag: ChannelFlag, value: boolean) {
-  pendingFlag.value = flag;
-  update.mutate(
-    { channelId: props.channel.id, patch: { [flag]: value } },
-    {
-      onError: (error) => toast.error(errorTitle(error), { description: errorMessage(error) }),
-      onSettled: () => {
-        pendingFlag.value = null;
-      },
-    },
-  );
-}
 
 function setEnvironment(value: unknown) {
   const environment = value as Environment;
@@ -150,25 +134,7 @@ const lockedByServer = computed(
       >
         Who is served
       </h3>
-      <div class="divide-y rounded-lg border">
-        <Field
-          v-for="flag in DELIVERY_FLAGS"
-          :key="flag.key"
-          orientation="horizontal"
-          class="px-3 py-3"
-        >
-          <FieldContent>
-            <FieldLabel :for="`flag-${flag.key}`">{{ flag.label }}</FieldLabel>
-            <FieldDescription class="text-xs">{{ flag.description }}</FieldDescription>
-          </FieldContent>
-          <Switch
-            :id="`flag-${flag.key}`"
-            :model-value="props.channel[flag.key]"
-            :disabled="!gate.ok || pendingFlag !== null"
-            @update:model-value="setFlag(flag.key, $event)"
-          />
-        </Field>
-      </div>
+      <ChannelFlagSwitches :channel="props.channel" :disabled="!gate.ok" />
     </section>
   </div>
 </template>

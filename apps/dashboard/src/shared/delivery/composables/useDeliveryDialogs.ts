@@ -1,6 +1,6 @@
 import { reactive } from "vue";
 import type { Channel } from "../../types/release";
-import type { ArtefactKind } from "../lib/eligibility";
+import { servedKind, type ArtefactKind } from "../lib/eligibility";
 
 export type DeliveryDialog = "deliver" | "promote" | "rollback" | "pause";
 
@@ -33,7 +33,7 @@ export function useDeliveryDialogs() {
     state.channel = channel;
     state.source = options.source ?? null;
     state.artefactId = options.artefactId ?? null;
-    state.kind = options.kind ?? "ota";
+    state.kind = options.kind ?? servedKind(channel);
     state.active = dialog;
   }
 
@@ -47,7 +47,7 @@ export function useDeliveryDialogs() {
     deliver: (channel: Channel, artefactId?: string | null, kind?: ArtefactKind) =>
       open("deliver", channel, { artefactId, kind }),
     promote: (source: Channel, target: Channel) => open("promote", target, { source }),
-    rollback: (channel: Channel, kind: ArtefactKind = "ota") => open("rollback", channel, { kind }),
+    rollback: (channel: Channel, kind?: ArtefactKind) => open("rollback", channel, { kind }),
     togglePause: (channel: Channel) => open("pause", channel),
     setOpen,
   };

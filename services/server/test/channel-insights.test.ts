@@ -232,3 +232,32 @@ describe("builds by channel", () => {
     expect(prod.map((row: { id: string }) => row.id)).toEqual([parent.id]);
   });
 });
+
+describe("the native builds a channel's phones run", () => {
+  it("counts phones by build number, leaving out those gone for a month", async () => {
+    await check("a", "1.0.0");
+    await check("b", "1.0.0");
+    await check("gone", "1.0.0");
+    await ctx.db
+      .updateTable("devices")
+      .set({ version_code: 12 })
+      .where("device_id", "=", "b")
+      .execute();
+    await ctx.db
+      .updateTable("devices")
+      .set({ last_seen_at: new Date(Date.now() - 40 * 86_400_000) })
+      .where("device_id", "=", "gone")
+      .execute();
+
+    const response = await ctx.request(`/api/apps/${appId}/stats`, { token: owner.token });
+    const { channels } = (await response.json()) as {
+      channels: { channel_id: string; devices: number; native_mix: unknown[] }[];
+    };
+    const prod = channels.find((row) => row.channel_id === prodId);
+    expect(prod?.devices).toBe(3);
+    expect(prod?.native_mix).toEqual([
+      { platform: "android", version_code: 12, devices: 1 },
+      { platform: "android", version_code: 10, devices: 1 },
+    ]);
+  });
+});

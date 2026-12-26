@@ -56,7 +56,7 @@ const props = defineProps<{
   <span
     v-if="props.channel.public"
     class="text-muted-foreground inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs"
-    title="Devices that name no channel can be resolved to this one"
+    title="Named in the list a phone can ask for"
   >
     <CircleCheck class="size-3" />
     Public

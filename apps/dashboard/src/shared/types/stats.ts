@@ -14,8 +14,17 @@ export interface VersionShare {
   devices: number;
 }
 
+/** One native build number and how many of a channel's phones, seen in 30 days, run it. */
+export interface NativeShare {
+  platform: string;
+  version_code: number;
+  devices: number;
+}
+
 export interface ChannelStats extends ChannelHealth {
   name: string | null;
+  /** Absent from an older server. */
+  native_mix?: NativeShare[];
 }
 
 /** `GET /api/apps/:id/stats?days=`. */

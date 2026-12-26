@@ -6,6 +6,8 @@ import {
   channelForRef,
   createRunForm,
   describeRunForm,
+  productionTarget,
+  startingChannel,
   validateRunForm,
   versionFromRef,
   type RunContext,
@@ -32,8 +34,8 @@ const REASON_FIELD: Record<string, RunFormField> = { unknown_channel: "channel" 
 /**
  * The run dialog's state: the form, its targets from the catalog and the repository's refs, and
  * a submit that validates with core's rule and the workflow's prod rule before anything is sent.
- * The channel is filled from the ref whenever the app has the matching channel, since the server
- * authorizes a run without one as a prod run. Reset each time the dialog opens.
+ * The channel is filled in, since the server authorizes a run without one as a prod run, but never
+ * with production: that one is chosen, and its name typed. Reset each time the dialog opens.
  */
 export function useRunForm(
   appId: MaybeRefOrGetter<string>,
@@ -49,6 +51,7 @@ export function useRunForm(
   const refs = useCiRefs(appId, open);
   const { catalog } = useCatalog(appId);
   const start = useStartRun(appId);
+  const typed = ref("");
 
   const refList = computed(() => refs.data.value ?? null);
   const context = computed<RunContext>(() => ({
@@ -62,6 +65,10 @@ export function useRunForm(
     form.action === "deliver" ? suggestedDeliverVersion(catalog.value, form.client) : null,
   );
   const derivedChannel = computed(() => channelForRef(form.ref, context.value));
+  const production = computed(() => productionTarget(form, context.value));
+  const confirmed = computed(
+    () => production.value === null || typed.value.trim() === production.value,
+  );
 
   function reset() {
     const value = toValue(preset);
@@ -70,12 +77,13 @@ export function useRunForm(
     versionEdited.value = false;
     channelEdited.value = Boolean(value.channel);
     versionFromTag = false;
+    typed.value = "";
     start.reset();
     followRef();
   }
 
   function followRef() {
-    if (!channelEdited.value) form.channel = derivedChannel.value ?? "";
+    if (!channelEdited.value) form.channel = startingChannel(form.ref, context.value);
     if (versionEdited.value || form.action === "deliver") return;
     const tagged = versionFromRef(form.ref, context.value.tags);
     if (tagged) {
@@ -101,7 +109,10 @@ export function useRunForm(
     if (value && !form.ref) form.ref = toValue(preset).ref ?? value.default_branch;
   });
 
-  watch([() => form.ref, derivedChannel], followRef);
+  watch([() => form.ref, derivedChannel, () => context.value.channels], followRef);
+  watch(production, () => {
+    typed.value = "";
+  });
 
   watch(
     () => form.action,
@@ -146,7 +157,7 @@ export function useRunForm(
   function submit(onStarted?: () => void) {
     attempted.value = true;
     const result = validation.value;
-    if (!result.ok || start.isPending.value) return;
+    if (!result.ok || !confirmed.value || start.isPending.value) return;
     start.mutate(result.request, { onSuccess: () => onStarted?.() });
   }
 
@@ -158,6 +169,9 @@ export function useRunForm(
     clients,
     deliverSuggestion,
     derivedChannel,
+    production,
+    confirmed,
+    typed,
     summary,
     start,
     serverField,

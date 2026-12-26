@@ -22,8 +22,10 @@ import type { Channel } from "../../types/release";
 import { useChannelDelivery } from "../composables/useChannelDelivery";
 import { useDeliveryActions } from "../composables/useDeliveryActions";
 import { deliveryCandidates, findArtefact, type ArtefactKind } from "../lib/eligibility";
+import { deliveredText } from "../lib/outcome";
 import ArtefactKindToggle from "./ArtefactKindToggle.vue";
 import CandidateList from "./CandidateList.vue";
+import DeliveryNotices from "./DeliveryNotices.vue";
 import DeliverySummary from "./DeliverySummary.vue";
 
 const open = defineModel<boolean>("open", { required: true });
@@ -91,7 +93,7 @@ function submit() {
     },
     {
       onSuccess: () => {
-        toast.success(`${artefactLabel(artefact)} is live on ${channel.name}`);
+        toast.success(deliveredText([artefact], channel));
         open.value = false;
       },
     },
@@ -108,7 +110,12 @@ function submit() {
           Deliver to {{ props.channel?.name }}
         </DialogTitle>
         <DialogDescription>
-          Points the channel at a release. Devices pick it up on their next update check.
+          Points the channel at a release.
+          {{
+            props.channel?.paused
+              ? "Devices get it once the channel is resumed."
+              : "Devices pick it up on their next update check."
+          }}
         </DialogDescription>
       </DialogHeader>
 
@@ -142,6 +149,14 @@ function submit() {
           :to="selected.artefact"
           :devices="context.devices.value"
           :direction="selected.preview.verdict.ok ? selected.preview.verdict.direction : null"
+        />
+
+        <DeliveryNotices
+          v-if="selected"
+          :channel="props.channel"
+          :artefacts="[selected.artefact]"
+          :current-native="context.current.value.native"
+          :phones="context.nativeMix.value"
         />
 
         <label class="block space-y-1.5 text-sm">

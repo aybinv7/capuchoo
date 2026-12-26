@@ -21,8 +21,10 @@ import { useChannelDelivery } from "../composables/useChannelDelivery";
 import { useDeliveryActions } from "../composables/useDeliveryActions";
 import { useOwnServed } from "../composables/useOwnServed";
 import { acceptedCandidates, deliveryCandidates, type ArtefactKind } from "../lib/eligibility";
+import { rolledBackText } from "../lib/outcome";
 import ArtefactKindToggle from "./ArtefactKindToggle.vue";
 import CandidateList from "./CandidateList.vue";
+import DeliveryNotices from "./DeliveryNotices.vue";
 import DeliverySummary from "./DeliverySummary.vue";
 
 const MIN_REASON = 3;
@@ -46,6 +48,11 @@ watch(open, (value) => {
   selectedId.value = null;
 });
 
+const description = computed(() =>
+  kind.value === "ota"
+    ? "Points the channel at a lower version. Devices accept the downgrade until the next forward delivery."
+    : "Points the channel at a lower build, for new installs. Phones keep a newer build they already have.",
+);
 const candidates = computed(() =>
   props.channel
     ? acceptedCandidates(
@@ -92,7 +99,7 @@ function submit() {
     },
     {
       onSuccess: () => {
-        toast.success(`${channel.name} rolled back to ${artefactLabel(artefact)}`);
+        toast.success(rolledBackText(artefact, channel));
         open.value = false;
       },
     },
@@ -108,10 +115,7 @@ function submit() {
           <History class="size-4" />
           Roll back {{ props.channel?.name }}
         </DialogTitle>
-        <DialogDescription>
-          Points the channel at a lower version. Devices accept the downgrade until the next forward
-          delivery.
-        </DialogDescription>
+        <DialogDescription>{{ description }}</DialogDescription>
       </DialogHeader>
 
       <template v-if="props.channel">
@@ -139,6 +143,15 @@ function submit() {
           :to="selected.artefact"
           :devices="context.devices.value"
           direction="downgrade"
+        />
+
+        <DeliveryNotices
+          v-if="selected"
+          :channel="props.channel"
+          :artefacts="[selected.artefact]"
+          :current-native="context.current.value.native"
+          :phones="context.nativeMix.value"
+          rollback
         />
 
         <label class="block space-y-1.5 text-sm">

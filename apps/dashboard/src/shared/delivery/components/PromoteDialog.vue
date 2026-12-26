@@ -17,11 +17,13 @@ import { Textarea } from "@/components/ui/textarea";
 import ConfirmPhrase from "../../components/ConfirmPhrase.vue";
 import EnvBadge from "../../components/EnvBadge.vue";
 import ErrorNotice from "../../components/ErrorNotice.vue";
-import { artefactLabel, formatCount } from "../../lib/format";
+import { formatCount } from "../../lib/format";
 import type { Artefact, Channel } from "../../types/release";
 import { useChannelDelivery } from "../composables/useChannelDelivery";
 import { useDeliveryActions } from "../composables/useDeliveryActions";
 import { usePromotion } from "../composables/usePromotion";
+import { deliveredText } from "../lib/outcome";
+import DeliveryNotices from "./DeliveryNotices.vue";
 import PromotionMove from "./PromotionMove.vue";
 
 const open = defineModel<boolean>("open", { required: true });
@@ -80,7 +82,7 @@ function submit() {
     },
     {
       onSuccess: () => {
-        toast.success(`${moved.map(artefactLabel).join(" and ")} is live on ${channel.name}`);
+        toast.success(deliveredText(moved, channel));
         open.value = false;
       },
     },
@@ -138,6 +140,13 @@ function submit() {
             {{ props.channel.name }} already serves everything {{ props.source.name }} does.
           </p>
         </div>
+
+        <DeliveryNotices
+          :channel="props.channel"
+          :artefacts="promotion.picked.value"
+          :current-native="context.current.value.native"
+          :phones="context.nativeMix.value"
+        />
 
         <label class="block space-y-1.5 text-sm">
           <span class="text-muted-foreground">Note for the history (optional)</span>

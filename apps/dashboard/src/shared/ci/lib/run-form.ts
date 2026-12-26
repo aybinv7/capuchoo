@@ -83,6 +83,36 @@ const isProdChannel = (name: string, context: RunContext) =>
   name === "prod" ||
   context.channels.some((channel) => channel.name === name && channel.environment === "prod");
 
+/**
+ * The channel the dialog opens on: the ref's own unless that is production, then the app's first
+ * test channel. Production is chosen by a person, never filled in; empty when the app has no other.
+ */
+export function startingChannel(ref: string, context: RunContext): string {
+  const derived = channelForRef(ref, context);
+  if (derived && !isProdChannel(derived, context)) return derived;
+  const releases = context.channels.filter((channel) => channel.kind === "release");
+  const test =
+    releases.find((channel) => channel.environment === "dev") ??
+    releases.find((channel) => channel.environment === "staging");
+  return test?.name ?? "";
+}
+
+/** The production channel a run would change, for the person to type; null when it changes none. */
+export function productionTarget(form: RunForm, context: RunContext): string | null {
+  if (form.action === "check") return null;
+  if (form.action === "deliver") {
+    const client = form.client.trim();
+    const channel = context.channels.find(
+      (entry) => entry.name === client || entry.name === `prod-${client}`,
+    );
+    return client && channel?.environment !== "dev" && channel?.environment !== "staging"
+      ? (channel?.name ?? client)
+      : null;
+  }
+  const channel = form.channel.trim() || channelForRef(form.ref, context) || "prod";
+  return isProdChannel(channel, context) ? channel : null;
+}
+
 /** The untrusted input `parseCiRunRequest` expects, exactly as the server receives it. */
 export function toRunInput(form: RunForm): Record<string, unknown> {
   const deliver = form.action === "deliver";

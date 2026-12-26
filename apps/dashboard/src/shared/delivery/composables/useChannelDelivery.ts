@@ -27,11 +27,12 @@ export function useChannelDelivery(channel: MaybeRefOrGetter<Channel | null | un
     return value ? channelCurrent(value, catalog.value) : { bundle: null, native: null };
   });
 
-  const devices = computed(() => {
+  const stats = computed(() => {
     const value = toValue(channel);
-    const row = value ? byChannel.value.get(value.id) : undefined;
-    return row ? row.devices : null;
+    return value ? (byChannel.value.get(value.id) ?? null) : null;
   });
+  const devices = computed(() => stats.value?.devices ?? null);
+  const nativeMix = computed(() => stats.value?.native_mix ?? []);
 
   const gate = computed(() => {
     const value = toValue(channel);
@@ -45,6 +46,7 @@ export function useChannelDelivery(channel: MaybeRefOrGetter<Channel | null | un
     served,
     base,
     devices,
+    nativeMix,
     gate,
     pending: computed(() => catalogPending.value || basePending.value),
   };

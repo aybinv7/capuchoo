@@ -102,6 +102,11 @@ export function previewPointer(input: PreviewInput): PointerPreview {
   return { verdict, from, to: artefact };
 }
 
+/** The kind a delivery dialog opens on: a bundle unless the channel serves nothing but a native build. */
+export function servedKind(channel: Channel | null | undefined): ArtefactKind {
+  return channel?.current_native_id && !channel.current_bundle_id ? "native" : "ota";
+}
+
 /** Newest first: native builds by build number, bundles by version. */
 export function compareArtefactsDesc(a: Artefact, b: Artefact): number {
   if (a.kind === "native" && b.kind === "native") return b.version_code - a.version_code;
