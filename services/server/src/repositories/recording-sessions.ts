@@ -1,6 +1,7 @@
 import { sql } from "kysely";
 import type { RecordingSegmentMeta, RecordingSessionMeta } from "@capuchoo/core";
 import type { Db } from "../db/database";
+import { attributesOfDevice, type StoredAttributes } from "./device-attributes";
 import { modelNameOf } from "./device-models";
 import { recordIssueOccurrences } from "./recording-issues";
 import type { RecordingSegment, RecordingSession } from "../db/schema";
@@ -123,19 +124,27 @@ export interface SessionListQuery {
   limit: number;
 }
 
-/** A session with what its phone's model is sold as, null when the catalogue does not name it. */
-export type NamedSession = RecordingSession & { model_name: string | null };
+/**
+ * A session with what its phone's model is sold as, null when the catalogue does not name it, and
+ * the attributes the app has on that phone now, null when the phone is gone.
+ */
+export type NamedSession = RecordingSession & {
+  model_name: string | null;
+  attributes: StoredAttributes | null;
+};
 
 const sessionModelName = modelNameOf(
   "recording_sessions.device->>'model'",
   "recording_sessions.device->>'manufacturer'",
 ).as("model_name");
 
+const sessionAttributes = attributesOfDevice("recording_sessions.device_uuid").as("attributes");
+
 export function listSessions(db: Db, query: SessionListQuery): Promise<NamedSession[]> {
   let builder = db
     .selectFrom("recording_sessions")
     .selectAll()
-    .select(sessionModelName)
+    .select([sessionModelName, sessionAttributes])
     .where("app_id", "=", query.appId)
     .where("segment_count", ">", 0);
   if (query.deviceUuid) builder = builder.where("device_uuid", "=", query.deviceUuid);
@@ -159,7 +168,7 @@ export function findSession(db: Db, id: string): Promise<NamedSession | undefine
   return db
     .selectFrom("recording_sessions")
     .selectAll()
-    .select(sessionModelName)
+    .select([sessionModelName, sessionAttributes])
     .where("id", "=", id)
     .executeTakeFirst();
 }

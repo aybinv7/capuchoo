@@ -67,6 +67,7 @@ export function recordingIssueRoutes(): Hono<AppEnv> {
         device_id: session.device_id,
         device: session.device,
         model_name: session.model_name,
+        attributes: session.attributes ?? {},
         platform: session.platform,
         version_name: session.version_name,
         start: session.start,

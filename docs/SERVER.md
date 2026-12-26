@@ -167,7 +167,9 @@ NDJSON, metadata in `x-capuchoo-recording`), `POST /api/recording/assets` (raw f
 `reports=true` for sessions sent with a note, `version`, `device_id`, `before` cursor),
 `GET|DELETE /api/recordings/:id`, `GET /api/recordings/:id/segments/:seq` (served
 `content-encoding: gzip`), `GET /api/recording-assets/:id`, `GET|PUT /api/apps/:id/recording-rules`,
-`DELETE /api/recording-rules/:id`, `GET /api/devices/:id/recording-policy`. A stored segment emits a
+`DELETE /api/recording-rules/:id`, `GET /api/devices/:id/recording-policy`. A session, and each
+session of an error, carries `attributes`: what the app has on that phone now, such as the name and
+email of who is signed in - not of who was when it was recorded. A stored segment emits a
 `recording` live event. The design is in [RECORDING.md](./RECORDING.md).
 
 ## Remote settings

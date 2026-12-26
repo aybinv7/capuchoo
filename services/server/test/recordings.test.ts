@@ -111,6 +111,58 @@ function putRule(json: Record<string, unknown>) {
   });
 }
 
+/** The phone checks in with who is signed in on it, as an app does through `setDeviceAttributes`. */
+function checkIn(attributes: Record<string, unknown>, deviceId = "tablet-1") {
+  return ctx.request("/api/update", {
+    method: "POST",
+    json: {
+      app_id: "com.acme.app",
+      device_id: deviceId,
+      platform: "android",
+      version_name: "builtin",
+      version_code: "10",
+      attributes,
+    },
+  });
+}
+
+describe("who a session belongs to", () => {
+  const read = async (path: string) =>
+    (await ctx.request(path, { token: owner.token })).json() as Promise<any>;
+
+  it("comes with the attributes the app has on the phone, in the list, the session and its errors", async () => {
+    const person = { name: "Amina B.", email: "amina@acme.test" };
+    await checkIn(person);
+    await postSegment(0, {
+      segment: {
+        errors: 1,
+        issues: [
+          { fingerprint: "a".repeat(8), message: "boom", frame: null, count: 1, at: STARTED + 10 },
+        ],
+      },
+    });
+
+    const [listed] = (await read(`/api/apps/${appId}/recordings`)).sessions;
+    expect(listed.attributes).toEqual(person);
+    expect((await read(`/api/recordings/${listed.id}`)).session.attributes).toEqual(person);
+
+    const [issue] = (await read(`/api/apps/${appId}/recording-issues`)).issues;
+    const [session] = (await read(`/api/recording-issues/${issue.id}`)).sessions;
+    expect(session.attributes).toEqual(person);
+  });
+
+  it("is empty for a phone that never checked in or carries nothing", async () => {
+    await postSegment(0);
+    await checkIn({}, "phone-2");
+    await postSegment(0, {
+      session: { sessionId: "0190a8d2-7c1e-7b3a-9f00-1234567890ac", deviceId: "phone-2" },
+      segment: { sessionId: "0190a8d2-7c1e-7b3a-9f00-1234567890ac" },
+    });
+    const { sessions } = await read(`/api/apps/${appId}/recordings`);
+    expect(sessions.map((row: { attributes: unknown }) => row.attributes)).toEqual([{}, {}]);
+  });
+});
+
 describe("recording policy", () => {
   it("is off by default and 404 for an unknown app", async () => {
     const response = await askPolicy();

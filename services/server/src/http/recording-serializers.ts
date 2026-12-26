@@ -19,6 +19,7 @@ export function serializeRecordingSession(session: NamedSession, now: Date) {
     note: session.note,
     device: session.device,
     model_name: session.model_name,
+    attributes: session.attributes ?? {},
     recorder: session.recorder,
     started_at: session.started_at,
     ended_at: session.ended_at,
