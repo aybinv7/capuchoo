@@ -6,7 +6,7 @@ import {
   channelsServing,
   deliveryCandidates,
   previewPointer,
-  servedByBaseIds,
+  servedIds,
 } from "./eligibility";
 
 /** The refusal reason of a verdict, or null when it was accepted. */
@@ -64,6 +64,48 @@ describe("previewPointer", () => {
     expect(refusal(preview.verdict)).toBe("flavour-mismatch");
   });
 
+  it("accepts another flavour's bundle once the app builds once for every channel", () => {
+    const shared = catalog({ bundles: [staging], shared_builds_from: 40 });
+    expect(
+      previewPointer({ channel: channel(), artefact: staging, catalog: shared }).verdict,
+    ).toEqual({ ok: true, direction: "forward" });
+  });
+
+  it("refuses another flavour's build signed with another certificate", () => {
+    const served = native({ id: "n-p", version_code: 39, signing_cert_sha256: "aa" });
+    const tested = native({
+      id: "n-d",
+      version_code: 41,
+      flavour: "dev",
+      shared_code: true,
+      signing_cert_sha256: "bb",
+    });
+    const facts = {
+      channel: channel({ current_native_id: "n-p" }),
+      catalog: catalog({ natives: [served, tested], shared_builds_from: 40 }),
+    };
+    expect(refusal(previewPointer({ ...facts, artefact: tested }).verdict)).toBe(
+      "signed-differently",
+    );
+    const same = { ...tested, signing_cert_sha256: "aa" };
+    expect(previewPointer({ ...facts, artefact: same }).verdict.ok).toBe(true);
+  });
+
+  it("rolls back to another flavour's bundle only when the channel served it", () => {
+    const older = bundle({ id: "b-o", version_name: "1.0.5", flavour: "staging" });
+    const facts = {
+      channel: channel({ current_bundle_id: "b-2" }),
+      artefact: older,
+      catalog: catalog({ bundles: [v2, older], shared_builds_from: 40 }),
+      rollback: true,
+    };
+    expect(refusal(previewPointer(facts).verdict)).toBe("never-served-here");
+    expect(previewPointer({ ...facts, servedHere: new Set(["b-o"]) }).verdict).toEqual({
+      ok: true,
+      direction: "downgrade",
+    });
+  });
+
   it("refuses a platform the channel does not serve", () => {
     const preview = previewPointer({
       channel: channel({ android_enabled: false }),
@@ -112,7 +154,7 @@ describe("previewPointer", () => {
       channel: client,
       catalog: catalog({ bundles: [v1, v2, v3], channels: [base, client] }),
     };
-    const served = servedByBaseIds(base, [{ to_id: "b-1" }]);
+    const served = servedIds(base, [{ to_id: "b-1" }]);
     expect([...served].sort()).toEqual(["b-1", "b-2"]);
     expect(previewPointer({ ...facts, artefact: v2, servedByBase: served }).verdict.ok).toBe(true);
     const never = previewPointer({ ...facts, artefact: v3, servedByBase: served });

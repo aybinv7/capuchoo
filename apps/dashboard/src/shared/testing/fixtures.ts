@@ -56,6 +56,7 @@ export function native(overrides: Partial<NativeBuild> = {}): NativeBuild {
     platform: "android",
     version_name: "1.0.0",
     version_code: 10,
+    shared_code: false,
     flavour: "prod",
     size_bytes: 4096,
     checksum: "def",
@@ -72,7 +73,7 @@ export function native(overrides: Partial<NativeBuild> = {}): NativeBuild {
 }
 
 export function catalog(overrides: Partial<ReleaseCatalog> = {}): ReleaseCatalog {
-  return { bundles: [], natives: [], channels: [], ...overrides };
+  return { shared_builds_from: null, bundles: [], natives: [], channels: [], ...overrides };
 }
 
 export function build(overrides: Partial<Build> = {}): Build {

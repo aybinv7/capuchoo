@@ -18,13 +18,21 @@ import { useAppPermissions } from "@/shared/composables/useAppPermissions";
 import { previewPointer } from "@/shared/delivery/lib/eligibility";
 import { orderChannels } from "@/shared/lib/channels";
 import type { Artefact, Channel, ReleaseCatalog } from "@/shared/types/release";
+import PromoteMenuItems from "./PromoteMenuItems.vue";
 
 /** Refusals that no history can change; the rest are settled in the deliver dialog. */
-const DEFINITIVE = new Set(["other-app", "unflavoured", "flavour-mismatch", "platform-disabled"]);
+const DEFINITIVE = new Set([
+  "other-app",
+  "unflavoured",
+  "flavour-mismatch",
+  "before-shared-numbers",
+  "platform-disabled",
+]);
 
 const props = defineProps<{ artefact: Artefact; catalog: ReleaseCatalog; served: boolean }>();
 const emit = defineEmits<{
   deliver: [channel: Channel];
+  promote: [source: Channel, target: Channel];
   edit: [];
   download: [];
   delete: [];
@@ -75,6 +83,11 @@ const deleteGate = computed(() => permissions.deleteRelease.value);
       </Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" class="w-56">
+      <PromoteMenuItems
+        :artefact="props.artefact"
+        :catalog="props.catalog"
+        @promote="(source, target) => emit('promote', source, target)"
+      />
       <DropdownMenuSub>
         <DropdownMenuSubTrigger>
           <Rocket class="size-4" />

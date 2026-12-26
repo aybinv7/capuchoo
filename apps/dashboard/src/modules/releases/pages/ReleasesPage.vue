@@ -94,6 +94,7 @@ function deliver(artefact: Artefact, channel: Channel) {
       :refreshing="isFetching && !isPending"
       :app-name="app?.name ?? 'releases'"
       @deliver="deliver"
+      @promote="dialogs.promote"
       @edit="edit"
       @download="mutations.download.mutate"
       @delete="askDelete"

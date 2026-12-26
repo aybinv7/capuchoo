@@ -30,6 +30,8 @@ export interface AppSummary {
   require_signature: boolean;
   has_public_key: boolean;
   prod_role: ProdRole;
+  /** First build number counted over all flavours; null when each flavour has its own builds. */
+  shared_builds_from: number | null;
   created_at: string | null;
   updated_at: string | null;
   role?: AppRole | null;

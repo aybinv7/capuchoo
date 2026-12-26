@@ -26,7 +26,8 @@ cookie-authenticated write.
   devices, statistics, audit, settings), each with its pages, components, composables, services,
   types and `routes.ts`. A module never imports another module.
 - `src/shared` - what modules share: the API client and error mapping, query keys, the session and
-  role gates, the live stream reducer, and the delivery dialogs (Deliver, Roll back, Pause).
+  role gates, the live stream reducer, and the delivery dialogs (Deliver, Promote, Roll back,
+  Pause).
 - `src/components/ui` - shadcn-vue primitives.
 
 ## Rules that matter
@@ -34,6 +35,8 @@ cookie-authenticated write.
 - Channel pointers move only through the delivery actions. Every dialog previews the move with
   `canPoint` from `@capuchoo/core`, from the same facts the server loads, and shows the server's
   `{ error, reason }` when it still refuses.
+- Promote appears on a release some channel serves, and moves everything that channel serves and the
+  next one does not. It works for apps that build once for every channel (Settings, General).
 - Role gates (`src/shared/lib/roles.ts`) mirror the server policy to decide what to offer. They
   grant nothing; `prod_role` on the app decides who delivers to prod.
 - The live stream (`GET /api/apps/:id/stream`) updates the query cache through

@@ -4,7 +4,12 @@ import { queryKeys } from "../api/query-keys";
 import { fetchCatalog } from "../services/release.service";
 import type { ReleaseCatalog } from "../types/release";
 
-const EMPTY: ReleaseCatalog = Object.freeze({ bundles: [], natives: [], channels: [] });
+const EMPTY: ReleaseCatalog = Object.freeze({
+  shared_builds_from: null,
+  bundles: [],
+  natives: [],
+  channels: [],
+});
 
 /** Channels, bundles and native builds of an app: the facts every delivery decision needs. */
 export function useCatalog(appId: MaybeRefOrGetter<string>) {

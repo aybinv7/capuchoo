@@ -27,6 +27,8 @@ export interface PreviewInput {
   catalog: ReleaseCatalog;
   /** Artefact ids the base channel has served; only read for a client channel. */
   servedByBase?: ReadonlySet<string>;
+  /** Artefact ids the channel itself has served; only read to roll back to another flavour's. */
+  servedHere?: ReadonlySet<string>;
   rollback?: boolean;
 }
 
@@ -39,18 +41,18 @@ export function channelCurrent(channel: Channel, catalog: ReleaseCatalog): Chann
 }
 
 /**
- * Ids a client channel's base has served: its current pointers and every pointer move in its
- * history. The server answers the same question from `channel_events`, so the preview agrees
- * whenever the history page covers the move.
+ * Ids a channel has served: its current pointers and every pointer move in its history. The server
+ * answers the same question from `channel_events`, so the preview agrees whenever the history page
+ * covers the move.
  */
-export function servedByBaseIds(
-  base: Channel | undefined,
+export function servedIds(
+  channel: Channel | null | undefined,
   history: readonly Pick<ChannelHistoryEntry, "to_id">[] = [],
 ): Set<string> {
   const ids = new Set<string>();
-  if (!base) return ids;
-  if (base.current_bundle_id) ids.add(base.current_bundle_id);
-  if (base.current_native_id) ids.add(base.current_native_id);
+  if (!channel) return ids;
+  if (channel.current_bundle_id) ids.add(channel.current_bundle_id);
+  if (channel.current_native_id) ids.add(channel.current_native_id);
   for (const entry of history) if (entry.to_id) ids.add(entry.to_id);
   return ids;
 }
@@ -72,6 +74,7 @@ export function previewPointer(input: PreviewInput): PointerPreview {
       iosEnabled: channel.ios_enabled,
       androidEnabled: channel.android_enabled,
       currentNativeCode: current.native?.version_code ?? null,
+      currentSigningCert: current.native?.signing_cert_sha256 ?? null,
       currentBundleGate: current.bundle?.min_native_version ?? null,
       currentVersion: from
         ? {
@@ -88,10 +91,13 @@ export function previewPointer(input: PreviewInput): PointerPreview {
       versionName: artefact.version_name,
       versionCode: artefact.kind === "native" ? artefact.version_code : null,
       minNativeVersion: artefact.kind === "ota" ? artefact.min_native_version : null,
+      signingCert: artefact.kind === "native" ? artefact.signing_cert_sha256 : null,
     },
     servedByBase:
       channel.kind === "client" ? (input.servedByBase?.has(artefact.id) ?? false) : undefined,
     rollback: input.rollback ?? false,
+    sharedBuildsFrom: catalog.shared_builds_from,
+    servedHere: input.servedHere?.has(artefact.id) ?? false,
   });
   return { verdict, from, to: artefact };
 }
@@ -120,7 +126,7 @@ export function deliveryCandidates(
   channel: Channel,
   catalog: ReleaseCatalog,
   kind: ArtefactKind,
-  options: { servedByBase?: ReadonlySet<string>; rollback?: boolean } = {},
+  options: Pick<PreviewInput, "servedByBase" | "servedHere" | "rollback"> = {},
 ): Candidate[] {
   const currentId = kind === "ota" ? channel.current_bundle_id : channel.current_native_id;
   return artefactsOfKind(catalog, kind)

@@ -1,7 +1,7 @@
 import { useQueries } from "@tanstack/vue-query";
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 import { queryKeys } from "@/shared/api/query-keys";
-import { servedByBaseIds } from "@/shared/delivery/lib/eligibility";
+import { servedIds } from "@/shared/delivery/lib/eligibility";
 import { fetchServedArtefacts } from "@/shared/services/release.service";
 import type { Channel } from "@/shared/types/release";
 
@@ -35,7 +35,7 @@ export function useServedByBases(channels: MaybeRefOrGetter<readonly Channel[]>)
       const ids = histories.value[index]?.data ?? [];
       map.set(
         id,
-        servedByBaseIds(
+        servedIds(
           base,
           ids.map((artefactId) => ({ to_id: artefactId })),
         ),

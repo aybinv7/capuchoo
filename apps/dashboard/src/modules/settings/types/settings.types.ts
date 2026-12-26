@@ -66,6 +66,8 @@ export interface AppIdentifier {
 export interface AppPatch {
   name?: string;
   prod_role?: ProdRole;
+  /** Whether every channel may serve every flavour's build. */
+  shared_builds?: boolean;
 }
 
 export interface Signing {

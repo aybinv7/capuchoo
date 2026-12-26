@@ -49,6 +49,8 @@ export interface NativeBuild {
   platform: "android" | "ios";
   version_name: string;
   version_code: number;
+  /** Counted over all flavours together, for an app that builds once for every channel. */
+  shared_code: boolean;
   flavour: Environment | null;
   size_bytes: number;
   checksum: string;
@@ -66,6 +68,8 @@ export type Artefact = Bundle | NativeBuild;
 
 /** `GET /api/apps/:id/artefacts`: everything needed to reason about delivery. */
 export interface ReleaseCatalog {
+  /** Set when the app builds once for every channel; null when a channel serves its flavour only. */
+  shared_builds_from: number | null;
   bundles: Bundle[];
   natives: NativeBuild[];
   channels: Channel[];

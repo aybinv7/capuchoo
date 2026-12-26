@@ -10,6 +10,7 @@ import AppGeneralForm from "../components/AppGeneralForm.vue";
 import AppIconCard from "../components/AppIconCard.vue";
 import DeleteAppCard from "../components/DeleteAppCard.vue";
 import IdentifiersCard from "../components/IdentifiersCard.vue";
+import SharedBuildsCard from "../components/SharedBuildsCard.vue";
 import { useAppGeneral } from "../composables/useAppGeneral";
 import { useAppIcon } from "../composables/useAppIcon";
 
@@ -46,6 +47,11 @@ const deleteGate = computed(() =>
       :update="general.update"
     />
     <AppIconCard :app="general.detail.data.value" :editable="editable" :icon="icon" />
+    <SharedBuildsCard
+      :app="general.detail.data.value"
+      :editable="editable"
+      :sharing="general.sharing"
+    />
     <IdentifiersCard
       :primary="general.detail.data.value.app_id"
       :identifiers="general.identifiers.data.value ?? []"

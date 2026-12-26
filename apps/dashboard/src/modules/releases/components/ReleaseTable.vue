@@ -24,6 +24,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{
   deliver: [artefact: Artefact, channel: Channel];
+  promote: [source: Channel, target: Channel];
   edit: [artefact: Artefact];
   download: [artefact: Artefact];
   delete: [artefact: Artefact];
@@ -108,6 +109,7 @@ const servingOf = (artefact: Artefact) => serving.value.get(artefact.id) ?? [];
         :catalog="props.catalog"
         :served="servingOf(row).length > 0"
         @deliver="emit('deliver', row, $event)"
+        @promote="(source, target) => emit('promote', source, target)"
         @edit="emit('edit', row)"
         @download="emit('download', row)"
         @delete="emit('delete', row)"

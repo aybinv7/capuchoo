@@ -19,6 +19,7 @@ import { artefactLabel } from "../../lib/format";
 import type { Channel } from "../../types/release";
 import { useChannelDelivery } from "../composables/useChannelDelivery";
 import { useDeliveryActions } from "../composables/useDeliveryActions";
+import { useOwnServed } from "../composables/useOwnServed";
 import { acceptedCandidates, deliveryCandidates, type ArtefactKind } from "../lib/eligibility";
 import ArtefactKindToggle from "./ArtefactKindToggle.vue";
 import CandidateList from "./CandidateList.vue";
@@ -30,6 +31,7 @@ const open = defineModel<boolean>("open", { required: true });
 const props = defineProps<{ channel: Channel | null; kind?: ArtefactKind }>();
 
 const context = useChannelDelivery(() => props.channel);
+const own = useOwnServed(() => props.channel, context.catalog);
 const { point } = useDeliveryActions(context.appId);
 
 const kind = ref<ArtefactKind>("ota");
@@ -49,6 +51,7 @@ const candidates = computed(() =>
     ? acceptedCandidates(
         deliveryCandidates(props.channel, context.catalog.value, kind.value, {
           servedByBase: context.served.value,
+          servedHere: own.served.value,
           rollback: true,
         }),
       )

@@ -1,7 +1,7 @@
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 import { useServedArtefacts } from "../../queries/useChannelQueries";
 import type { Channel } from "../../types/release";
-import { servedByBaseIds } from "../lib/eligibility";
+import { servedIds } from "../lib/eligibility";
 
 /**
  * For a client channel, the artefact ids its base release channel has served, which `canPoint`
@@ -21,7 +21,7 @@ export function useBaseServed(
   return {
     base,
     served: computed(() =>
-      servedByBaseIds(
+      servedIds(
         base.value,
         (served.data.value ?? []).map((id) => ({ to_id: id })),
       ),

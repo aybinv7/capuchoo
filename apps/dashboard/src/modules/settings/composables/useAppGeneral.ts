@@ -12,7 +12,7 @@ import {
 } from "../services/app-settings.service";
 import type { AppIdentifier, AppPatch } from "../types/settings.types";
 
-/** Name, prod delivery role, identifiers and deletion of one app. */
+/** Name, prod delivery role, build sharing, identifiers and deletion of one app. */
 export function useAppGeneral(appId: MaybeRefOrGetter<string>) {
   const client = useQueryClient();
   const id = () => toValue(appId);
@@ -41,6 +41,15 @@ export function useAppGeneral(appId: MaybeRefOrGetter<string>) {
     onError: notifyError,
   });
 
+  const sharing = useMutation({
+    mutationFn: (on: boolean) => updateApp(id(), { shared_builds: on }),
+    onSuccess: () => {
+      void refreshSession();
+      void client.invalidateQueries({ queryKey: queryKeys.catalog(id()) });
+      return client.invalidateQueries({ queryKey: queryKeys.appDetail(id()) });
+    },
+  });
+
   const remove = useMutation({ mutationFn: () => deleteApp(id()) });
 
   const addIdentifierMutation = useMutation({
@@ -59,6 +68,7 @@ export function useAppGeneral(appId: MaybeRefOrGetter<string>) {
     detail,
     identifiers,
     update,
+    sharing,
     remove,
     refreshSession,
     addIdentifier: addIdentifierMutation,
