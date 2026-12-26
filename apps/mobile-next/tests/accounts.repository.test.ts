@@ -69,6 +69,19 @@ describe("toSnapshot", () => {
   });
 });
 
+describe("one build for every channel", () => {
+  test("the first shared number is kept, and an older server that sends none reads as off", async () => {
+    const db = await seeded();
+    const on = { ...app("on", "o1", "admin"), shared_builds_from: 200 };
+    const off = { ...app("off", "o1", "admin"), shared_builds_from: null };
+    const snapshot = toSnapshot(A, me([["o1", "Org"]]), [on, off, app("old", "o1", "admin")]);
+    await saveSnapshot(db, A, snapshot, AT);
+    expect((await findApp(db, A, "on"))?.shared_builds_from).toBe(200);
+    expect((await findApp(db, A, "off"))?.shared_builds_from).toBeNull();
+    expect((await findApp(db, A, "old"))?.shared_builds_from).toBeNull();
+  });
+});
+
 describe("accounts repository", () => {
   test("signing in twice keeps one account row", async () => {
     const db = await seeded();

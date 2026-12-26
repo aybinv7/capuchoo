@@ -595,6 +595,11 @@
       "done": "{channel} rolled back to {version}",
       "unknown": "The previous build is not on this phone yet. Pull to refresh, then try again."
     },
+    "reach": {
+      "production": "{channel} is production.",
+      "paused": "{channel} is paused: no phone receives it until you resume the channel.",
+      "nativeRollback": "Phones that already installed the newer Android build keep it: Android never installs a lower build number. Only phones without it, such as new installs, get {version}."
+    },
     "pause": {
       "headline": "Pause {channel}?",
       "text": "Devices keep what they run and get nothing new until you resume.",
@@ -610,19 +615,57 @@
       "role": "Delivering needs the developer role.",
       "prodRole": "This app keeps production to a stronger role than yours.",
       "flavour": "This build's flavour does not match {channel}.",
-      "current": "{channel} already serves this build."
+      "current": "{channel} already serves this build.",
+      "unflavoured": "This build does not say which flavour it is. Publish it again with a current CLI.",
+      "platform": "{channel} does not serve Android.",
+      "gate": "It needs a newer Android build than {channel} serves. Deliver that one first.",
+      "strands": "The bundle {channel} serves needs a newer Android build than this one.",
+      "older": "{channel} already serves a newer version. Use Roll back to go to an older one.",
+      "notLower": "{channel} serves an older version than this one, so this is not a way back.",
+      "oldNumber": "It was numbered before the channels of this app shared one build. Publish a new build to move it.",
+      "oldGate": "It asks for an Android build numbered before the channels of this app shared one. Publish it again.",
+      "signer": "It is signed with another certificate than the build {channel} serves. Android would refuse to install it.",
+      "signerUnknown": "It does not say which certificate signed it. Publish it again with a current CLI.",
+      "other": "{channel} cannot serve this build."
     },
     "sheet": {
       "title": "Deliver to a channel",
       "ready": "Devices get it on their next check",
+      "paused": "Paused until it is resumed",
       "none": "This app has no release channels.",
       "blocked": {
         "role": "Needs the developer role",
         "prodRole": "Production needs a stronger role",
         "flavour": "Another flavour",
-        "current": "Already serving it"
+        "current": "Already serving it",
+        "unflavoured": "Its flavour is unknown",
+        "platform": "Does not serve Android",
+        "gate": "Needs a newer APK there first",
+        "strands": "Its bundle needs a newer APK",
+        "older": "Serves a newer version",
+        "notLower": "Serves an older version",
+        "oldNumber": "Numbered before sharing began",
+        "oldGate": "Needs an APK from before sharing",
+        "signer": "Signed with another certificate",
+        "signerUnknown": "Signing certificate unknown",
+        "other": "Cannot serve this build"
       }
     }
+  },
+  "promote": {
+    "to": "Promote to {channel}",
+    "about": "The same files move on. Nothing is built again.",
+    "moves": "What moves",
+    "nothing": "nothing yet",
+    "becomes": "becomes",
+    "include": "Promote the {build} too",
+    "devices": "No phone follows {channel} yet. | One phone follows {channel}. | {count} phones follow {channel}.",
+    "busy": "Promoting",
+    "done": "Promoted {versions} to {channel}"
+  },
+  "phrase": {
+    "label": "Type {phrase} to confirm",
+    "about": "This reaches the people using the app."
   },
   "push": {
     "channel": "Releases and channels"
@@ -1235,10 +1278,6 @@
       "none": "What phones get stays the same.",
       "becomes": "becomes",
       "kept": "{channels} keeps its own value. | {channels} keep their own values."
-    },
-    "phrase": {
-      "label": "Type {phrase} to confirm",
-      "about": "This reaches the people using the app."
     },
     "blocked": {
       "role": "Changing a value needs the developer role.",

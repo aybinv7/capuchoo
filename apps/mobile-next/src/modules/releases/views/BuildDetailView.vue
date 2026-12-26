@@ -61,6 +61,12 @@
           :empty="t('builds.servedByNone')"
           @open="props.f7router.navigate(`/channels/${$event}/`)"
         />
+        <PromoteActions
+          v-if="access.allows('developer')"
+          :routes="detail.promotions.value"
+          :disabled="!!delivery.busy.value"
+          @promote="promoting = $event"
+        />
       </section>
 
       <section class="flex flex-col gap-2">
@@ -91,6 +97,7 @@
         :options="options"
         @choose="deliverTo"
       />
+      <PromoteSheet v-model:route="promoting" />
     </template>
   </AppPage>
 </template>
@@ -98,7 +105,7 @@
 <script setup lang="ts">
 import DetailSkeleton from "@/shared/components/skeleton/DetailSkeleton.vue";
 import type { Router } from "framework7/types";
-import type { Channel } from "@/domains/catalog/catalog.repository";
+import type { ServedChannel } from "@/domains/catalog/catalog.repository";
 import { useAccess } from "@/shared/access/useAccess";
 import DownloadAction from "@/shared/components/downloads/DownloadAction.vue";
 import { useDownloadControls } from "@/shared/downloads/useDownloadControls";
@@ -112,7 +119,11 @@ import DeliverSheet, { type DeliverOption } from "../components/DeliverSheet.vue
 import { isBuildKind, useBuildDetail } from "../composables/useBuildDetail";
 import { useBuildDownload } from "../composables/useBuildDownload";
 import { useDelivery } from "../composables/useDelivery";
+import PromoteActions from "../components/PromoteActions.vue";
+import PromoteSheet from "../components/PromoteSheet.vue";
 import ServingChannels from "../components/ServingChannels.vue";
+import { artefactLabel } from "../utils/artefact";
+import type { PromotionRoute } from "../utils/promotion";
 
 const props = defineProps<{ f7route: Router.Route; f7router: Router.Router }>();
 
@@ -124,29 +135,21 @@ const detail = useBuildDetail(kind, props.f7route.params.id ?? "");
 const app = detail.app;
 const artefact = detail.artefact;
 const sheetOpen = ref(false);
+const promoting = shallowRef<PromotionRoute | null>(null);
 const download = useBuildDownload(artefact);
 const controls = useDownloadControls();
 const deviceReady = deviceAvailable();
 const { copy } = useCopy();
 
-const version = computed(() => {
-  const current = artefact.value;
-  if (!current) return "";
-  return current.kind === "native"
-    ? `${current.row.version_name} (${current.row.version_code})`
-    : current.row.version_name;
-});
+const version = computed(() => (artefact.value ? artefactLabel(artefact.value) : ""));
 const title = computed(() => version.value || t("builds.title"));
 
 const options = computed<DeliverOption[]>(() => {
   const current = artefact.value;
   if (!current) return [];
   return detail.channels.value
-    .filter((channel) => channel.kind === "release")
-    .map((channel) => ({
-      channel,
-      block: delivery.blockFor(channel, current),
-    }))
+    .filter(({ channel }) => channel.kind === "release")
+    .map((served) => ({ served, block: delivery.blockForArtefact(served, current) }))
     .sort((a, b) => Number(a.block !== null) - Number(b.block !== null));
 });
 
@@ -160,8 +163,8 @@ function share() {
     });
 }
 
-function deliverTo(channel: Channel) {
+function deliverTo(served: ServedChannel) {
   const current = artefact.value;
-  if (current) void delivery.deliver(channel, current);
+  if (current) void delivery.deliver(served, current);
 }
 </script>

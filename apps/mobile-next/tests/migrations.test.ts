@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { Kysely } from "kysely";
+import { Kysely, sql } from "kysely";
 import { Migrator } from "kysely/migration";
 import { createSqlJsDialect } from "@cavulsqa/mobile-db/testing";
 import { migrations } from "../src/shared/database/migrations.js";
@@ -24,6 +24,30 @@ test("running twice is a no-op", async () => {
 
   expect(second.error).toBeUndefined();
   expect(second.results ?? []).toEqual([]);
+});
+
+test("shared builds arrive on an install that has rows, and lose none of them", async () => {
+  const db = new Kysely<Database>({ dialect: await createSqlJsDialect() });
+  const migrator = new Migrator({
+    db,
+    provider: { getMigrations: () => Promise.resolve(migrations) },
+  });
+  expect((await migrator.migrateTo("011_device_names")).error).toBeUndefined();
+  await sql`INSERT INTO account (id, endpoint, user_id, email, created_at)
+    VALUES ('a', 'https://one.test', 'u', 'dev@one.test', '2026-12-26')`.execute(db);
+  await sql`INSERT INTO app (account_id, id, organization_id, bundle_id, name, platform, role)
+    VALUES ('a', 'app', 'o', 'com.test', 'App', 'android', 'admin')`.execute(db);
+  await sql`INSERT INTO channel (account_id, id, app_id, name) VALUES ('a', 'c', 'app', 'dev')`.execute(
+    db,
+  );
+
+  expect((await migrator.migrateToLatest()).error).toBeUndefined();
+  expect(await db.selectFrom("app").selectAll().execute()).toMatchObject([
+    { id: "app", name: "App", shared_builds_from: null },
+  ]);
+  expect(await db.selectFrom("channel").selectAll().execute()).toMatchObject([
+    { id: "c", name: "dev", android_enabled: 1 },
+  ]);
 });
 
 test("migration keys are numbered, so their lexical order is their run order", () => {

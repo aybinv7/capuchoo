@@ -50,7 +50,7 @@
 
 <script setup lang="ts">
 import { formatBytes, formatDateTime } from "@/shared/utils/format/format";
-import type { Artefact } from "../composables/useDelivery";
+import type { Artefact } from "../utils/artefact";
 import FactRow from "./FactRow.vue";
 
 /**

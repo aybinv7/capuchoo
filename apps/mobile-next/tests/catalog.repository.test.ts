@@ -18,6 +18,7 @@ import {
   listChannelEvents,
   listChannels,
   listNatives,
+  listServedChannels,
   saveCatalog,
   saveChannelEvents,
 } from "../src/domains/catalog/catalog.repository.js";
@@ -222,6 +223,34 @@ describe("catalog repository", () => {
     expect((await listNatives(db, ACCOUNT, "app1")).map((row) => row.id)).toEqual(["n2", "n1"]);
     expect(await listBundles(db, ACCOUNT, "app1")).toHaveLength(1);
     expect(await findStats(db, ACCOUNT, "app2")).toMatchObject({ checks: 40 });
+  });
+
+  test("each channel is read with the builds it serves, null where the phone has none", async () => {
+    const db = await seeded();
+    const answer = artefacts();
+    answer.channels.push({
+      id: "c-ios",
+      name: "ios",
+      app_id: "app1",
+      environment: "prod",
+      android_enabled: false,
+      current_native_id: "n-ios",
+    });
+    await saveCatalog(db, ACCOUNT, "app1", toCatalog(ACCOUNT, "app1", answer, stats(), AT));
+    const served = await listServedChannels(db, ACCOUNT, "app1");
+    expect(
+      served.map((row) => [
+        row.channel.name,
+        row.channel.android_enabled,
+        row.native?.id ?? null,
+        row.bundle?.id ?? null,
+      ]),
+    ).toEqual([
+      ["dev", 1, null, null],
+      ["ios", 0, null, null],
+      ["production", 1, "n2", "b1"],
+    ]);
+    expect(await listServedChannels(db, ACCOUNT, "app2")).toEqual([]);
   });
 
   test("applyChannelPointers moves one channel without a sync", async () => {

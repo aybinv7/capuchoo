@@ -47,6 +47,11 @@ export interface AppTable {
   device_count: number;
   native_count: number;
   bundle_count: number;
+  /**
+   * The app's first build number counted over all flavours, when it builds once for every channel.
+   * Null when a channel serves its own flavour only, or the server is too old to say.
+   */
+  shared_builds_from: number | null;
 }
 
 export type ChannelKind = "release" | "client";
@@ -59,6 +64,8 @@ export interface ChannelTable {
   environment: Environment | null;
   kind: ChannelKind;
   base_channel_id: string | null;
+  /** 0 when the channel refuses Android builds. */
+  android_enabled: number;
   paused: number;
   current_native_id: string | null;
   current_bundle_id: string | null;

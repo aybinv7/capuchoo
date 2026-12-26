@@ -91,8 +91,8 @@ import type { AppSetting } from "@/domains/appSettings/appSettings.mappers";
 import EnvironmentTag from "@/shared/components/catalog/EnvironmentTag.vue";
 import { useValueEditor, type ValueTarget } from "../../composables/config/useValueEditor";
 import EffectList from "./EffectList.vue";
-import PhraseField from "./PhraseField.vue";
-import RefusalNote from "./RefusalNote.vue";
+import PhraseField from "@/shared/components/confirm/PhraseField.vue";
+import RefusalNote from "@/shared/components/confirm/RefusalNote.vue";
 import ValueControl from "./ValueControl.vue";
 
 const SOURCES = ["ownValue", "follows"] as const;

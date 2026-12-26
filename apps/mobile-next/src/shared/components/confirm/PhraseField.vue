@@ -2,8 +2,8 @@
   <M3TextField
     v-model="typed"
     variant="outlined"
-    :label="t('config.phrase.label', { phrase: props.phrase })"
-    :supporting="t('config.phrase.about')"
+    :label="t('phrase.label', { phrase: props.phrase })"
+    :supporting="t('phrase.about')"
     :disabled="props.disabled"
     autocomplete="off"
     autocapitalize="off"

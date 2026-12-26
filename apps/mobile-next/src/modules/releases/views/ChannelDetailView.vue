@@ -35,28 +35,36 @@
           </div>
         </header>
 
-        <div v-if="canAct" class="flex gap-2">
-          <M3Button
-            class="flex-1"
-            :variant="view.channel.paused ? 'filled' : 'tonal'"
+        <div v-if="canAct" class="flex flex-col gap-2">
+          <PromoteActions
+            :routes="detail.promotions.value"
+            :variant="view.channel.paused ? 'tonal' : 'filled'"
             :disabled="busy"
-            @click="delivery.togglePause(view.channel)"
-          >
-            <template #icon>
-              <i-ms-play-arrow-rounded v-if="view.channel.paused" />
-              <i-ms-pause-rounded v-else />
-            </template>
-            {{ view.channel.paused ? t("delivery.resume.action") : t("delivery.pause.action") }}
-          </M3Button>
-          <M3Button
-            class="flex-1"
-            variant="outlined"
-            :disabled="busy || !detail.previous.value"
-            @click="rollback"
-          >
-            <template #icon><i-ms-undo-rounded /></template>
-            {{ t("delivery.rollback.action") }}
-          </M3Button>
+            @promote="promoting = $event"
+          />
+          <div class="flex gap-2">
+            <M3Button
+              class="flex-1"
+              :variant="view.channel.paused ? 'filled' : 'tonal'"
+              :disabled="busy"
+              @click="delivery.togglePause(view.channel)"
+            >
+              <template #icon>
+                <i-ms-play-arrow-rounded v-if="view.channel.paused" />
+                <i-ms-pause-rounded v-else />
+              </template>
+              {{ view.channel.paused ? t("delivery.resume.action") : t("delivery.pause.action") }}
+            </M3Button>
+            <M3Button
+              class="flex-1"
+              variant="outlined"
+              :disabled="busy || !detail.previous.value"
+              @click="rollback"
+            >
+              <template #icon><i-ms-undo-rounded /></template>
+              {{ t("delivery.rollback.action") }}
+            </M3Button>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2">
@@ -150,6 +158,9 @@
     <EmptyState v-else :headline="t('channels.gone.headline')" :text="t('channels.gone.text')">
       <template #icon><i-ms-search-off-rounded class="size-10" /></template>
     </EmptyState>
+    <template #fixed>
+      <PromoteSheet v-model:route="promoting" />
+    </template>
   </AppPage>
 </template>
 
@@ -165,8 +176,11 @@ import { formatCount } from "@/shared/utils/format/format";
 import { appSync } from "@/shared/sync/appSync";
 import AdoptionMeter from "../components/AdoptionMeter.vue";
 import HistoryRow from "../components/HistoryRow.vue";
+import PromoteActions from "../components/PromoteActions.vue";
+import PromoteSheet from "../components/PromoteSheet.vue";
 import { useChannelDetail } from "../composables/useChannelDetail";
 import { useDelivery } from "../composables/useDelivery";
+import type { PromotionRoute } from "../utils/promotion";
 
 const props = defineProps<{ f7route: Router.Route; f7router: Router.Router }>();
 
@@ -176,6 +190,7 @@ const delivery = useDelivery();
 const detail = useChannelDetail(props.f7route.params.id ?? "");
 const app = detail.app;
 const view = detail.view;
+const promoting = shallowRef<PromotionRoute | null>(null);
 
 const busy = computed(() => delivery.busy.value !== null);
 const canAct = computed(
@@ -194,14 +209,14 @@ async function refresh(): Promise<void> {
 }
 
 async function rollback(): Promise<void> {
-  const channel = view.value?.channel;
-  if (!channel) return;
+  const served = view.value;
+  if (!served) return;
   const target = await detail.previousArtefact();
   if (!target) {
     void snackbar.show({ message: t("delivery.rollback.unknown") });
     return;
   }
-  if (await delivery.deliver(channel, target, true)) void detail.loadHistory();
+  if (await delivery.deliver(served, target, true)) void detail.loadHistory();
 }
 
 function openBuild(kind: "native" | "bundle", id: string) {

@@ -15,6 +15,8 @@ export interface WorkspaceApp {
   /** The role the server grants this account on the app. */
   role: AppRole;
   prodRole: AppRole;
+  /** The app's first build number shared by all its channels; null when each has its own builds. */
+  sharedBuildsFrom: number | null;
 }
 
 export interface Workspace {

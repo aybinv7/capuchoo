@@ -10,7 +10,7 @@ import {
 import { downloadState } from "@/shared/downloads/downloadState";
 import { useInstalledPackages } from "@/shared/downloads/useInstalledPackages";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
-import type { Artefact } from "./useDelivery";
+import type { Artefact } from "../utils/artefact";
 
 /**
  * A native build on this phone: its library row, live progress and what is installed for the app.

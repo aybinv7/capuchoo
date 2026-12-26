@@ -3,11 +3,10 @@ import {
   findChannel,
   findNative,
   listChannelEvents,
+  listServedChannels,
   saveChannelEvents,
-  type Bundle,
-  type Channel,
   type ChannelEvent,
-  type NativeBuild,
+  type ServedChannel,
 } from "@/domains/catalog/catalog.repository";
 import { toChannelEvents } from "@/domains/catalog/catalog.mappers";
 import { catalogApi } from "@/shared/api/catalog";
@@ -15,17 +14,18 @@ import { getDatabase, rdb, useReactiveQuery } from "@/shared/database";
 import { useServerFetch } from "@/shared/query/useServerFetch";
 import { credentialsOf } from "@/shared/session/useSession";
 import { useWorkspace } from "@/shared/workspace/useWorkspace";
-import type { Artefact } from "./useDelivery";
+import type { Artefact } from "../utils/artefact";
+import { promotionRoutes } from "../utils/promotion";
 
-export interface ChannelView {
-  channel: Channel;
-  native: NativeBuild | null;
-  bundle: Bundle | null;
+export interface ChannelView extends ServedChannel {
   events: ChannelEvent[];
+  /** Every channel of the app, this one included. */
+  siblings: ServedChannel[];
 }
 
 /**
- * A channel's page: the channel, what it serves now, and its delivery history. History is fetched
+ * A channel's page: the channel, what it serves now, where that may go next, and its delivery
+ * history. History is fetched
  * when the page opens (and on pull) rather than with every app sync, because only this page reads
  * it and it can be long. Reads `channel`, `native_build`, `bundle` and `channel_event`.
  */
@@ -39,16 +39,12 @@ export function useChannelDetail(channelId: string) {
       const db = getDatabase().db;
       const channel = await findChannel(db, current.accountId, channelId);
       if (!channel) return null;
-      const [native, bundle, events] = await Promise.all([
-        channel.current_native_id
-          ? findNative(db, current.accountId, channel.current_native_id)
-          : null,
-        channel.current_bundle_id
-          ? findBundle(db, current.accountId, channel.current_bundle_id)
-          : null,
+      const [siblings, events] = await Promise.all([
+        listServedChannels(db, current.accountId, channel.app_id),
         listChannelEvents(db, current.accountId, channelId),
       ]);
-      return { channel, native, bundle, events };
+      const own = siblings.find((served) => served.channel.id === channelId);
+      return own ? { ...own, events, siblings } : null;
     },
     {
       tables: ["channel", "native_build", "bundle", "channel_event"],
@@ -93,6 +89,11 @@ export function useChannelDetail(channelId: string) {
     } as const;
   });
 
+  const promotions = computed(() => {
+    const view = query.data.value;
+    return view ? promotionRoutes(view, view.siblings, app.value?.sharedBuildsFrom ?? null) : [];
+  });
+
   /** The previous artefact's row, if this phone still has it; a rollback needs the row itself. */
   async function previousArtefact(): Promise<Artefact | null> {
     const current = app.value;
@@ -113,6 +114,7 @@ export function useChannelDetail(channelId: string) {
     view: computed(() => query.data.value ?? null),
     loading: query.loading,
     previous,
+    promotions,
     historyLoading: history.loading,
     historyError: history.error,
     loadHistory: history.refresh,

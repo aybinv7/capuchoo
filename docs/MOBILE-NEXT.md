@@ -266,11 +266,21 @@ to a channel and a channel serves builds. Builds tabs by flavour (only when an a
 one), native and OTA sections, each build naming the channels serving it now. Channels group by
 environment, prod first; each has its own page with health, adoption, what it serves, pause or
 resume, roll back to the previous build, and history on an `M3Timeline`. The phone checks role, the
-app's prod role and the one-flavour-per-channel rule before it asks the server, so a refusal is
-explained rather than returned. It does not know yet that an app may build once for every channel,
-so it still refuses those moves: promote from the dashboard, the CLI or MCP. One app sync
-(artefacts + stats) runs when the app in context changes and on return after thirty seconds; channel
-history loads when its page opens.
+app's prod role and which builds a channel may serve before it asks the server, so a refusal is
+explained rather than returned. One app sync (artefacts + stats) runs when the app in context
+changes and on return after thirty seconds; channel history loads when its page opens.
+
+An app that builds once for every channel (`shared_builds_from`, kept on the `app` row) can promote
+from the phone: a channel's page, and the page of a build it serves, offer the release channels of
+the next environment, by core's `promotionTargets`. The sheet shows each build before and after, can
+leave one of two behind, asks for the channel's name when it is production, and moves both pointers
+in one call. For such an app every move is judged by core's `canPoint`; where that rests on a build
+the phone has not synced, the server answers instead. With the setting off, or a server that does
+not send it, Promote is not offered and a channel serves its own flavour only.
+
+A confirmation says who is reached: nobody while the channel is paused, and, when a native build is
+rolled back, not the phones that already have the newer one, since Android never installs a lower
+build number.
 
 While the app is on screen it also follows the app in context live (`useLiveFeedHandler`): a long
 poll that the server answers the moment a CI run or deploy starts, moves or ends, a channel changes,
