@@ -18,18 +18,32 @@ function short(digest: string): string {
   return `${digest.slice(0, 16)}...`;
 }
 
-/** The release a new APK has to be able to upgrade: highest build number, same flavour and platform. */
+function newest(builds: NativeArtefact[]): NativeArtefact | null {
+  return builds.reduce<NativeArtefact | null>(
+    (highest, build) => (!highest || build.version_code > highest.version_code ? build : highest),
+    null,
+  );
+}
+
+/**
+ * The release a new APK has to be able to upgrade: highest build number, same flavour and platform.
+ * With shared builds one certificate serves every channel: the newest shared build's, or, before
+ * the first of them, the one production phones hold.
+ */
 export function previousNativeRelease(
   builds: NativeArtefact[],
   platform: Platform,
   flavour: Environment,
+  sharedBuilds = false,
 ): NativeArtefact | null {
-  let newest: NativeArtefact | null = null;
-  for (const build of builds) {
-    if (build.platform !== platform || build.flavour !== flavour) continue;
-    if (!newest || build.version_code > newest.version_code) newest = build;
-  }
-  return newest;
+  const onPlatform = builds.filter((build) => build.platform === platform);
+  const own = newest(onPlatform.filter((build) => build.flavour === flavour));
+  if (!sharedBuilds) return own;
+  return (
+    newest(onPlatform.filter((build) => build.shared_code)) ??
+    newest(onPlatform.filter((build) => build.flavour === "prod")) ??
+    own
+  );
 }
 
 /**

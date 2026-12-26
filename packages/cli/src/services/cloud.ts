@@ -25,6 +25,7 @@ import type {
   BuildStart,
   BuildStep,
   BuildStepStatus,
+  ChannelDetail,
   ChannelRecord,
   PointerMove,
 } from "./wire.js";
@@ -316,6 +317,15 @@ export class CloudClient {
       this.options,
     );
     return { bundles: response?.bundles ?? [], native_builds: response?.native_builds ?? [] };
+  }
+
+  channelDetail(channelId: string): Promise<ChannelDetail> {
+    return get<ChannelDetail>(`/api/channels/${channelId}`, this.options);
+  }
+
+  /** The app row; `shared_builds_from` says whether its channels share builds. */
+  app(cloudAppId: string): Promise<AppRecord> {
+    return get<AppRecord>(`/api/apps/${cloudAppId}`, this.options);
   }
 
   /** Moves a channel's pointers. The server runs `canPoint` and answers `{ error, reason }` on refusal. */

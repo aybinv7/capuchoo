@@ -13,6 +13,7 @@ import { describePrebuiltProblems } from "./prebuilt-apk.js";
 import { isApkSigned } from "../pipeline/android.js";
 import { readApkManifest, type ApkManifest } from "../pipeline/android-manifest.js";
 import { readGradleVersion, type GradleVersion } from "../pipeline/gradle-deploy.js";
+import { describeMinNativeProblems } from "./min-native.js";
 import { releasePreflight } from "./preflight.js";
 import { needsSeal, sealArtefact, type Seal } from "./seal.js";
 import { publishRelease, UnconfirmedUploadError } from "./publish.js";
@@ -340,7 +341,12 @@ export async function executeDeploy(options: DeployCommandOptions): Promise<void
     }
   }
 
-  const channel = await cloud.requireChannel(project.cloudAppId, channelName);
+  const sharedFrom =
+    profile.apps.find((app) => app.id === project.cloudAppId)?.shared_builds_from ?? null;
+  const channel = {
+    ...(await cloud.requireChannel(project.cloudAppId, channelName)),
+    sharedBuilds: sharedFrom !== null,
+  };
   const environment: Environment = channel.environment;
 
   // Fetched so the preflight can check the flavour against what is registered
@@ -428,7 +434,7 @@ export async function executeDeploy(options: DeployCommandOptions): Promise<void
       ? {
           name: version,
           code: Math.max(
-            nextPublishedCode(artefacts, platform, environment),
+            nextPublishedCode(artefacts, platform, environment, sharedFrom),
             (gradleDeclared?.code ?? 0) + 1,
           ),
         }
@@ -508,7 +514,9 @@ export async function executeDeploy(options: DeployCommandOptions): Promise<void
     identifiers,
     allowLocalEnv: flags["allow-local-env"],
     minVersionCode:
-      kind === "native" ? nextPublishedCode(artefacts, platform, environment) : undefined,
+      kind === "native"
+        ? nextPublishedCode(artefacts, platform, environment, sharedFrom)
+        : undefined,
     gradleVersion,
   };
 
@@ -558,9 +566,16 @@ export async function executeDeploy(options: DeployCommandOptions): Promise<void
           identifiers,
           artefacts,
           allowUnsigned: flags["allow-unsigned"] ?? false,
+          sharedFrom,
         })
       : validateRequest(request, flavour)),
     ...preflight.problems,
+    ...describeMinNativeProblems({
+      kind,
+      channel,
+      minNative: flags["min-native"],
+      sharedFrom,
+    }),
     ...(taken && !flags["dry-run"] ? [taken] : []),
   ];
   if (problems.length > 0) {
@@ -607,6 +622,7 @@ export async function executeDeploy(options: DeployCommandOptions): Promise<void
         identifiers,
         artefacts,
         allowUnsigned,
+        sharedFrom,
       });
       if (built.length > 0)
         throw new Error(`The built APK cannot be published:\n  - ${built.join("\n  - ")}`);

@@ -105,6 +105,19 @@ describe("nextPublishedCode", () => {
     expect(nextPublishedCode(ARTEFACTS, "android", "staging")).toBe(1);
     expect(nextPublishedCode(null, "android", "dev")).toBe(1);
   });
+
+  it("counts every flavour together for an app that shares its builds", () => {
+    expect(nextPublishedCode(ARTEFACTS, "android", "dev", 41)).toBe(41);
+    expect(nextPublishedCode(null, "android", "dev", 41)).toBe(41);
+    const shared: AppArtefacts = {
+      bundles: [],
+      native_builds: [
+        ...ARTEFACTS.native_builds,
+        { ...ARTEFACTS.native_builds[0]!, id: "n3", version_code: 41, shared_code: true },
+      ],
+    };
+    expect(nextPublishedCode(shared, "android", "prod", 41)).toBe(42);
+  });
 });
 
 describe("describeTakenVersion", () => {

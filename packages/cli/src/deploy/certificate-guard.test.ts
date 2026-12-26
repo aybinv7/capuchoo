@@ -31,6 +31,17 @@ describe("previousNativeRelease", () => {
     expect(previousNativeRelease(builds, "android", "prod")?.id).toBe("new");
   });
 
+  it("follows production, then the shared builds, in an app that shares its builds", () => {
+    const builds = [
+      native({ id: "prod", version_code: 9 }),
+      native({ id: "dev", version_code: 30, flavour: "dev" }),
+    ];
+    expect(previousNativeRelease(builds, "android", "dev", true)?.id).toBe("prod");
+    const shared = native({ id: "shared", version_code: 31, flavour: "dev", shared_code: true });
+    expect(previousNativeRelease([...builds, shared], "android", "prod", true)?.id).toBe("shared");
+    expect(previousNativeRelease([builds[1]!], "android", "dev", true)?.id).toBe("dev");
+  });
+
   it("is null for a first release", () => {
     expect(previousNativeRelease([], "android", "prod")).toBeNull();
   });

@@ -142,6 +142,27 @@ describe("selectPointTargets", () => {
   });
 });
 
+describe("selectPointTargets in an app that shares its builds", () => {
+  const shared = { channel: PROD, platform: "android" as const, sharedBuilds: true };
+
+  it("takes another flavour's release, and prefers the channel's own", () => {
+    const artefacts = {
+      bundles: [bundle({ id: "b-dev", flavour: "dev", version_name: "2.5.0" })],
+      native_builds: [
+        native({ id: "n-old", flavour: "staging", version_code: 57 }),
+        native({ id: "n-shared", flavour: "dev", version_code: 57, shared_code: true }),
+      ],
+    };
+    expect(selectPointTargets({ ...shared, artefacts, version: "2.5.0" }).bundle?.id).toBe("b-dev");
+    expect(selectPointTargets({ ...shared, artefacts, nativeCode: 57 }).native?.id).toBe(
+      "n-shared",
+    );
+    expect(
+      selectPointTargets({ ...shared, artefacts: ARTEFACTS, version: "2.4.0" }).bundle?.id,
+    ).toBe("b-240");
+  });
+});
+
 describe("eligibleChannels", () => {
   it("is the intersection of what each target may be pointed at", () => {
     expect(

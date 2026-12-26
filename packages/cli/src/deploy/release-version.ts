@@ -1,5 +1,6 @@
 import {
   bumpVersion,
+  nextBuildNumber,
   parseVersion,
   type BumpType,
   type Environment,
@@ -91,16 +92,21 @@ export function publishedWebVersions(artefacts: AppArtefacts | null, platform: P
   return [...new Set([...publishedBundleVersions(artefacts, platform), ...natives])];
 }
 
-/** The build number after the highest the server holds for this flavour, or 1. */
+/**
+ * The build number after the highest the server holds for this flavour, or 1. An app that shares its
+ * builds counts all flavours together, from `sharedFrom` up.
+ */
 export function nextPublishedCode(
   artefacts: AppArtefacts | null,
   platform: Platform,
   environment: Environment,
+  sharedFrom?: number | null,
 ): number {
-  const codes = (artefacts?.native_builds ?? [])
-    .filter((build) => build.platform === platform && build.flavour === environment)
-    .map((build) => build.version_code);
-  return codes.length === 0 ? 1 : Math.max(...codes) + 1;
+  return nextBuildNumber(artefacts?.native_builds ?? [], {
+    platform,
+    flavour: environment,
+    sharedFrom,
+  });
 }
 
 /** Refused before building: the upload would end in a conflict after the whole build. */

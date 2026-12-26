@@ -70,6 +70,7 @@ USAGE
 - [`capuchoo channel list`](#capuchoo-channel-list)
 - [`capuchoo channel pause CHANNEL`](#capuchoo-channel-pause-channel)
 - [`capuchoo channel point CHANNEL`](#capuchoo-channel-point-channel)
+- [`capuchoo channel promote CHANNEL`](#capuchoo-channel-promote-channel)
 - [`capuchoo channel resume CHANNEL`](#capuchoo-channel-resume-channel)
 - [`capuchoo ci init`](#capuchoo-ci-init)
 - [`capuchoo config list`](#capuchoo-config-list)
@@ -585,6 +586,44 @@ EXAMPLES
 
 _See code:
 [src/commands/channel/point.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/channel/point.ts)_
+
+## `capuchoo channel promote CHANNEL`
+
+Deliver what a channel serves to the next one, dev to staging to prod; nothing is rebuilt
+
+```
+USAGE
+  $ capuchoo channel promote CHANNEL [--to <value>] [--only ota|native] [--reason <value>] [--dry-run] [-y]
+    [--confirm <value>] [--json]
+
+ARGUMENTS
+  CHANNEL  Channel to promote from, e.g. dev
+
+FLAGS
+  -y, --yes              Do not ask for confirmation
+      --confirm=<value>  The production channel's name typed out, required with --yes or --json
+      --dry-run          Show what would move and whether it is allowed; change nothing
+      --json             Machine-readable output
+      --only=<option>    Move only the web bundle or only the native build
+                         <options: ota|native>
+      --reason=<value>   Why, recorded in the channel history
+      --to=<value>       Channel to promote to; by default the release channel of the next environment
+
+DESCRIPTION
+  Deliver what a channel serves to the next one, dev to staging to prod; nothing is rebuilt
+
+EXAMPLES
+  $ capuchoo channel promote dev
+
+  $ capuchoo channel promote staging --dry-run
+
+  $ capuchoo channel promote dev --to prod --only ota
+
+  $ capuchoo channel promote staging --yes --confirm prod --reason "tested for two days"
+```
+
+_See code:
+[src/commands/channel/promote.ts](https://github.com/aybinv7/capuchoo/blob/v0.17.0/src/commands/channel/promote.ts)_
 
 ## `capuchoo channel resume CHANNEL`
 

@@ -19,6 +19,8 @@ export interface PrebuiltFacts {
   identifiers: RegisteredIdentifier[] | undefined;
   artefacts: AppArtefacts | null;
   allowUnsigned: boolean;
+  /** The app's first shared build number, when it builds once for every channel. */
+  sharedFrom?: number | null | undefined;
 }
 
 /**
@@ -70,10 +72,10 @@ export function describePrebuiltProblems(facts: PrebuiltFacts): string[] {
       );
   }
 
-  const next = nextPublishedCode(facts.artefacts, "android", channel.environment);
+  const next = nextPublishedCode(facts.artefacts, "android", channel.environment, facts.sharedFrom);
   if (manifest.versionCode < next)
     problems.push(
-      `${name} is not above build ${next - 1}, already published for ${channel.environment}. ` +
+      `${name} is not above build ${next - 1}, already ${facts.sharedFrom ? "used by this app's channels" : `published for ${channel.environment}`}. ` +
         `Android only installs a higher versionCode: build with versionCode ${next} or more.`,
     );
 

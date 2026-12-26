@@ -6,8 +6,17 @@ export interface ChannelRecord extends CloudChannel {
   base_channel_id?: string | null;
   paused?: boolean;
   allow_downgrade?: boolean;
+  ios_enabled?: boolean;
+  android_enabled?: boolean;
   current_bundle_id?: string | null;
   current_native_id?: string | null;
+}
+
+/** `GET /api/channels/:id`: a channel with the releases it serves now. */
+export interface ChannelDetail extends ChannelRecord {
+  current_bundle: BundleArtefact | null;
+  current_native: NativeArtefact | null;
+  health?: { devices: number; active_24h: number } | null;
 }
 
 /** An app row, with the signing settings `PUT /api/apps/:id/signing` controls. */
@@ -39,6 +48,8 @@ export interface NativeArtefact extends ArtefactBase {
   version_code: number;
   /** Lowercase hex SHA-256 of the APK signing certificate. */
   signing_cert_sha256?: string | null;
+  /** Counted over all flavours together, because the app shares its builds. */
+  shared_code?: boolean;
 }
 
 /** `GET /api/apps/:id/artefacts`. */

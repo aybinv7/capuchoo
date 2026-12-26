@@ -81,6 +81,16 @@ describe("decideSigning flags", () => {
     });
   });
 
+  it("holds dev to production's rules when its builds can reach prod", () => {
+    const shared: ChannelClass = { ...DEV, sharedBuilds: true };
+    expect(decideSigning(facts({ channel: shared, requested: "debug" }))).toMatchObject({
+      kind: "refuse",
+      message: expect.stringContaining("whose builds can reach prod"),
+    });
+    expect(decideSigning(facts({ channel: shared, allowUnsigned: true })).kind).toBe("refuse");
+    expect(decideSigning(facts({ channel: shared })).kind).toBe("refuse");
+  });
+
   it("refuses a dev-named client channel for --allow-unsigned", () => {
     const client: ChannelClass = { name: "dev-acme", environment: "dev", kind: "client" };
     expect(decideSigning(facts({ channel: client, allowUnsigned: true })).kind).toBe("refuse");

@@ -47,11 +47,12 @@ export default class ChannelPoint extends BaseCommand {
       (line) => this.log(line),
       async () => {
         const { project, cloud } = requireSession();
-        const [channel, artefacts] = await whileWaiting(
+        const [channel, artefacts, app] = await whileWaiting(
           "Reading the channel and its releases...",
           Promise.all([
             cloud.requireChannel(project.cloudAppId, args.channel),
             cloud.artefacts(project.cloudAppId),
+            cloud.app(project.cloudAppId),
           ]),
         );
 
@@ -61,6 +62,7 @@ export default class ChannelPoint extends BaseCommand {
           platform: flags.platform as "android" | "ios",
           version: flags.version,
           nativeCode: flags.native,
+          sharedBuilds: Boolean(app.shared_builds_from),
         });
 
         const moving = [

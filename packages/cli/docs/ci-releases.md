@@ -65,6 +65,31 @@ A client channel only points at what its base has served. The server decides eve
 `canPoint`; a refusal prints its message and reason code, and under `--json` becomes
 `{ "ok": false, "error", "reason", "status" }` on stdout with exit code 1.
 
+### Promote instead of building again
+
+```sh
+capuchoo deploy native --channel dev --yes
+capuchoo channel promote dev                   # dev → staging
+capuchoo channel promote staging --dry-run     # what would move, and whether it may
+capuchoo channel promote staging --yes --confirm prod --reason "tested for two days"
+```
+
+For an app whose flavours are the same program - same id, API and keys - an admin can turn on "One
+build for every channel" in the dashboard. `channel promote` then points the next environment's
+channel at what a channel serves: its bundle, its native build, or whichever differs. `--to` names
+another channel and `--only ota|native` moves one of the two. Production asks for its name typed
+out.
+
+With the setting on:
+
+- Every channel counts native builds together, above every number the app had before. The CLI takes
+  the next one by itself.
+- Every native build is a release build signed with production's certificate, on `dev` too: phones
+  on `prod` will install that same file.
+- A bundle's `--min-native` has to be one of the shared numbers, checked before anything is built.
+- The version is not changed by a promotion: a bundle published as `0.1.11-dev.2` is `0.1.11-dev.2`
+  on prod. Publish with `-v patch` or an exact version when that matters.
+
 ## Versions
 
 `package.json` owns the semantic version. `version-code.json` owns the monotonically increasing
@@ -89,8 +114,8 @@ holds is refused before anything is built; a dry run says so and continues.
 
 Only a native deploy consumes a build number, and only after the artefact exists, so a failed build
 does not burn one. The number is the next one in `version-code.json`, or the one after the highest
-the server holds for that flavour when that is higher, so a CI clone whose file never received the
-last bump cannot collide.
+the server holds for that flavour (for every flavour, when the app builds once) when that is higher,
+so a CI clone whose file never received the last bump cannot collide.
 
 The env files are read, never written.
 
@@ -320,8 +345,9 @@ and `--allow-unsigned` publishes to dev channels only.
 
 After the build the CLI reads the APK signing certificate (`apksigner verify --print-certs`, then
 `keytool -printcert -jarfile`), sends it as `signing_cert_sha256`, and refuses to upload when it
-differs from the previous native release of the same flavour. `--allow-cert-change` overrides that,
-for a deliberate re-key where every device is reinstalled.
+differs from the previous native release of the same flavour, or of any when the app builds once for
+every channel. `--allow-cert-change` overrides that, for a deliberate re-key where every device is
+reinstalled.
 
 iOS is not driven by the CLI yet: archive through Xcode and register the build in the dashboard.
 

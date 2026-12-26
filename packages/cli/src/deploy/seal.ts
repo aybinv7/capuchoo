@@ -54,6 +54,7 @@ async function checkApkCertificate(input: SealInput, warnings: string[]): Promis
         input.artefacts.native_builds,
         input.platform,
         input.channel.environment,
+        input.channel.sharedBuilds,
       )
     : null;
 
