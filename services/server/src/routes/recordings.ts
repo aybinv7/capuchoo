@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { DEFAULT_RECORDING_POLICY, RECORDING_LIMITS } from "@capuchoo/core";
 import { requireApp } from "../access/app-access";
 import { queryInt, readJson } from "../http/body";
+import { actorOf } from "../http/change-actor";
 import { principal, type AppContext, type AppEnv } from "../http/context";
 import {
   serializeRecordingAsset,
@@ -11,21 +12,19 @@ import {
   serializeRecordingSession,
 } from "../http/recording-serializers";
 import { badRequest, notFound } from "../lib/errors";
-import type { App } from "../db/schema";
 import { isUuid } from "../repositories/apps";
-import { writeAudit } from "../repositories/audit";
 import { findDeviceById } from "../repositories/devices";
 import { RECORDER_ONLINE_MS, listRecorderHealth } from "../repositories/recorder-health";
 import { findAsset, listAssets } from "../repositories/recording-assets";
-import { deleteRule, findRuleById } from "../repositories/recording-rules";
+import { findRuleById } from "../repositories/recording-rules";
 import {
-  deleteSession,
   findSegment,
   findSession,
   listSegments,
   listSessions,
 } from "../repositories/recording-sessions";
 import { cachedRules, resolvedPolicyOf } from "../services/recording-policy";
+import { removeRecording, removeRecordingRule } from "../services/recording-removal";
 import { changeRecordingRule } from "../services/recording-rule-change";
 
 const RULE_BODY_BYTES = 16 * 1024;
@@ -37,27 +36,6 @@ function parseCursor(raw: string | undefined): { startedAt: Date; id: string } |
   const startedAt = new Date(Number(time));
   if (!id || !isUuid(id) || Number.isNaN(startedAt.getTime())) throw badRequest("Invalid cursor");
   return { startedAt, id };
-}
-
-async function audit(
-  c: AppContext,
-  app: App,
-  action: string,
-  targetId: string | null,
-  details?: Record<string, unknown>,
-) {
-  const who = principal(c);
-  await writeAudit(c.get("deps").db, {
-    organizationId: app.organization_id,
-    appId: app.id,
-    actorUserId: who.userId,
-    actorApiKeyId: who.credential.type === "api_key" ? who.credential.keyId : null,
-    action,
-    targetType: "recording_rule",
-    targetId,
-    ...(details ? { details } : {}),
-    ip: c.get("clientIp"),
-  });
 }
 
 async function loadSession(
@@ -140,11 +118,8 @@ export function recordingRoutes(): Hono<AppEnv> {
 
   router.delete("/recordings/:id", async (c) => {
     const deps = c.get("deps");
-    const { session } = await loadSession(c, "Deleting a recording", "developer");
-    const keys = await deleteSession(deps.db, session.id);
-    deps.tasks.run("recording delete", async () => {
-      for (const key of keys) await deps.storage.delete(key);
-    });
+    const { session, access } = await loadSession(c, "Deleting a recording", "developer");
+    await removeRecording(deps, actorOf(c, access), session.id);
     return c.body(null, 204);
   });
 
@@ -246,14 +221,7 @@ export function recordingRoutes(): Hono<AppEnv> {
       "developer",
       "Changing what devices record",
     );
-    await deleteRule(deps.db, rule.id);
-    deps.cache.invalidate(`app:${access.app.id}`);
-    deps.hub.publish({
-      type: "recording_rule",
-      appId: access.app.id,
-      data: { id: rule.id, scope: rule.scope, removed: true },
-    });
-    await audit(c, access.app, "recording_rule.delete", rule.id, { scope: rule.scope });
+    await removeRecordingRule(deps, actorOf(c, access), rule);
     return c.body(null, 204);
   });
 

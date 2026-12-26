@@ -1,43 +1,25 @@
-import { isFlavour } from "@capuchoo/core";
 import { Hono } from "hono";
 import { requireApp, type AppAccess } from "../access/app-access";
-import type { Channel, ChannelUpdate } from "../db/schema";
+import type { Channel } from "../db/schema";
 import { queryInt, readJson, requireString } from "../http/body";
+import { actorOf } from "../http/change-actor";
 import { principal, type AppContext, type AppEnv } from "../http/context";
 import { serializeBundle, serializeChannel, serializeNative } from "../http/serializers";
-import { badRequest, conflict, isUniqueViolation, notFound } from "../lib/errors";
+import { badRequest, notFound } from "../lib/errors";
 import {
   findBundle,
   findBundleByVersion,
   findNativeBuild,
   findNativeByCode,
 } from "../repositories/artefacts";
-import { deleteChannelConfig, moveChannelConfig } from "../repositories/app-config";
-import { isUuid } from "../repositories/apps";
-import { writeAudit } from "../repositories/audit";
-import {
-  channelHistory,
-  clientsOf,
-  createChannel,
-  deleteChannel,
-  findChannel,
-  findChannelByName,
-  hasEverPointed,
-  servedArtefactIds,
-  updateChannel,
-} from "../repositories/channels";
+import { channelHistory, findChannel, servedArtefactIds } from "../repositories/channels";
 import { channelHealth } from "../repositories/device-events";
+import { createAppChannel } from "../services/channels/create-channel";
+import { CHANNEL_SWITCHES, editChannel, type ChannelEdit } from "../services/channels/edit-channel";
+import { removeChannel } from "../services/channels/remove-channel";
 import { pointChannel, setChannelPaused, type Artefact } from "../services/delivery";
-import { publishChannel } from "../services/live-events";
 
-const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
-const FLAGS = [
-  "allow_dev",
-  "allow_emulator",
-  "ios_enabled",
-  "android_enabled",
-  "allow_device_self_set",
-] as const;
+const FLAGS = CHANNEL_SWITCHES.filter((name) => name !== "is_public");
 
 async function channelAccess(
   c: AppContext,
@@ -50,27 +32,6 @@ async function channelAccess(
   if (!channel) throw notFound("Channel");
   const access = await requireApp(deps.db, principal(c), channel.app_id, minimum, action);
   return { channel, access };
-}
-
-function audit(
-  c: AppContext,
-  access: AppAccess,
-  action: string,
-  channel: Channel,
-  details?: Record<string, unknown>,
-) {
-  const who = principal(c);
-  return writeAudit(c.get("deps").db, {
-    organizationId: access.app.organization_id,
-    appId: access.app.id,
-    actorUserId: who.userId,
-    actorApiKeyId: who.credential.type === "api_key" ? who.credential.keyId : null,
-    action,
-    targetType: "channel",
-    targetId: channel.id,
-    details: { channel: channel.name, ...details },
-    ip: c.get("clientIp"),
-  });
 }
 
 /** Every artefact the request names: a bundle, a native build, or one of each. */
@@ -126,50 +87,15 @@ export function channelRoutes(): Hono<AppEnv> {
       "admin",
       "Creating a channel",
     );
-    const name = requireString(body.name, "name", 64);
-    if (!NAME.test(name))
-      throw badRequest(
-        "A channel name uses letters, digits, . _ - and starts with a letter or digit",
-      );
-
-    const kind = body.kind === "client" || body.client === true ? "client" : "release";
-    let environment = body.environment;
-    let baseChannelId: string | null = null;
-    if (kind === "client") {
-      const baseRef = requireString(body.base ?? body.base_channel_id ?? "prod", "base");
-      const base = isUuid(baseRef)
-        ? await findChannel(deps.db, baseRef)
-        : await findChannelByName(deps.db, access.app.id, baseRef);
-      if (!base || base.app_id !== access.app.id) throw notFound(`Base channel "${baseRef}"`);
-      if (base.kind !== "release")
-        throw badRequest("A client channel follows a release channel, not another client channel");
-      baseChannelId = base.id;
-      if (environment !== undefined && environment !== base.environment) {
-        throw badRequest(`A client channel serves its base's environment (${base.environment})`);
-      }
-      environment = base.environment;
-    }
-    if (!isFlavour(environment)) throw badRequest("environment is required: dev, staging or prod");
-
-    try {
-      const channel = await createChannel(deps.db, {
-        appId: access.app.id,
-        name,
-        environment,
-        kind,
-        baseChannelId,
-        isPublic: body.public === true,
-        allowDeviceSelfSet: body.allow_device_self_set === true,
-      });
-      deps.cache.invalidate(`app:${access.app.id}`);
-      await audit(c, access, "channel.create", channel, { environment, kind, base: baseChannelId });
-      publishChannel(deps, channel);
-      return c.json(serializeChannel(channel), 201);
-    } catch (error) {
-      if (isUniqueViolation(error))
-        throw conflict(`Channel "${name}" already exists`, "channel_exists");
-      throw error;
-    }
+    const channel = await createAppChannel(deps, actorOf(c, access), {
+      name: requireString(body.name, "name", 64),
+      kind: body.kind === "client" || body.client === true ? "client" : "release",
+      environment: body.environment,
+      base: requireString(body.base ?? body.base_channel_id ?? "prod", "base"),
+      isPublic: body.public === true,
+      allowDeviceSelfSet: body.allow_device_self_set === true,
+    });
+    return c.json(serializeChannel(channel), 201);
   };
 
   const update = async (c: AppContext) => {
@@ -181,35 +107,16 @@ export function channelRoutes(): Hono<AppEnv> {
       "Editing a channel",
     );
     const body = await readJson(c, 8 * 1024);
-    const patch: ChannelUpdate = {};
+    const edit: ChannelEdit = {};
     for (const flag of FLAGS) {
-      if (body[flag] !== undefined) {
-        if (typeof body[flag] !== "boolean") throw badRequest(`${flag} must be a boolean`);
-        patch[flag] = body[flag];
-      }
+      const value = body[flag];
+      if (value === undefined) continue;
+      if (typeof value !== "boolean") throw badRequest(`${flag} must be a boolean`);
+      edit[flag] = value;
     }
-    if (body.public !== undefined) patch.is_public = body.public === true;
-    if (body.name !== undefined) {
-      const name = requireString(body.name, "name", 64);
-      if (!NAME.test(name)) throw badRequest("Invalid channel name");
-      patch.name = name;
-    }
-    if (body.environment !== undefined && body.environment !== channel.environment) {
-      if (!isFlavour(body.environment))
-        throw badRequest("environment must be dev, staging or prod");
-      if (channel.kind === "client")
-        throw conflict("A client channel's environment follows its base", "environment_locked");
-      if (
-        (await hasEverPointed(deps.db, channel.id)) ||
-        (await clientsOf(deps.db, channel.id)).length > 0
-      ) {
-        throw conflict(
-          "This channel has already served releases; its environment is fixed. Create a new channel instead.",
-          "environment_locked",
-        );
-      }
-      patch.environment = body.environment;
-    }
+    if (body.public !== undefined) edit.is_public = body.public === true;
+    if (body.name !== undefined) edit.name = requireString(body.name, "name", 64);
+    if (body.environment !== undefined) edit.environment = body.environment;
     for (const forbidden of [
       "current_version_id",
       "current_native_version_id",
@@ -225,22 +132,7 @@ export function channelRoutes(): Hono<AppEnv> {
           "use_delivery_actions",
         );
     }
-    try {
-      const updated = await deps.db.transaction().execute(async (trx) => {
-        const row = await updateChannel(trx, channel.id, patch);
-        if (row.name !== channel.name)
-          await moveChannelConfig(trx, access.app.id, channel.name, row.name);
-        return row;
-      });
-      deps.cache.invalidate(`app:${access.app.id}`);
-      await audit(c, access, "channel.update", updated, patch as Record<string, unknown>);
-      publishChannel(deps, updated);
-      return c.json(serializeChannel(updated));
-    } catch (error) {
-      if (isUniqueViolation(error))
-        throw conflict("A channel by that name already exists", "channel_exists");
-      throw error;
-    }
+    return c.json(serializeChannel(await editChannel(deps, actorOf(c, access), channel, edit)));
   };
 
   const remove = async (c: AppContext) => {
@@ -254,19 +146,7 @@ export function channelRoutes(): Hono<AppEnv> {
     const expectedApp = c.req.query("app_id");
     if (expectedApp && expectedApp !== access.app.id && expectedApp !== access.app.app_id)
       throw notFound("Channel");
-    const clients = await clientsOf(deps.db, channel.id);
-    if (clients.length > 0) {
-      throw conflict(
-        `Client channels follow this one: ${clients.map((client) => client.name).join(", ")}. Delete them first.`,
-        "has_clients",
-      );
-    }
-    await deps.db.transaction().execute(async (trx) => {
-      await deleteChannel(trx, channel.id);
-      await deleteChannelConfig(trx, access.app.id, channel.name);
-    });
-    deps.cache.invalidate(`app:${access.app.id}`);
-    await audit(c, access, "channel.delete", channel);
+    await removeChannel(deps, actorOf(c, access), channel);
     return c.body(null, 204);
   };
 

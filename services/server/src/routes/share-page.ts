@@ -9,14 +9,12 @@ import { RateLimiter } from "../lib/rate-limit";
 import { countShareDownload } from "../repositories/share-links";
 import { artefactUrl } from "../services/artefact-links";
 import { openShareLink, type ClosedReason } from "../services/share-links/open-link";
+import { SHARE_PATH } from "../services/share-links/present-link";
 import { closedPage } from "../services/share-links/page/closed-page";
 import { downloadPage } from "../services/share-links/page/download-page";
 import { pageLanguage } from "../services/share-links/page/language";
 import type { PageTexts } from "../services/share-links/page/texts";
 import { PAGE_STYLES_HASH } from "../services/share-links/page/styles";
-
-/** Where a public link opens; under `/api` because that is what every deployment routes here. */
-export const SHARE_PATH = "/api/share";
 
 /** A whole mobile network can share one address, so this only stops a flood. */
 const BURST = 300;

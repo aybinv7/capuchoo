@@ -81,8 +81,12 @@ async function provider(deps: Deps, appId: string): Promise<"github" | "gitlab">
  * that publishing to its target needs. A run with no channel takes it from the ref, which may be
  * a tag and so prod; it is treated as prod rather than guessed.
  */
-async function requireRunRole(deps: Deps, access: AppAccess, request: CiRunRequest): Promise<void> {
-  if (request.action === "check") return;
+async function requireRunRole(
+  deps: Deps,
+  access: AppAccess,
+  request: CiRunRequest,
+): Promise<Environment | null> {
+  if (request.action === "check") return null;
   let environment: Environment = "prod";
   if (request.action !== "deliver" && request.channel) {
     const channel = await findChannelByName(deps.db, access.app.id, request.channel);
@@ -90,9 +94,11 @@ async function requireRunRole(deps: Deps, access: AppAccess, request: CiRunReque
     environment = channel.environment;
   }
   requireDeliverRole(access, environment, "Starting a pipeline");
+  return environment;
 }
 
-export async function startRun(
+/** A run that is valid and allowed, before anything is started: what it asks and where it publishes. */
+export async function planRun(
   deps: Deps,
   who: Principal,
   appReference: string,
@@ -101,25 +107,30 @@ export async function startRun(
   const access = await requireApp(deps.db, who, appReference, "developer", "Starting a pipeline");
   const parsed = parseCiRunRequest(body);
   if (!parsed.ok) throw badRequest(parsed.message, "invalid_run", { field: parsed.field });
+  const environment = await requireRunRole(deps, access, parsed.request);
+  const ranBy = await provider(deps, access.app.id);
+  return { access, request: parsed.request, environment, provider: ranBy };
+}
+
+export async function startRun(
+  deps: Deps,
+  who: Principal,
+  appReference: string,
+  body: Record<string, unknown>,
+) {
+  const { access, request, provider: ranBy } = await planRun(deps, who, appReference, body);
   const appId = access.app.id;
-  await requireRunRole(deps, access, parsed.request);
   const result =
-    (await provider(deps, appId)) === "github"
-      ? await dispatchGithubRun(
-          deps,
-          who,
-          appId,
-          await requireGithubLink(deps, appId),
-          parsed.request,
-        )
+    ranBy === "github"
+      ? await dispatchGithubRun(deps, who, appId, await requireGithubLink(deps, appId), request)
       : await triggerGitlabPipeline(
           deps,
           who,
           appId,
           await requireGitlabLink(deps, appId),
-          parsed.request,
+          request,
         );
-  return { ...result, access, request: parsed.request };
+  return { ...result, access, request };
 }
 
 export async function runRefs(deps: Deps, who: Principal, appReference: string) {
@@ -130,7 +141,7 @@ export async function runRefs(deps: Deps, who: Principal, appReference: string) 
     : gitlabRefs(deps, await requireGitlabLink(deps, appId));
 }
 
-async function ownRun(
+export async function ownRun(
   deps: Deps,
   who: Principal,
   buildId: string,
@@ -159,13 +170,18 @@ export async function cancelRun(deps: Deps, who: Principal, buildId: string): Pr
   return build;
 }
 
+/** Running it again publishes again, so it takes the role its channel takes once that is known. */
 export async function rerunRun(
   deps: Deps,
   who: Principal,
   buildId: string,
   failedOnly: boolean,
 ): Promise<Build> {
-  const { build } = await ownRun(deps, who, buildId, "developer", "Re-running a pipeline");
+  const { build, access } = await ownRun(deps, who, buildId, "developer", "Re-running a pipeline");
+  const channel = build.channel_name
+    ? await findChannelByName(deps.db, build.app_id, build.channel_name)
+    : undefined;
+  if (channel) requireDeliverRole(access, channel.environment, "Re-running a pipeline");
   if (!isTerminalBuildStatus(build.status)) throw conflict("The run is still going", "run_active");
   if (build.source === "github") {
     await rerunGithubRun(deps, await requireGithubLink(deps, build.app_id), build, failedOnly);

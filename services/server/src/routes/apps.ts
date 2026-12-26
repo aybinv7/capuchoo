@@ -16,6 +16,7 @@ import { keyAppRestriction } from "../auth/principal";
 import { WEBHOOK_PREFIX } from "../auth/tokens";
 import { meteredBody } from "../http/binary-body";
 import { baseUrl, queryInt, readJson, requireString } from "../http/body";
+import { actorOf } from "../http/change-actor";
 import { principal, type AppContext, type AppEnv } from "../http/context";
 import {
   iconVersion,
@@ -29,7 +30,6 @@ import { badRequest, conflict, isUniqueViolation, notFound } from "../lib/errors
 import { deleteAppConfig, listAppConfig, upsertAppConfig } from "../repositories/app-config";
 import { isTypedKey } from "../repositories/app-settings";
 import {
-  addIdentifier,
   appCounts,
   appRoleFor,
   createApp,
@@ -40,7 +40,6 @@ import {
   listAccessibleApps,
   listIdentifiers,
   listPermissions,
-  removeIdentifier,
   removePermission,
   updateApp,
   upsertPermission,
@@ -56,7 +55,8 @@ import {
 import { findUserByEmail } from "../repositories/users";
 import type { App } from "../db/schema";
 import { parseExternalIconUrl, replaceAppIconWithUrl, storeAppIcon } from "../services/app-icons";
-import { requireSeparateBuilds, setSharedBuilds } from "../services/shared-builds";
+import { editApp, type AppEdit } from "../services/apps/edit-app";
+import { registerIdentifier, unregisterIdentifier } from "../services/apps/identifiers";
 
 function audit(
   c: AppContext,
@@ -208,32 +208,20 @@ export function appRoutes(): Hono<AppEnv> {
     );
     const deps = c.get("deps");
     const body = await readJson(c, 8 * 1024);
-    const patch: Parameters<typeof updateApp>[2] = {};
-    if (body.name !== undefined) patch.name = requireString(body.name, "name", 120);
-    const iconUrl = body.icon_url === undefined ? undefined : parseExternalIconUrl(body.icon_url);
+    const edit: AppEdit = {};
+    if (body.name !== undefined) edit.name = requireString(body.name, "name", 120);
+    if (body.icon_url !== undefined) edit.iconUrl = parseExternalIconUrl(body.icon_url);
     if (body.prod_role !== undefined) {
       if (body.prod_role !== "admin" && body.prod_role !== "developer")
         throw badRequest("prod_role must be admin or developer");
-      patch.prod_role = body.prod_role;
+      edit.prod_role = body.prod_role;
     }
-    if (body.shared_builds !== undefined && typeof body.shared_builds !== "boolean")
-      throw badRequest("shared_builds must be true or false");
-    const sharedBuilds = body.shared_builds;
-    const numbering =
-      sharedBuilds === undefined
-        ? undefined
-        : await setSharedBuilds(deps.db, access.app.id, sharedBuilds);
-    let app = await updateApp(deps.db, access.app.id, patch);
-    if (iconUrl !== undefined) app = await replaceAppIconWithUrl(deps, app.id, iconUrl);
-    await audit(c, app, "app.update", "app", app.id, {
-      ...patch,
-      ...(iconUrl !== undefined ? { icon_url: iconUrl } : {}),
-      ...(numbering
-        ? { shared_builds: sharedBuilds, shared_builds_from: numbering.shared_builds_from }
-        : {}),
-    });
-    deps.cache.invalidate("identity");
-    if (numbering) deps.cache.invalidate(`app:${app.id}`);
+    if (body.shared_builds !== undefined) {
+      if (typeof body.shared_builds !== "boolean")
+        throw badRequest("shared_builds must be true or false");
+      edit.sharedBuilds = body.shared_builds;
+    }
+    const app = await editApp(deps, actorOf(c, access), edit);
     return c.json(serializeApp(app, access.role, baseUrl(c)));
   });
 
@@ -393,31 +381,12 @@ export function appRoutes(): Hono<AppEnv> {
     );
     const body = await readJson(c, 8 * 1024);
     const bundleId = requireString(body.bundle_id, "bundle_id");
-    if (!isValidBundleId(bundleId))
-      throw badRequest(`"${bundleId}" is not a valid bundle identifier`);
     const flavour = body.flavour === undefined || body.flavour === null ? null : body.flavour;
     if (flavour !== null && !isFlavour(flavour))
       throw badRequest("flavour must be prod, staging, dev, or omitted");
-    if (flavour !== null) requireSeparateBuilds(access.app, bundleId);
     const platform = body.platform === "android" || body.platform === "ios" ? body.platform : "all";
-    try {
-      const row = await addIdentifier(deps.db, {
-        appId: access.app.id,
-        bundleId,
-        platform,
-        flavour,
-      });
-      deps.cache.invalidate("identity");
-      await audit(c, access.app, "identifier.add", "identifier", row.id, {
-        bundle_id: bundleId,
-        flavour,
-      });
-      return c.json(row, 201);
-    } catch (error) {
-      if (isUniqueViolation(error))
-        throw conflict(`${bundleId} is already registered.`, "identifier_taken");
-      throw error;
-    }
+    const row = await registerIdentifier(deps, actorOf(c, access), { bundleId, platform, flavour });
+    return c.json(row, 201);
   });
 
   router.delete("/:id/identifiers/:bundleId", async (c) => {
@@ -429,12 +398,7 @@ export function appRoutes(): Hono<AppEnv> {
       "admin",
       "Removing an identifier",
     );
-    const bundleId = c.req.param("bundleId");
-    if (bundleId === access.app.app_id)
-      throw conflict("The app's primary identifier cannot be removed.", "primary_identifier");
-    if (!(await removeIdentifier(deps.db, access.app.id, bundleId))) throw notFound("Identifier");
-    deps.cache.invalidate("identity");
-    await audit(c, access.app, "identifier.remove", "identifier", null, { bundle_id: bundleId });
+    await unregisterIdentifier(deps, actorOf(c, access), c.req.param("bundleId"));
     return c.body(null, 204);
   });
 

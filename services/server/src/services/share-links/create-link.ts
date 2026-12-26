@@ -1,16 +1,15 @@
 import { SHARE_LINK_LIMITS, type Environment, type ShareTarget } from "@capuchoo/core";
-import { requireDeliverRole, type AppAccess } from "../../access/app-access";
-import { actorColumns, type Principal } from "../../auth/principal";
+import { requireDeliverRole } from "../../access/app-access";
 import type { Deps } from "../../http/context";
 import { badRequest, conflict, notFound } from "../../lib/errors";
 import { findNativeBuild } from "../../repositories/artefacts";
-import { writeAudit } from "../../repositories/audit";
 import { findChannel } from "../../repositories/channels";
 import {
   countActiveShareLinks,
   insertShareLink,
   type ShareTargetIds,
 } from "../../repositories/share-links";
+import { auditChange, type ChangeActor } from "../change-actor";
 
 const DAY_MS = 86_400_000;
 
@@ -19,12 +18,6 @@ export interface ShareRequest {
   /** The channel's or the build's id. */
   id: string;
   days: number;
-}
-
-export interface ShareActor {
-  access: AppAccess;
-  principal: Principal;
-  ip: string;
 }
 
 interface Target {
@@ -55,14 +48,14 @@ async function resolveTarget(deps: Deps, appId: string, request: ShareRequest): 
 }
 
 /**
- * Makes a link that lets anyone download a build. It hands the app to people outside the
+ * What a link would share, once it is allowed. It hands the app to people outside the
  * organization, so it takes the role that delivers to the same environment.
  */
-export async function createShareLink(
+export async function planShareLink(
   deps: Deps,
-  actor: ShareActor,
+  actor: ChangeActor,
   request: ShareRequest,
-): Promise<string> {
+): Promise<Target> {
   const { app } = actor.access;
   const target = await resolveTarget(deps, app.id, request);
   requireDeliverRole(actor.access, target.environment, "Sharing a build");
@@ -72,8 +65,19 @@ export async function createShareLink(
       `This app already has ${SHARE_LINK_LIMITS.activePerApp} active links. Turn off the ones nobody needs first.`,
       "too_many_links",
     );
+  return target;
+}
+
+/** Makes a link that lets anyone download a build. */
+export async function createShareLink(
+  deps: Deps,
+  actor: ChangeActor,
+  request: ShareRequest,
+): Promise<string> {
+  const { app } = actor.access;
+  const target = await planShareLink(deps, actor, request);
+  const now = deps.now();
   const expiresAt = new Date(now.getTime() + request.days * DAY_MS);
-  const { actor_user_id, actor_api_key_id } = actorColumns(actor.principal);
   return deps.db.transaction().execute(async (trx) => {
     const link = await insertShareLink(trx, {
       ...target.ids,
@@ -82,16 +86,11 @@ export async function createShareLink(
       createdAt: now,
       expiresAt,
     });
-    await writeAudit(trx, {
-      organizationId: app.organization_id,
-      appId: app.id,
-      actorUserId: actor_user_id,
-      actorApiKeyId: actor_api_key_id,
+    await auditChange(trx, actor, {
       action: "share.create",
       targetType: "share",
       targetId: link.id,
       details: { ...target.details, expires_at: expiresAt.toISOString() },
-      ip: actor.ip,
     });
     return link.id;
   });

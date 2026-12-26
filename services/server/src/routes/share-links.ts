@@ -6,16 +6,13 @@ import {
 } from "@capuchoo/core";
 import { Hono } from "hono";
 import { requireApp, type AppAccess } from "../access/app-access";
-import { hasAppRole, roleToDeliver } from "../access/policy";
 import { baseUrl, readJson, requireString } from "../http/body";
 import { principal, type AppContext, type AppEnv } from "../http/context";
-import { serializeShareLink } from "../http/share-serializers";
 import { badRequest } from "../lib/errors";
 import { listActiveShareLinks, type ActiveShareLink } from "../repositories/share-links";
 import { createShareLink, type ShareRequest } from "../services/share-links/create-link";
-import { shareToken } from "../services/share-links/token";
+import { presentShareLink } from "../services/share-links/present-link";
 import { turnOffShareLink } from "../services/share-links/turn-off-link";
-import { SHARE_PATH } from "./share-page";
 
 const BODY_BYTES = 4 * 1024;
 
@@ -38,16 +35,8 @@ export function shareLinkRoutes(): Hono<AppEnv> {
   const access = (c: AppContext, action: string) =>
     requireApp(c.get("deps").db, principal(c), c.req.param("id") ?? "", "developer", action);
 
-  const present = (c: AppContext, { app, role }: AppAccess, link: ActiveShareLink) => {
-    const environment = link.channel_environment ?? link.flavour;
-    const mayShare = environment && hasAppRole(role, roleToDeliver(environment, app.prod_role));
-    return serializeShareLink(
-      link,
-      mayShare
-        ? `${baseUrl(c)}${SHARE_PATH}/${shareToken(c.get("deps").config.SECRET_KEY, link.id)}`
-        : null,
-    );
-  };
+  const present = (c: AppContext, allowed: AppAccess, link: ActiveShareLink) =>
+    presentShareLink(c.get("deps").config.SECRET_KEY, baseUrl(c), allowed, link);
 
   router.get("/:id/share-links", async (c) => {
     const allowed = await access(c, "Seeing share links");

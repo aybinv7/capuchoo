@@ -1,7 +1,9 @@
 import { Hono } from "hono";
 import { streamSSE } from "hono/streaming";
-import { requireApp, requireDeliverRole } from "../access/app-access";
+import { requireApp } from "../access/app-access";
+import type { Channel } from "../db/schema";
 import { queryInt, readJson } from "../http/body";
+import { actorOf } from "../http/change-actor";
 import { serializeDevice } from "../http/device-serializer";
 import { principal, type AppEnv } from "../http/context";
 import { notFound } from "../lib/errors";
@@ -12,15 +14,11 @@ import { appStats } from "../services/app-stats";
 import { buildDetail } from "../services/build-detail";
 import { findChannel } from "../repositories/channels";
 import { listDeviceEvents } from "../repositories/device-events";
-import {
-  assignDeviceChannel,
-  deleteDevice,
-  findDeviceById,
-  listDevices,
-} from "../repositories/devices";
+import { findDeviceById, listDevices } from "../repositories/devices";
 import { appendBuildEvent, finishBuild, openBuild } from "../services/builds";
 import type { HubEvent } from "../services/event-hub";
-import { publishDevice } from "../services/live-events";
+import { assignDevice } from "../services/devices/assign-device";
+import { removeDevice } from "../services/devices/remove-device";
 
 const HEARTBEAT_MS = 25_000;
 
@@ -70,35 +68,26 @@ export function insightRoutes(): Hono<AppEnv> {
       "Assigning a device",
     );
     const body = await readJson(c, 4 * 1024);
-    let channelId: string | null = null;
+    let channel: Channel | null = null;
     if (typeof body.channel_id === "string") {
-      const channel = await findChannel(deps.db, body.channel_id);
-      if (!channel || channel.app_id !== access.app.id) throw notFound("Channel");
-      requireDeliverRole(access, channel.environment, "Assigning a device");
-      channelId = channel.id;
+      channel = (await findChannel(deps.db, body.channel_id)) ?? null;
+      if (!channel) throw notFound("Channel");
     }
-    const updated = await assignDeviceChannel(deps.db, device.id, channelId);
-    publishDevice(deps, access.app.id, {
-      device_uuid: updated.id,
-      device_id: updated.device_id,
-      channel_id: updated.channel_id,
-      assigned_channel_id: channelId,
-      event: "assigned",
-      status: null,
-      version: updated.version_name,
-      version_code: updated.version_code,
-      model: updated.model,
-      at: deps.now().toISOString(),
-    });
-    return c.json(serializeDevice(updated));
+    return c.json(serializeDevice(await assignDevice(deps, actorOf(c, access), device, channel)));
   });
 
   router.delete("/devices/:id", async (c) => {
     const deps = c.get("deps");
     const device = await findDeviceById(deps.db, c.req.param("id"));
     if (!device) throw notFound("Device");
-    await requireApp(deps.db, principal(c), device.app_id, "admin", "Removing a device");
-    await deleteDevice(deps.db, device.id);
+    const access = await requireApp(
+      deps.db,
+      principal(c),
+      device.app_id,
+      "admin",
+      "Removing a device",
+    );
+    await removeDevice(deps, actorOf(c, access), device);
     return c.body(null, 204);
   });
 
