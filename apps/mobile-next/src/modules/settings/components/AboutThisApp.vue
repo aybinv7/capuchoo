@@ -4,7 +4,7 @@
       v-if="row.status.value.supported"
       clickable
       multiline
-      :disabled="row.busy.value"
+      :disabled="row.state.value === 'checking'"
       :headline="row.headline.value"
       :supporting="row.supporting.value"
       @click="row.act"
@@ -21,12 +21,8 @@
         />
         <i-ms-update-rounded v-else />
       </template>
-      <template v-if="row.waiting.value" #trailing>
-        <span class="type-label-large text-primary">
-          {{
-            t(row.waiting.value.kind === "native" ? "selfUpdate.openBuilds" : "selfUpdate.restart")
-          }}
-        </span>
+      <template v-if="row.status.value.offer && !row.busy.value" #trailing>
+        <span class="type-label-large text-primary">{{ t("selfUpdate.view") }}</span>
       </template>
     </M3ListItem>
     <M3ListItem v-if="row.status.value.channel" :headline="t('settings.about.channel')">

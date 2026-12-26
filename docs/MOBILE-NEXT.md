@@ -169,14 +169,23 @@ As built in Phase 7, and on for the dev flavour since 0.2.0:
   `build/<env>/.env.<env>` turn it on; with either missing, `capacitor.config.ts` switches the Capgo
   plugin off explicitly (`autoUpdate: false`, empty URLs) - its defaults would otherwise check and
   report to `plugin.capgo.app` - and neither the updater nor the recorder is loaded.
-- **Web bundles** come through the updater and are offered as a restart.
+- **One sheet updates it** (`shell/components/update/UpdateSheet.vue`): what the version is, what is
+  new, how far the download is and the one thing to do next. A required update opens it, one found
+  by hand opens it, and one found in the background is announced with a snackbar that opens it.
 - **Settings > About** checks by hand and shows the channel the server last answered for, the
   version running and the installed build under it. `shared/updates/selfUpdate.ts` holds that
-  status; only the shell knows the updater. An update found by hand is offered there and not
-  announced twice.
-- **Native versions** are not downloaded by the updater. Capuchoo already installs APKs with its own
-  PackageInstaller path and library, so the offer opens Capuchoo's own Builds on whichever signed-in
-  server lists its bundle id; the updater's four native-path plugins are not installed.
+  status; only the shell knows the updater.
+- **An optional build no newer than the web version running is not offered** (`offerOf`). The server
+  offers any build above the installed one, but after a few bundles that build holds older web code,
+  and installing it would take the app back. A required one always shows.
+- **Web bundles** come through the updater, whose plugin usually has them already, and end in a
+  restart. The plugin has no way to pause a download and shows no notification.
+- **Native versions** are a row of the ordinary download queue, named `capuchoo:<build number>`
+  (`shared/downloads/selfArtefact.ts`), so they get its notification, Pause, Resume and installer,
+  and survive the app being closed. Their link comes from the updater, freshly asked for and with
+  its signature proven, so no account has to list Capuchoo among its apps. The library leaves them
+  out and the shell deletes them once installed or replaced. The updater's four native-path plugins
+  are not installed.
 - **The recorder** records nothing until that server's rules ask. One phone holds several servers'
   and organizations' data while recordings go to one server, so the database is never recorded,
   every input is masked, and `/api/auth/*` is skipped. It loads lazily, and `notifyAppReady()` stays

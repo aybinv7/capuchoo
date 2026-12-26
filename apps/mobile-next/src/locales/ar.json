@@ -898,14 +898,8 @@
     "keep": "متابعة"
   },
   "selfUpdate": {
-    "bundle": "Capuchoo {version} جاهز",
-    "restart": "إعادة التشغيل",
-    "native": "Capuchoo {version} متوفر",
-    "openBuilds": "فتح الإصدارات",
-    "requiredTitle": "تحديث Capuchoo",
-    "requiredText": "Capuchoo {version} مطلوب. ثبّته من إصدارات Capuchoo نفسها.",
-    "later": "لاحقًا",
-    "notListed": "Capuchoo ليس ضمن تطبيقاتك على أي خادم مسجَّل.",
+    "available": "Capuchoo {version} متوفر",
+    "view": "عرض التحديث",
     "check": "البحث عن تحديث",
     "checking": "جارٍ البحث عن تحديث",
     "applying": "جارٍ تنزيل التحديث",
@@ -913,8 +907,26 @@
     "never": "لم يُفحص بعد",
     "unreachable": "لم يرد خادم التحديث. المس للمحاولة مجددًا.",
     "refused": "لم يكتمل التحديث: {reason}",
-    "howNative": "ثبّته من إصدارات Capuchoo",
-    "howBundle": "جاهز بعد إعادة التشغيل"
+    "withdrawn": "لم يعد هذا الإصدار معروضًا. ابحث عن تحديث مجددًا.",
+    "howNative": "نزّله وثبّته من هنا",
+    "howBundle": "جاهز بعد إعادة التشغيل",
+    "sheet": {
+      "title": "تحديث Capuchoo",
+      "running": "لديك {version}",
+      "required": "إلزامي",
+      "notes": "الجديد",
+      "nothing": "Capuchoo محدّث.",
+      "unreachable": "لم يرد خادم التحديث.",
+      "leave": "يمكنك مغادرة التطبيق. يستمر التنزيل، ويظهر تقدمه مع الإيقاف المؤقت والاستئناف في إشعار.",
+      "restarts": "يعيد Capuchoo التشغيل تلقائيًا عند اكتمال التحديث.",
+      "waiting": "أكّد التثبيت في نافذة أندرويد.",
+      "conflict": "هذا الإصدار موقّع بمفتاح آخر، لذلك لن يثبّته أندرويد فوق الإصدار الحالي. أزل Capuchoo ثم ثبّت الإصدار الجديد من رابط مشاركة.",
+      "separate": "تُثبَّت هذه النسخة كتطبيق Capuchoo ثانٍ بجانب هذا، وستحتاج إلى تسجيل الدخول فيه مجددًا.",
+      "notInstalled": "لم يثبّته أندرويد. {reason}",
+      "signedOut": "سجّل الدخول إلى خادم أولًا، ثم نزّله.",
+      "restart": "تحديث وإعادة التشغيل",
+      "download": "تنزيل"
+    }
   },
   "devices": {
     "title": "الأجهزة",

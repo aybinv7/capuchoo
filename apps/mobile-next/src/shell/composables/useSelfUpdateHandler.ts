@@ -1,92 +1,55 @@
 import { Capacitor } from "@capacitor/core";
+import { getPlatform, getUpdaterConfig, verifyUpdateSignature } from "@capuchoo/updater";
 import { selfUpdates } from "@/app/selfUpdate.config";
-import { findAppsByBundle } from "@/domains/accounts/accounts.repository";
-import { useActiveTab } from "@/shared/composables/navigation/useActiveTab";
-import { getDatabase } from "@/shared/database";
+import { selfArtefactId } from "@/shared/downloads/selfArtefact";
 import { clearCookies } from "@/shared/native/cookies";
-import { useSession } from "@/shared/session/useSession";
-import { provideSelfUpdate, reportSelfUpdate } from "@/shared/updates/selfUpdate";
-import { useFocusApp } from "@/shared/workspace/focusApp";
+import { provideSelfUpdate, reportSelfUpdate, selfUpdate } from "@/shared/updates/selfUpdate";
+import { useSelfDownloadCleanup } from "./useSelfDownloadCleanup";
 import { useSelfUpdateStatus } from "./useSelfUpdateStatus";
 
 type Updater = ReturnType<typeof import("@capuchoo/updater/vue").useUpdater>;
 
 /**
- * Capuchoo updating itself. A web bundle is offered as a restart; a new native version is not
- * downloaded here at all - Capuchoo already installs APKs, with its own installer and its own
- * library, so the offer opens Capuchoo's builds on whichever signed-in server ships it, the way
- * any other app is updated from this phone. A check asked for by hand shows its answer where it was
- * asked, so only one found in the background is announced. Nothing runs, and the updater is not
- * even loaded, without a configured server.
+ * Capuchoo updating itself. The updater checks, and applies web bundles; a native version goes
+ * through Capuchoo's own download queue and installer, like any app it installs, which is what
+ * gives it a notification, Pause and Resume. Both are run from one sheet: a required update opens
+ * it, one found by hand opens it, and one found in the background is announced first. Nothing
+ * runs without a configured server.
  */
 export function useSelfUpdateHandler(): void {
   if (!selfUpdates.enabled || !Capacitor.isNativePlatform()) return;
 
   const snackbar = useSnackbar();
-  const dialog = useDialog();
-  const session = useSession();
-  const focus = useFocusApp();
-  const { open } = useActiveTab();
   const { t } = useI18n();
   const scope = effectScope();
   onScopeDispose(() => scope.stop());
-  const offered = new Set<string>();
+  const announced = new Set<string>();
   let askedByHand = false;
 
-  async function openOwnBuilds(): Promise<void> {
-    const [own] = await findAppsByBundle(
-      getDatabase().db,
-      selfUpdates.bundleId,
-      session.accountId.value,
-    );
-    if (!own) {
-      void snackbar.show({ message: t("selfUpdate.notListed") });
-      return;
-    }
-    focus({ accountId: own.account_id, organizationId: own.organization_id, appId: own.id });
-    open("builds", "/builds/");
-  }
-
-  async function offerNative(version: string, required: boolean): Promise<void> {
-    if (required) {
-      const go = await dialog.confirm({
-        headline: t("selfUpdate.requiredTitle"),
-        text: t("selfUpdate.requiredText", { version }),
-        confirmLabel: t("selfUpdate.openBuilds"),
-        dismissLabel: t("selfUpdate.later"),
-      });
-      if (go) await openOwnBuilds();
-      return;
-    }
+  async function announce(version: string): Promise<void> {
     const result = await snackbar.show({
-      message: t("selfUpdate.native", { version }),
-      action: t("selfUpdate.openBuilds"),
+      message: t("selfUpdate.available", { version }),
+      action: t("selfUpdate.view"),
     });
-    if (result === "action") await openOwnBuilds();
-  }
-
-  async function offerBundle(updater: Updater, version: string): Promise<void> {
-    const result = await snackbar.show({
-      message: t("selfUpdate.bundle", { version }),
-      action: t("selfUpdate.restart"),
-    });
-    if (result === "action") await updater.startDownload();
+    if (result === "action") selfUpdate.show();
   }
 
   function follow(updater: Updater): void {
     useSelfUpdateStatus(updater);
+    useSelfDownloadCleanup();
     watch(
-      updater.currentUpdate,
-      (update) => {
-        if (!update) return;
-        const key = `${update.kind}:${update.version}`;
-        if (offered.has(key)) return;
-        offered.add(key);
-        if (askedByHand) return;
-        if (update.kind === "native") void offerNative(update.version, update.required);
-        else void offerBundle(updater, update.version);
+      () => {
+        const { offer } = selfUpdate.status.value;
+        return offer ? `${offer.kind}:${offer.version}` : null;
       },
-      { flush: "sync" },
+      (key) => {
+        const { offer } = selfUpdate.status.value;
+        if (!key || !offer || announced.has(key)) return;
+        announced.add(key);
+        if (askedByHand || selfUpdate.open.value) return;
+        if (offer.required) selfUpdate.show();
+        else void announce(offer.version);
+      },
     );
     watch(updater.error, (error) => {
       if (error) console.warn("[self-update]", error);
@@ -97,16 +60,22 @@ export function useSelfUpdateHandler(): void {
     askedByHand = true;
     try {
       await updater.check();
+      await nextTick();
     } finally {
       askedByHand = false;
     }
+    if (selfUpdate.status.value.offer) selfUpdate.show();
   }
 
-  async function apply(updater: Updater): Promise<void> {
-    const update = updater.currentUpdate.value;
-    if (!update) return;
-    if (update.kind === "native") await openOwnBuilds();
-    else await updater.startDownload();
+  /** The link in hand may have expired, so it is asked for again; the signature is proven first. */
+  async function link(updater: Updater, artefactId: string): Promise<string> {
+    await updater.check(true);
+    const current = updater.currentUpdate.value;
+    const update = current?.kind === "native" ? current : current?.nativeOffer;
+    if (!update?.downloadUrl || selfArtefactId(update.versionCode ?? 0) !== artefactId)
+      throw new Error(t("selfUpdate.withdrawn"));
+    await verifyUpdateSignature(update, getUpdaterConfig(), getPlatform());
+    return update.downloadUrl;
   }
 
   reportSelfUpdate({ supported: true, channel: selfUpdates.channel });
@@ -119,7 +88,8 @@ export function useSelfUpdateHandler(): void {
     });
   provideSelfUpdate({
     check: async () => checkByHand(await started),
-    apply: async () => apply(await started),
+    restart: async () => (await started).startDownload(),
+    link: async (artefactId) => link(await started, artefactId),
   });
   started
     .then((updater) => updater.init())

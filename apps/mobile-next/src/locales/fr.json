@@ -898,14 +898,8 @@
     "keep": "Continuer"
   },
   "selfUpdate": {
-    "bundle": "Capuchoo {version} est prêt",
-    "restart": "Redémarrer",
-    "native": "Capuchoo {version} est disponible",
-    "openBuilds": "Ouvrir les builds",
-    "requiredTitle": "Mettre à jour Capuchoo",
-    "requiredText": "Capuchoo {version} est requis. Installez-le depuis les builds de Capuchoo.",
-    "later": "Plus tard",
-    "notListed": "Capuchoo ne fait partie de vos apps sur aucun serveur connecté.",
+    "available": "Capuchoo {version} est disponible",
+    "view": "Voir",
     "check": "Rechercher une mise à jour",
     "checking": "Recherche en cours",
     "applying": "Téléchargement de la mise à jour",
@@ -913,8 +907,26 @@
     "never": "Pas encore vérifié",
     "unreachable": "Le serveur de mise à jour n'a pas répondu. Touchez pour réessayer.",
     "refused": "La mise à jour n'a pas abouti : {reason}",
-    "howNative": "À installer depuis les builds de Capuchoo",
-    "howBundle": "Prête après un redémarrage"
+    "withdrawn": "Cette version n'est plus proposée. Relancez la recherche.",
+    "howNative": "À télécharger et installer ici",
+    "howBundle": "Prête après un redémarrage",
+    "sheet": {
+      "title": "Mettre à jour Capuchoo",
+      "running": "Vous avez la {version}",
+      "required": "Obligatoire",
+      "notes": "Nouveautés",
+      "nothing": "Capuchoo est à jour.",
+      "unreachable": "Le serveur de mise à jour n'a pas répondu.",
+      "leave": "Vous pouvez quitter l'app. Le téléchargement continue, avec sa progression, Pause et Reprendre dans une notification.",
+      "restarts": "Capuchoo redémarre tout seul une fois la mise à jour en place.",
+      "waiting": "Confirmez l'installation dans la fenêtre d'Android.",
+      "conflict": "Cette version est signée avec une autre clé : Android ne l'installera pas par-dessus celle-ci. Désinstallez Capuchoo, puis installez la nouvelle version depuis un lien partagé.",
+      "separate": "Ce build s'installe comme un second Capuchoo à côté de celui-ci, et il faudra vous y reconnecter.",
+      "notInstalled": "Android ne l'a pas installée. {reason}",
+      "signedOut": "Connectez-vous d'abord à un serveur, puis téléchargez-la.",
+      "restart": "Mettre à jour et redémarrer",
+      "download": "Télécharger"
+    }
   },
   "devices": {
     "title": "Appareils",

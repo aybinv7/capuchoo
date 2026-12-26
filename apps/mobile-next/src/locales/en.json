@@ -898,14 +898,8 @@
     "keep": "Keep going"
   },
   "selfUpdate": {
-    "bundle": "Capuchoo {version} is ready",
-    "restart": "Restart",
-    "native": "Capuchoo {version} is available",
-    "openBuilds": "Open builds",
-    "requiredTitle": "Update Capuchoo",
-    "requiredText": "Capuchoo {version} is required. Install it from Capuchoo's own builds.",
-    "later": "Later",
-    "notListed": "Capuchoo itself is not among your apps on any signed-in server.",
+    "available": "Capuchoo {version} is available",
+    "view": "See update",
     "check": "Check for updates",
     "checking": "Checking for updates",
     "applying": "Downloading the update",
@@ -913,8 +907,26 @@
     "never": "Not checked yet",
     "unreachable": "The update server did not answer. Tap to try again.",
     "refused": "The update did not go through: {reason}",
-    "howNative": "Install it from Capuchoo's own builds",
-    "howBundle": "Ready after a restart"
+    "withdrawn": "This version is no longer offered. Check for updates again.",
+    "howNative": "Download and install it here",
+    "howBundle": "Ready after a restart",
+    "sheet": {
+      "title": "Update Capuchoo",
+      "running": "You have {version}",
+      "required": "Required",
+      "notes": "What's new",
+      "nothing": "Capuchoo is up to date.",
+      "unreachable": "The update server did not answer.",
+      "leave": "You can leave the app. The download goes on, with its progress, Pause and Resume in a notification.",
+      "restarts": "Capuchoo restarts by itself when the update is in place.",
+      "waiting": "Confirm the installation in Android's window.",
+      "conflict": "This version is signed with another key, so Android will not install it over this one. Uninstall Capuchoo, then install the new version from a shared link.",
+      "separate": "This build installs as a second Capuchoo next to this one, and you sign in there again.",
+      "notInstalled": "Android did not install it. {reason}",
+      "signedOut": "Sign in to a server first, then download it.",
+      "restart": "Update and restart",
+      "download": "Download"
+    }
   },
   "devices": {
     "title": "Devices",

@@ -3,7 +3,7 @@ import { toSnapshot } from "../src/domains/accounts/accounts.mappers.js";
 import {
   deleteAccount,
   findApp,
-  findAppsByBundle,
+  findAppAnywhere,
   listAccounts,
   listApps,
   listOrganizations,
@@ -139,13 +139,13 @@ describe("accounts repository", () => {
     expect(await findApp(db, B, "b")).not.toBeNull();
   });
 
-  test("an app is found by its bundle identifier on every server, the preferred one first", async () => {
+  test("an app is found on every server that has it, the preferred one first", async () => {
     const db = await seeded();
     await saveSnapshot(db, A, toSnapshot(A, me([["o1", "Org"]]), [app("cap", "o1", "admin")]), AT);
     await saveSnapshot(db, B, toSnapshot(B, me([["o2", "Org"]]), [app("cap", "o2", "viewer")]), AT);
 
-    const preferB = await findAppsByBundle(db, "com.test.cap", B);
+    const preferB = await findAppAnywhere(db, "cap", B);
     expect(preferB.map((row) => row.account_id)).toEqual([B, A]);
-    expect(await findAppsByBundle(db, "com.test.other", A)).toEqual([]);
+    expect(await findAppAnywhere(db, "other", A)).toEqual([]);
   });
 });

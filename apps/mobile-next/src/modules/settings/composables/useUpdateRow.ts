@@ -7,8 +7,8 @@ const TICK_MS = 30_000;
 
 /**
  * Capuchoo's own update as one row: what it says and what a tap on it does. An update that is
- * waiting is applied, and stays on offer when a later check gets no answer; otherwise a tap checks
- * again. While either runs, a tap does nothing.
+ * waiting opens its sheet, and stays on offer when a later check gets no answer; otherwise a tap
+ * checks again. While a check runs, a tap does nothing.
  */
 export function useUpdateRow() {
   const { t, locale } = useI18n();
@@ -29,7 +29,9 @@ export function useUpdateRow() {
 
   const headline = computed(() => {
     const version = status.value.offer?.version;
-    return version && !busy.value ? t("selfUpdate.native", { version }) : t("selfUpdate.check");
+    return version && state.value !== "checking"
+      ? t("selfUpdate.available", { version })
+      : t("selfUpdate.check");
   });
 
   const checked = computed(() =>
@@ -63,12 +65,12 @@ export function useUpdateRow() {
   });
 
   async function act(): Promise<void> {
+    if (status.value.offer) {
+      selfUpdate.show();
+      return;
+    }
     if (busy.value) return;
     try {
-      if (status.value.offer) {
-        await selfUpdate.apply();
-        return;
-      }
       await selfUpdate.check();
       await nextTick();
       if (!status.value.problem) haptics.confirm();
@@ -81,7 +83,6 @@ export function useUpdateRow() {
     status,
     state,
     busy,
-    waiting: computed(() => (busy.value ? null : status.value.offer)),
     headline,
     supporting,
     act,

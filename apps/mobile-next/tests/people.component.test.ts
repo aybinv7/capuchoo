@@ -183,9 +183,11 @@ describe("Capuchoo's own version", () => {
     for (const shown of ["Check for updates", "Up to date", "dev", "0.6.0", "0.5.0 (5)"])
       expect(host.textContent).toContain(shown);
 
-    reportSelfUpdate({ offer: { kind: "bundle", version: "0.6.1", required: false } });
+    reportSelfUpdate({
+      offer: { kind: "bundle", version: "0.6.1", required: false, notes: null, apk: null },
+    });
     await nextTick();
     expect(host.textContent).toContain("Capuchoo 0.6.1 is available");
-    expect(host.textContent).toContain("Restart");
+    expect(host.textContent).toContain("See update");
   });
 });

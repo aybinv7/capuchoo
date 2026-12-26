@@ -1,11 +1,7 @@
 import { readonly, shallowRef } from "vue";
+import type { SelfUpdateOffer } from "./offer";
 
-export interface SelfUpdateOffer {
-  /** A web bundle is applied by a restart; a native version is installed from Capuchoo's builds. */
-  kind: "bundle" | "native";
-  version: string;
-  required: boolean;
-}
+export type { SelfUpdateOffer } from "./offer";
 
 /** `unreachable`: the check got no answer. `refused`: the server or the update itself said no. */
 export interface SelfUpdateProblem {
@@ -23,7 +19,9 @@ export interface SelfUpdateStatus {
   /** The channel the server last answered for. */
   channel: string | null;
   checking: boolean;
+  /** A web bundle is downloading and will restart the app; `progress` is how far, 0 to 1. */
   applying: boolean;
+  progress: number;
   checkedAt: number | null;
   offer: SelfUpdateOffer | null;
   problem: SelfUpdateProblem | null;
@@ -31,8 +29,10 @@ export interface SelfUpdateStatus {
 
 export interface SelfUpdateActions {
   check: () => Promise<void>;
-  /** Restarts into the offered bundle, or opens the builds the offered version is installed from. */
-  apply: () => Promise<void>;
+  /** Fetches the offered web bundle, unless the phone already has it, and restarts into it. */
+  restart: () => Promise<void>;
+  /** A fresh link to the APK of an own version, by its artefact id in the download queue. */
+  link: (artefactId: string) => Promise<string>;
 }
 
 const status = shallowRef<SelfUpdateStatus>({
@@ -42,20 +42,34 @@ const status = shallowRef<SelfUpdateStatus>({
   channel: null,
   checking: false,
   applying: false,
+  progress: 0,
   checkedAt: null,
   offer: null,
   problem: null,
 });
+const open = shallowRef(false);
 let actions: SelfUpdateActions | null = null;
 
 /**
  * Capuchoo's own updates, as any screen may show and ask for them. The shell owns the updater and
- * reports here what it knows; a screen reads the status and asks, and never imports the updater.
+ * the one sheet an update is downloaded and installed from; a screen reads the status and opens
+ * the sheet, and never imports the updater.
  */
 export const selfUpdate = {
   status: readonly(status),
+  open: readonly(open),
+  show: (): void => {
+    open.value = true;
+  },
+  close: (): void => {
+    open.value = false;
+  },
   check: async (): Promise<void> => actions?.check(),
-  apply: async (): Promise<void> => actions?.apply(),
+  restart: async (): Promise<void> => actions?.restart(),
+  link: async (artefactId: string): Promise<string> => {
+    if (!actions) throw new Error("this build has no update server");
+    return actions.link(artefactId);
+  },
 };
 
 export function provideSelfUpdate(next: SelfUpdateActions): void {

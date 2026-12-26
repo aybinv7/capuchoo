@@ -50,6 +50,7 @@
     <AppSwitcher />
 
     <ShareSheet />
+    <UpdateSheet />
 
     <M3SnackbarHost :close-label="t('shell.dismiss')" />
     <M3NotificationHost
@@ -76,6 +77,7 @@ import AppSwitcher from "@/shell/components/AppSwitcher.vue";
 import BottomBar from "@/shell/components/BottomBar.vue";
 import LaunchSplash from "@/shell/components/LaunchSplash.vue";
 import ShareSheet from "@/shell/components/share/ShareSheet.vue";
+import UpdateSheet from "@/shell/components/update/UpdateSheet.vue";
 import { useAccountSyncHandler } from "@/shell/composables/useAccountSyncHandler";
 import { useAppSyncHandler } from "@/shell/composables/useAppSyncHandler";
 import { useDownloadHandler } from "@/shell/composables/useDownloadHandler";

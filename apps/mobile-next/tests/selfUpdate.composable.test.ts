@@ -29,24 +29,32 @@ const IDLE = {
   supported: true,
   checking: false,
   applying: false,
+  progress: 0,
   checkedAt: null,
   offer: null,
   problem: null,
 } as const;
-const offer = { kind: "bundle", version: "0.6.1", required: false } as const;
+const offer = {
+  kind: "bundle",
+  version: "0.6.1",
+  required: false,
+  notes: null,
+  apk: null,
+} as const;
+const ACTIONS = { check: async () => {}, restart: async () => {}, link: async () => "" };
 
 let scope: EffectScope;
 beforeEach(() => {
   scope = effectScope();
   reportSelfUpdate(IDLE);
+  selfUpdate.close();
 });
 afterEach(() => scope.stop());
 
 describe("the update row", () => {
-  test("says what is known, and a tap checks until something is waiting", async () => {
+  test("a tap checks, and once something is waiting it opens the update sheet instead", async () => {
     const check = vi.fn<() => Promise<void>>(async () => {});
-    const apply = vi.fn<() => Promise<void>>(async () => {});
-    provideSelfUpdate({ check, apply });
+    provideSelfUpdate({ ...ACTIONS, check });
     const row = scope.run(() => useUpdateRow())!;
     expect(row.supporting.value).toBe("selfUpdate.never");
 
@@ -57,37 +65,29 @@ describe("the update row", () => {
     expect(row.supporting.value).toBe("selfUpdate.current now");
 
     reportSelfUpdate({ offer });
-    expect(row.headline.value).toBe("selfUpdate.native 0.6.1");
+    expect(row.headline.value).toBe("selfUpdate.available 0.6.1");
     expect(row.supporting.value).toBe("selfUpdate.howBundle");
     await row.act();
-    expect(apply).toHaveBeenCalledTimes(1);
+    expect(selfUpdate.open.value).toBe(true);
     expect(check).toHaveBeenCalledTimes(1);
   });
 
-  test("a tap while it is already checking or downloading does nothing", async () => {
+  test("a tap while it is already checking does nothing", async () => {
     const check = vi.fn<() => Promise<void>>(async () => {});
-    const apply = vi.fn<() => Promise<void>>(async () => {});
-    provideSelfUpdate({ check, apply });
+    provideSelfUpdate({ ...ACTIONS, check });
     const row = scope.run(() => useUpdateRow())!;
     reportSelfUpdate({ checking: true });
     await row.act();
-    reportSelfUpdate({ checking: false, applying: true, offer });
-    await row.act();
-    expect(row.supporting.value).toBe("selfUpdate.applying");
     expect(check).not.toHaveBeenCalled();
-    expect(apply).not.toHaveBeenCalled();
+    expect(selfUpdate.open.value).toBe(false);
   });
 
-  test("a waiting update stays on offer when a later check gets no answer", async () => {
-    const apply = vi.fn<() => Promise<void>>(async () => {});
-    provideSelfUpdate({ check: async () => {}, apply });
+  test("a waiting update stays on offer when a later check gets no answer", () => {
     const row = scope.run(() => useUpdateRow())!;
     reportSelfUpdate({ offer, problem: { kind: "unreachable", detail: "timeout" } });
     expect(row.state.value).toBe("offer");
     reportSelfUpdate({ problem: { kind: "refused", detail: "bad signature" } });
     expect(row.supporting.value).toBe("selfUpdate.refused bad signature");
-    await row.act();
-    expect(apply).toHaveBeenCalledTimes(1);
   });
 
   test("a failed check is never shown as up to date, and can be tried again", async () => {
@@ -95,12 +95,10 @@ describe("the update row", () => {
       throw new Error("the updater did not start");
     });
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    provideSelfUpdate({ check, apply: async () => {} });
+    provideSelfUpdate({ ...ACTIONS, check });
     const row = scope.run(() => useUpdateRow())!;
     reportSelfUpdate({ checkedAt: 1, problem: { kind: "unreachable", detail: "timeout" } });
     expect(row.supporting.value).toBe("selfUpdate.unreachable");
-    reportSelfUpdate({ problem: { kind: "refused", detail: "bad signature" } });
-    expect(row.supporting.value).toBe("selfUpdate.refused bad signature");
     await expect(row.act()).resolves.toBeUndefined();
     expect(check).toHaveBeenCalledTimes(1);
   });
@@ -112,6 +110,7 @@ describe("what the updater knows", () => {
       currentUpdate: shallowRef<{ kind: string; version: string; required: boolean } | null>(null),
       isChecking: ref(false),
       isDownloading: ref(false),
+      progress: ref({ loaded: 0, total: 0, percent: 0 }),
       error: ref<string | null>(null),
       lastCheckError: ref<string | null>(null),
       state: ref<{ lastCheckedAt: number | null }>({ lastCheckedAt: null }),
@@ -141,7 +140,7 @@ describe("what the updater knows", () => {
     updater.currentUpdate.value = { kind: "native", version: "0.7.0", required: true };
     updater.lastCheckError.value = "timeout";
     await nextTick();
-    expect(selfUpdate.status.value.offer).toEqual({
+    expect(selfUpdate.status.value.offer).toMatchObject({
       kind: "native",
       version: "0.7.0",
       required: true,
@@ -150,5 +149,18 @@ describe("what the updater knows", () => {
     updater.error.value = "bad signature";
     await nextTick();
     expect(selfUpdate.status.value.problem?.kind).toBe("refused");
+  });
+
+  test("a build older than the web version running is not an update", async () => {
+    running.bundle = "0.6.0";
+    const updater = fakeUpdater();
+    scope.run(() => useSelfUpdateStatus(updater as never));
+    await vi.waitFor(() => expect(selfUpdate.status.value.version).toBe("0.6.0"));
+    updater.currentUpdate.value = { kind: "native", version: "0.5.0", required: false };
+    await nextTick();
+    expect(selfUpdate.status.value.offer).toBeNull();
+    updater.currentUpdate.value = { kind: "native", version: "0.7.0", required: false };
+    await nextTick();
+    expect(selfUpdate.status.value.offer?.version).toBe("0.7.0");
   });
 });

@@ -2,13 +2,20 @@ import { describe, expect, test } from "vite-plus/test";
 import { upsertAccount, deleteAccount } from "../src/domains/accounts/accounts.repository.js";
 import {
   findDownload,
+  findSelfDownload,
   listDownloads,
+  listSelfDownloads,
   markDownload,
   pauseInterrupted,
   queueDownload,
   removeDownload,
 } from "../src/domains/downloads/downloads.repository.js";
 import { downloadState, relationTo } from "../src/shared/downloads/downloadState.js";
+import {
+  isSelfArtefact,
+  selfArtefactId,
+  staleSelfDownloads,
+} from "../src/shared/downloads/selfArtefact.js";
 import { migratedDatabase } from "./support/database.js";
 
 const AT = "2026-12-18T10:00:00.000Z";
@@ -69,6 +76,27 @@ describe("downloads repository", () => {
         ["n2", "ready"],
       ]),
     );
+  });
+
+  test("Capuchoo's own versions are queued like any other, and stay out of the library", async () => {
+    const db = await seeded();
+    await queueDownload(db, NEW, AT);
+    await queueDownload(db, { ...NEW, artefact_id: selfArtefactId(7), version_code: 7 }, AT);
+    expect((await listDownloads(db)).map((row) => row.artefact_id)).toEqual(["n1"]);
+    expect((await listSelfDownloads(db)).map((row) => row.version_code)).toEqual([7]);
+    expect(await findSelfDownload(db, 7)).toMatchObject({ account_id: ACCOUNT, status: "queued" });
+    expect(await findSelfDownload(db, 8)).toBeNull();
+    expect(await pauseInterrupted(db, LATER)).toBe(2);
+    expect(isSelfArtefact("n1")).toBe(false);
+  });
+
+  test("an own version is let go once it is installed or a newer one is offered", () => {
+    const rows = [5, 6, 7].map((version_code) => ({ version_code }));
+    const codes = (installed: number, offered: number | null) =>
+      staleSelfDownloads(rows, installed, offered).map((row) => row.version_code);
+    expect(codes(5, null)).toEqual([5]);
+    expect(codes(5, 7)).toEqual([5, 6]);
+    expect(codes(4, 5)).toEqual([]);
   });
 
   test("removing a download and deleting the account clear the rows", async () => {

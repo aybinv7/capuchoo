@@ -123,7 +123,6 @@
             @click="props.f7router.navigate('/devices/')"
           >
             <template #leading><i-ms-devices-rounded /></template>
-            <template #trailing><i-ms-chevron-right-rounded class="rtl:-scale-x-100" /></template>
           </M3ListItem>
           <M3ListItem
             clickable
@@ -132,7 +131,6 @@
             @click="props.f7router.navigate('/devices/activity/')"
           >
             <template #leading><i-ms-history-rounded /></template>
-            <template #trailing><i-ms-chevron-right-rounded class="rtl:-scale-x-100" /></template>
           </M3ListItem>
         </M3List>
 

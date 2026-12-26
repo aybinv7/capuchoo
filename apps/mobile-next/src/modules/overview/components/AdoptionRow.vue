@@ -25,10 +25,6 @@
       <span class="mono type-label-large w-12 text-end" dir="ltr">
         {{ formatPercent(props.slice.share, locale) }}
       </span>
-      <i-ms-chevron-right-rounded
-        class="size-4 shrink-0 text-on-surface-variant rtl:-scale-x-100"
-        :class="{ invisible: !opens }"
-      />
     </component>
   </li>
 </template>

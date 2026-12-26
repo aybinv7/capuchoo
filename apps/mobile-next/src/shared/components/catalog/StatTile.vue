@@ -1,32 +1,24 @@
 <template>
-  <button
-    v-if="props.clickable"
-    v-ripple
-    type="button"
-    class="stat-tile m3-state press-over bevel flex w-full min-w-0 flex-col items-stretch gap-1 rounded-lg p-3 text-start"
-    :class="TONES[props.tone]"
-    @click="emit('open')"
+  <component
+    :is="props.clickable ? 'button' : 'div'"
+    v-ripple="props.clickable"
+    :type="props.clickable ? 'button' : undefined"
+    class="stat-tile bevel flex w-full min-w-0 flex-col items-stretch gap-1 rounded-lg p-3 text-start"
+    :class="[TONES[props.tone], { 'm3-state press-over cursor-pointer': props.clickable }]"
+    @click="props.clickable && emit('open')"
   >
-    <span class="flex min-w-0 items-center gap-1">
-      <span class="type-label-medium min-w-0 flex-1 truncate opacity-80">{{ props.label }}</span>
-      <i-ms-chevron-right-rounded class="size-4 shrink-0 opacity-70 rtl:-scale-x-100" />
-    </span>
-    <span class="mono type-headline-small truncate" dir="ltr">{{ props.value }}</span>
-    <span v-if="props.hint" class="type-label-small truncate opacity-70">{{ props.hint }}</span>
-  </button>
-  <div v-else class="bevel flex min-w-0 flex-col gap-1 rounded-lg p-3" :class="TONES[props.tone]">
     <span class="type-label-medium truncate opacity-80">{{ props.label }}</span>
     <span class="mono type-headline-small truncate" dir="ltr">{{ props.value }}</span>
     <span v-if="props.hint" class="type-label-small truncate opacity-70">{{ props.hint }}</span>
-  </div>
+  </component>
 </template>
 
 <script setup lang="ts">
 import { vRipple } from "@cavulsqa/m3e-vue";
 
 /**
- * One number with its label. The tone is a signal only when the number means something is wrong; a
- * chevron, only on a tile that opens the rows it counts.
+ * One number with its label. The tone is a signal only when the number means something is wrong. A
+ * tile that opens the rows it counts is a button.
  */
 const props = withDefaults(
   defineProps<{
@@ -52,6 +44,5 @@ const TONES = {
 .stat-tile {
   border: 0;
   font: inherit;
-  cursor: pointer;
 }
 </style>

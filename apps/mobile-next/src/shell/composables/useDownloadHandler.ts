@@ -18,9 +18,12 @@ import {
   type DownloadRequest,
 } from "@/shared/downloads/downloadBridge";
 import { installEvents } from "@/shared/downloads/installEvents";
+import { isSelfArtefact } from "@/shared/downloads/selfArtefact";
 import { CapuchooDevice, deviceAvailable, failureCode } from "@/shared/native/device";
+import { askForNotifications } from "@/shared/native/notifications";
 import { useActiveTab } from "@/shared/composables/navigation/useActiveTab";
 import { credentialsOf } from "@/shared/session/useSession";
+import { selfUpdate } from "@/shared/updates/selfUpdate";
 
 const now = () => new Date().toISOString();
 
@@ -34,6 +37,8 @@ const now = () => new Date().toISOString();
  *
  * Each download also lives in a system notification. Its Resume reopens the app - only the app can
  * fetch a fresh link - and lands here to continue the same part; any other tap opens the library.
+ * A new version of Capuchoo itself is one more download, except that its link comes from the
+ * updater and its notification opens the update sheet.
  */
 export function useDownloadHandler(): void {
   const handles: Promise<PluginListenerHandle>[] = [];
@@ -51,7 +56,9 @@ export function useDownloadHandler(): void {
       }),
       CapuchooDevice.addListener("installStatus", (event) => installEvents.record(event)),
       CapuchooDevice.addListener("downloadAction", (event) => {
-        tabs.open(tabs.active.value, "/downloads/");
+        const key = parseFileKey(event.key);
+        if (key && isSelfArtefact(key.artefactId)) selfUpdate.show();
+        else tabs.open(tabs.active.value, "/downloads/");
         if (event.action === "resume")
           resumeFromNotification(event.key).catch((error: unknown) => {
             console.warn("[downloads] could not resume from the notification", error);
@@ -61,6 +68,7 @@ export function useDownloadHandler(): void {
   }
 
   async function link(key: DownloadKey): Promise<string> {
+    if (isSelfArtefact(key.artefactId)) return selfUpdate.link(key.artefactId);
     const credentials = credentialsOf(key.accountId);
     if (!credentials) throw new ApiError("signed out", 401);
     return (await catalogApi.nativeDownload(credentials, key.artefactId)).url;
@@ -87,6 +95,7 @@ export function useDownloadHandler(): void {
     const file = fileKey(key);
     keyToRow.set(file, key);
     await markDownload(rdb, key.accountId, key.artefactId, { status: "downloading" }, now());
+    await askForNotifications();
     try {
       let attempt = 0;
       for (;;) {

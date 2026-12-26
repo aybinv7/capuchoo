@@ -4,7 +4,8 @@ import {
   getServedChannel,
   getVersionCode,
 } from "@capuchoo/updater";
-import { reportSelfUpdate, type SelfUpdateProblem } from "@/shared/updates/selfUpdate";
+import { offerOf } from "@/shared/updates/offer";
+import { reportSelfUpdate, selfUpdate, type SelfUpdateProblem } from "@/shared/updates/selfUpdate";
 
 type Updater = ReturnType<typeof import("@capuchoo/updater/vue").useUpdater>;
 
@@ -36,18 +37,12 @@ function problemOf(updater: Updater): SelfUpdateProblem | null {
  */
 export function useSelfUpdateStatus(updater: Updater): void {
   watchEffect(() => {
-    const update = updater.currentUpdate.value;
     reportSelfUpdate({
       checking: updater.isChecking.value,
       applying: updater.isDownloading.value,
+      progress: updater.progress.value.percent / 100,
       checkedAt: updater.state.value.lastCheckedAt,
-      offer: update
-        ? {
-            kind: update.kind === "native" ? "native" : "bundle",
-            version: update.version,
-            required: update.required,
-          }
-        : null,
+      offer: offerOf(updater.currentUpdate.value, selfUpdate.status.value.version),
       problem: problemOf(updater),
     });
   });

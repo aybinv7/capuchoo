@@ -1,5 +1,6 @@
 import type { Kysely, Selectable } from "kysely";
 import type { Database, DownloadStatus, DownloadTable } from "@/shared/database/schema";
+import { SELF_ARTEFACT_PREFIX, selfArtefactId } from "@/shared/downloads/selfArtefact";
 
 export type Download = Selectable<DownloadTable>;
 
@@ -93,7 +94,40 @@ export async function findDownload(
   );
 }
 
-/** Every download of every account, newest first: the library is the phone's, not one server's. */
+const SELF_ARTEFACTS = `${SELF_ARTEFACT_PREFIX}%`;
+
+/**
+ * Every download of every account, newest first: the library is the phone's, not one server's.
+ * Capuchoo's own versions are left out - they are installed from the update sheet.
+ */
 export function listDownloads(db: Kysely<Database>): Promise<Download[]> {
-  return db.selectFrom("download").selectAll().orderBy("created_at", "desc").execute();
+  return db
+    .selectFrom("download")
+    .selectAll()
+    .where("artefact_id", "not like", SELF_ARTEFACTS)
+    .orderBy("created_at", "desc")
+    .execute();
+}
+
+/** The versions of Capuchoo itself this phone has downloaded or started to. */
+export function listSelfDownloads(db: Kysely<Database>): Promise<Download[]> {
+  return db
+    .selectFrom("download")
+    .selectAll()
+    .where("artefact_id", "like", SELF_ARTEFACTS)
+    .execute();
+}
+
+/** One version of Capuchoo itself, whichever account was signed in when it was started. */
+export async function findSelfDownload(
+  db: Kysely<Database>,
+  versionCode: number,
+): Promise<Download | null> {
+  return (
+    (await db
+      .selectFrom("download")
+      .selectAll()
+      .where("artefact_id", "=", selfArtefactId(versionCode))
+      .executeTakeFirst()) ?? null
+  );
 }
