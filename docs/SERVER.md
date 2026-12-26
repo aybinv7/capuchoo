@@ -59,10 +59,25 @@ A promoted build keeps describing itself as what it was built as, `isProd: false
 channel with `allow_dev` off therefore still serves the phones that run a build it was promoted to
 it.
 
-**Not settled yet: the channel a phone follows.** The channel's name is compiled into the app, so a
-phone on `prod` that installs a build promoted from `dev` starts asking for `dev`, for its remote
-settings and recording rules too. Until the server resolves that, leave the setting off for an app
-with phones in production.
+**The channel a phone follows.** The channel's name is compiled into the app, so a phone on `prod`
+that installs a build promoted from `dev` starts asking for `dev`. The server answers from what it
+delivered instead (`services/channel-resolution.ts`), in this order:
+
+1. the channel assigned in the dashboard;
+2. the channel the phone chose for itself, where the channel allows it;
+3. for a promoted build that asks for the channel it was built for: the channel the phone already
+   followed, when that one served the build, else the furthest release channel that served it (prod,
+   then staging, then dev);
+4. the channel the build reports. An app that never promoted only ever gets here.
+
+`devices.followed_channel_id` is the channel of steps 3 and 4: where a phone returns once an
+assignment or its own choice is cleared, and what a reinstalled phone with the same stable key
+keeps. Recording rules use the same order. One case needs a hand: a tester's new phone that
+installs, from the dev page, a build prod already serves joins `prod`. Assign it, or let it choose.
+
+The answer to every check names the channel in `served_channel`. `getServedChannel()` in the updater
+returns it, and `GET /api/settings?channel=` has to be asked with it: that endpoint is public and
+cached, it does not know which phone asks.
 
 ## Roles
 

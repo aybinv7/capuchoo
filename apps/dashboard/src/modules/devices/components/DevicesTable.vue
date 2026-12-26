@@ -10,6 +10,7 @@ import { RouteName } from "@/shared/router/route-names";
 import type { Channel } from "@/shared/types/release";
 import { deviceTitle } from "@/shared/devices/lib/device-title";
 import { DEVICE_COLUMNS } from "../lib/device-columns";
+import { compiledChannelHint } from "../lib/release-lane";
 import type { Device } from "../types/devices.types";
 import AttributeChips from "@/shared/devices/components/AttributeChips.vue";
 import DeviceRowActions from "./DeviceRowActions.vue";
@@ -137,10 +138,10 @@ const facets = computed<DataTableFacet[]>(() => [
           />
         </div>
         <div
-          v-if="row.reported_channel && row.reported_channel !== row.channel_name"
+          v-if="compiledChannelHint(row, row.channel_name)"
           class="text-muted-foreground truncate"
         >
-          build says {{ row.reported_channel }}
+          {{ compiledChannelHint(row, row.channel_name) }}
         </div>
       </div>
     </template>

@@ -31,6 +31,7 @@ export {
   clearChannel,
   getChannel,
   getChannelOverride,
+  getServedChannel,
   setChannel,
 } from "./channel.service.js";
 

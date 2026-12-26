@@ -25,6 +25,7 @@ import {
 } from "./device.js";
 import { requestJson } from "./http.js";
 import { withRetry } from "./retry.js";
+import { rememberServedChannel } from "./served-channel.js";
 import { getStableKey } from "./stable-key.js";
 
 /** Raised when the updater is misconfigured, rather than reporting "up to date". */
@@ -194,6 +195,8 @@ export async function checkForUpdate(): Promise<ResolvedUpdate | null> {
       shouldRetry: isTransientError,
     },
   );
+
+  await rememberServedChannel(response.served_channel);
 
   // "Channel not found" and "Environment mismatch" are deployment mistakes.
   // Treating them as "no update" is how a broken channel goes unnoticed for

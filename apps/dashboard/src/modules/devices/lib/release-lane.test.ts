@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { alignmentStatus, channelHint, otaLabel } from "./release-lane";
+import { alignmentStatus, channelHint, compiledChannelHint, otaLabel } from "./release-lane";
 
 describe("release lane", () => {
   it("says where a version stands against its channel", () => {
@@ -25,6 +25,7 @@ describe("release lane", () => {
     const device = {
       assigned_channel_id: null,
       assigned_channel: null,
+      channel_id: "c-prod",
       reported_channel: "staging",
       channel_name: "production",
     };
@@ -33,5 +34,16 @@ describe("release lane", () => {
     expect(channelHint({ ...device, assigned_channel_id: "c-1" }, "production")).toBe(
       "assigned from the dashboard",
     );
+  });
+
+  it("does not call a promoted build's own channel a contradiction", () => {
+    const device = { channel_id: "c-prod", reported_channel: "dev" };
+    expect(compiledChannelHint({ ...device, followed_channel_id: "c-prod" }, "prod")).toBe(
+      "promoted, built for dev",
+    );
+    expect(compiledChannelHint({ ...device, followed_channel_id: "c-dev" }, "prod")).toBe(
+      "build says dev",
+    );
+    expect(compiledChannelHint(device, "dev")).toBeNull();
   });
 });

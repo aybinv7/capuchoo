@@ -11,6 +11,7 @@ import { findDevice } from "../repositories/devices";
 import { listAssets } from "../repositories/recording-assets";
 import { layersFor, listRules } from "../repositories/recording-rules";
 import { resolveDeviceChannel } from "./channel-resolution";
+import { cachedPromotedReleases, promotedReleasesOf } from "./promoted-releases";
 
 export type DevicePolicyAnswer =
   | { status: "unknown_app" }
@@ -50,15 +51,21 @@ export async function policyForDevice(
   if (!identity) return { status: "unknown_app" };
   const appId = identity.app.id;
 
-  const [channels, device, rules] = await Promise.all([
+  const [channels, device, rules, releases] = await Promise.all([
     deps.cache.get(`app:${appId}`, "channels", () => listChannels(deps.db, appId)),
     findDevice(deps.db, appId, request.deviceId),
     cachedRules(deps, appId),
+    cachedPromotedReleases(deps, appId),
   ]);
   const { channel } = resolveDeviceChannel({
     channels,
     device,
     reported: request.channel ?? undefined,
+    promoted: promotedReleasesOf(releases, {
+      platform: request.platform,
+      versionName: request.versionName,
+      versionCode: request.versionCode ?? device?.version_code,
+    }),
   });
 
   const policy = resolveRecordingPolicy(layersFor(rules, channel?.id ?? null, device?.id ?? null), {
@@ -82,14 +89,20 @@ export async function policyForDevice(
 
 /** The policy a known device resolves to now, from its app, channel and own rules. */
 export async function resolvedPolicyOf(deps: Deps, device: Device) {
-  const [channels, rules] = await Promise.all([
+  const [channels, rules, releases] = await Promise.all([
     deps.cache.get(`app:${device.app_id}`, "channels", () => listChannels(deps.db, device.app_id)),
     cachedRules(deps, device.app_id),
+    cachedPromotedReleases(deps, device.app_id),
   ]);
   const { channel } = resolveDeviceChannel({
     channels,
     device,
     reported: device.reported_channel ?? undefined,
+    promoted: promotedReleasesOf(releases, {
+      platform: device.platform,
+      versionName: device.version_name,
+      versionCode: device.version_code,
+    }),
   });
   const policy = resolveRecordingPolicy(layersFor(rules, channel?.id ?? null, device.id), {
     deviceId: device.device_id,

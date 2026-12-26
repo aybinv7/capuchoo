@@ -26,17 +26,35 @@ export function otaLabel(versionName: string | null): string | null {
   return versionName === BUILTIN_BUNDLE ? "built-in" : versionName;
 }
 
+interface CompiledFor {
+  reported_channel: string | null;
+  channel_id: string | null;
+  followed_channel_id?: string | null;
+}
+
+/**
+ * What a device's build says when it names another channel than the one it is on. Expected when the
+ * build was promoted: the device then follows the channel that delivered it on its own.
+ */
+export function compiledChannelHint(
+  device: CompiledFor,
+  channelName: string | null,
+): string | null {
+  const { reported_channel: compiled, followed_channel_id: followed } = device;
+  if (!compiled || compiled === channelName) return null;
+  return followed && followed === device.channel_id
+    ? `promoted, built for ${compiled}`
+    : `build says ${compiled}`;
+}
+
 /** The channel node's hint: dashboard assignment first, then a build that names another channel. */
 export function channelHint(
-  device: {
+  device: CompiledFor & {
     assigned_channel_id: string | null;
     assigned_channel: { name: string } | null;
-    reported_channel: string | null;
   },
   channelName: string | null,
 ): string | null {
   if (device.assigned_channel || device.assigned_channel_id) return "assigned from the dashboard";
-  if (device.reported_channel && device.reported_channel !== channelName)
-    return `build says ${device.reported_channel}`;
-  return null;
+  return compiledChannelHint(device, channelName);
 }

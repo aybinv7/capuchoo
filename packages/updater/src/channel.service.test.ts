@@ -25,11 +25,13 @@ vi.mock("./http.js", async (importOriginal) => ({
 const channel = await import("./channel.service.js");
 const { configureUpdater, resetUpdaterConfig } = await import("./config.js");
 const { HttpError } = await import("./http.js");
+const served = await import("./served-channel.js");
 
 beforeEach(() => {
   mocks.store.clear();
   mocks.requestJson.mockReset();
   channel.__resetChannelCache();
+  served.__resetServedChannelCache();
   resetUpdaterConfig();
   configureUpdater({ apiUrl: "https://api.test", appId: "com.efficy.app", channel: "prod" });
 });
@@ -105,5 +107,34 @@ describe("the runtime channel", () => {
     );
     expect(mocks.requestJson.mock.calls[0]![1]).toMatchObject({ method: "DELETE" });
     warn.mockRestore();
+  });
+});
+
+describe("the channel that serves this device", () => {
+  it("is the one the checks ask until the server names another", async () => {
+    expect(await channel.getServedChannel()).toBe("prod");
+    await served.rememberServedChannel(undefined);
+    expect(await channel.getServedChannel()).toBe("prod");
+
+    await served.rememberServedChannel("staging");
+    expect(await channel.getServedChannel()).toBe("staging");
+    expect(await channel.getChannel()).toBe("prod");
+  });
+
+  it("is known at the next launch, before any check", async () => {
+    await served.rememberServedChannel("staging");
+    served.__resetServedChannelCache();
+    expect(await channel.getServedChannel()).toBe("staging");
+  });
+
+  it("is asked again once the device moves", async () => {
+    await served.rememberServedChannel("staging");
+    mocks.requestJson.mockResolvedValue({ channel: "beta" });
+    await channel.setChannel("beta");
+    expect(await channel.getServedChannel()).toBe("beta");
+
+    await served.rememberServedChannel("beta");
+    await channel.clearChannel();
+    expect(await channel.getServedChannel()).toBe("prod");
   });
 });

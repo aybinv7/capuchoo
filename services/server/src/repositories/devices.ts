@@ -18,6 +18,8 @@ export interface DeviceObservation {
   pluginVersion?: string | undefined;
   reportedChannel?: string | undefined;
   channelId?: string | null | undefined;
+  /** Only when the channel is the device's own, not one it was moved to. */
+  followedChannelId?: string | undefined;
   deviceName?: string | undefined;
   manufacturer?: string | undefined;
   model?: string | undefined;
@@ -58,6 +60,7 @@ export async function upsertDevice(
     plugin_version: clip(observation.pluginVersion, 64) ?? null,
     reported_channel: clip(observation.reportedChannel, 64) ?? null,
     channel_id: observation.channelId ?? null,
+    followed_channel_id: observation.followedChannelId ?? null,
     device_name: clip(observation.deviceName) ?? null,
     manufacturer: clip(observation.manufacturer) ?? null,
     model: clip(observation.model) ?? null,
@@ -92,6 +95,7 @@ export async function upsertDevice(
         plugin_version: keep("plugin_version"),
         reported_channel: keep("reported_channel"),
         channel_id: keep("channel_id"),
+        followed_channel_id: keep("followed_channel_id"),
         device_name: keep("device_name"),
         manufacturer: keep("manufacturer"),
         model: keep("model"),

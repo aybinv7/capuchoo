@@ -244,6 +244,11 @@ export interface UpdateCheckResponse {
   app_id?: string;
   /** True when a rolled-back channel serves a bundle older than the device runs. */
   downgrade?: boolean;
+  /**
+   * The channel that answered. Not always the one the build was compiled for: an operator or the
+   * person may have moved the device, or its build was promoted from another channel.
+   */
+  served_channel?: string;
 
   /**
    * A native binary. Without a top-level `url` it supersedes or blocks the OTA

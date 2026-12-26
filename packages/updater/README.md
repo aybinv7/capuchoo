@@ -92,6 +92,10 @@ is renewed before use.
 accepts, and sends it as `channel` on every check. `clearChannel()` returns to the build's default;
 `getChannel()` returns whichever applies.
 
+`getServedChannel()` is the channel the server says this device is on, remembered across launches.
+It differs from `getChannel()` when the build was promoted from another channel or an operator moved
+the device, so read remote settings for this one. Before the first answer the two are the same.
+
 ## Signed releases
 
 ```ts

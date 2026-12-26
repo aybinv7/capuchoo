@@ -20,6 +20,8 @@ export interface Device {
   channel_id: string | null;
   assigned_channel_id: string | null;
   self_channel_id: string | null;
+  /** Absent on servers that predate shared builds. */
+  followed_channel_id?: string | null;
   device_name: string | null;
   manufacturer: string | null;
   model: string | null;

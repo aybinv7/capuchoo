@@ -2,6 +2,7 @@ import { describeConfigProblems, getUpdaterConfig } from "./config.js";
 import { getDeviceId, getPlatform, getVersionCode } from "./device.js";
 import { requestJson } from "./http.js";
 import { readValue, removeValue, writeValue } from "./kv-store.js";
+import { forgetServedChannel, readServedChannel } from "./served-channel.js";
 
 const STORAGE_KEY = "capuchoo.channel";
 
@@ -34,6 +35,15 @@ export async function getChannelOverride(): Promise<string | null> {
 /** The channel every update check asks: the runtime choice, else the build's default. */
 export async function getChannel(): Promise<string> {
   return (await getChannelOverride()) ?? getUpdaterConfig().channel;
+}
+
+/**
+ * The channel this device is on, as the server last said: what to read remote settings for. It
+ * differs from `getChannel()` when the build was promoted from another channel, or when an operator
+ * moved the device. Before the first answer it is the channel the checks ask.
+ */
+export async function getServedChannel(): Promise<string> {
+  return (await readServedChannel()) ?? (await getChannel());
 }
 
 async function identity() {
@@ -89,6 +99,7 @@ export async function setChannel(name: string): Promise<void> {
 
   await writeValue(STORAGE_KEY, channel);
   cached = channel;
+  await forgetServedChannel();
 }
 
 /**
@@ -99,6 +110,7 @@ export async function setChannel(name: string): Promise<void> {
 export async function clearChannel(): Promise<void> {
   await removeValue(STORAGE_KEY);
   cached = null;
+  await forgetServedChannel();
 
   const { config, body } = await identity();
   const query = new URLSearchParams({

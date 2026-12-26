@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 const mocks = vi.hoisted(() => ({
   channel: "prod",
   attributes: null as Record<string, string> | null,
+  served: [] as (string | undefined)[],
 }));
 
 vi.mock("./device.js", () => ({
@@ -20,6 +21,9 @@ vi.mock("./device.js", () => ({
 
 vi.mock("./stable-key.js", () => ({ getStableKey: async () => "a".repeat(64) }));
 vi.mock("./channel.service.js", () => ({ getChannel: async () => mocks.channel }));
+vi.mock("./served-channel.js", () => ({
+  rememberServedChannel: async (name: string | undefined) => void mocks.served.push(name),
+}));
 vi.mock("./attributes.service.js", () => ({ getDeviceAttributes: async () => mocks.attributes }));
 
 const { UpdateCheckBlockedError, checkForUpdate, reportUpdateEvent } =
@@ -50,6 +54,7 @@ beforeEach(() => {
   });
   mocks.channel = "prod";
   mocks.attributes = null;
+  mocks.served = [];
 });
 
 afterEach(() => {
@@ -110,6 +115,20 @@ describe("checkForUpdate on a flaky network", () => {
     await expect(refusal).rejects.toBeInstanceOf(HttpError);
     await expect(refusal).rejects.toMatchObject({ status: 403, serverMessage: "App disabled" });
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("remembers which channel answered, a refusal included", async () => {
+    fetchMock.mockResolvedValueOnce(answer(200, { ...bundle, served_channel: "prod" }));
+    await checkForUpdate();
+    fetchMock.mockResolvedValueOnce(
+      answer(200, {
+        message: UpdateMessage.CHANNEL_PAUSED,
+        kind: "blocked",
+        served_channel: "dev",
+      }),
+    );
+    await checkForUpdate().catch(() => {});
+    expect(mocks.served).toEqual(["prod", "dev"]);
   });
 
   it("still raises a blocking response as a refusal", async () => {

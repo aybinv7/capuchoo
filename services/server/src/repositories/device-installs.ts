@@ -35,13 +35,15 @@ export function installsOf(rows: readonly Device[], identity: InstallIdentity): 
 
 /**
  * Where the phone was sent. An assignment made in the dashboard is about the phone and outlives a
- * reinstall. The channel a device chose for itself does not: that choice lives in the app's own
- * storage, which the reinstall wiped, and the app would show one channel and be served another.
+ * reinstall, and so does the channel the phone follows. The channel a device chose for itself does
+ * not: that choice lives in the app's own storage, which the reinstall wiped, and the app would show
+ * one channel and be served another.
  */
 export function channelsOf({ current, previous }: KnownInstalls) {
   return {
     assigned_channel_id: current?.assigned_channel_id ?? previous?.assigned_channel_id ?? null,
     self_channel_id: current?.self_channel_id ?? null,
+    followed_channel_id: current?.followed_channel_id ?? previous?.followed_channel_id ?? null,
   };
 }
 

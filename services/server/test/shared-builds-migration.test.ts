@@ -68,6 +68,34 @@ describe(NAME, () => {
     await db.destroy();
   });
 
+  it("lets every phone follow the channel it is on, except one somebody moved", async () => {
+    const db = await databaseBefore();
+    await appWithClashingBuilds(db);
+    await sql`INSERT INTO channels (id, app_id, name, environment, updated_at) VALUES
+      ('00000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-000000000002',
+        'prod', 'prod', now()),
+      ('00000000-0000-4000-8000-000000000004', '00000000-0000-4000-8000-000000000002',
+        'dev', 'dev', now())`.execute(db);
+    await sql`INSERT INTO devices
+      (app_id, device_id, platform, channel_id, assigned_channel_id, last_seen_at, updated_at)
+      VALUES
+      ('00000000-0000-4000-8000-000000000002', 'follows', 'android',
+        '00000000-0000-4000-8000-000000000003', NULL, now(), now()),
+      ('00000000-0000-4000-8000-000000000002', 'moved', 'android',
+        '00000000-0000-4000-8000-000000000004', '00000000-0000-4000-8000-000000000004',
+        now(), now())`.execute(db);
+
+    await migration.up(db as never);
+
+    const devices = await sql`
+      SELECT device_id, followed_channel_id FROM devices ORDER BY device_id`.execute(db);
+    expect(devices.rows).toEqual([
+      { device_id: "follows", followed_channel_id: "00000000-0000-4000-8000-000000000003" },
+      { device_id: "moved", followed_channel_id: null },
+    ]);
+    await db.destroy();
+  });
+
   it("can be taken back", async () => {
     const db = await databaseBefore();
     await appWithClashingBuilds(db);

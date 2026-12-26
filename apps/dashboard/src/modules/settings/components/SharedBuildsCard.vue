@@ -83,6 +83,10 @@ function confirm() {
           </li>
           <li>Builds published before keep their number and stay on their own channel.</li>
           <li>
+            A phone stays on the channel that delivered its build. One that installs a build and was
+            never seen before joins the furthest channel serving it: prod, then staging, then dev.
+          </li>
+          <li>
             Dev builds must be signed with the key prod builds use: a phone refuses an update signed
             with another one.
           </li>

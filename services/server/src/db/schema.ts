@@ -228,6 +228,8 @@ export interface DevicesTable {
   channel_id: string | null;
   assigned_channel_id: string | null;
   self_channel_id: string | null;
+  /** The channel it is on when nobody moves it: where it returns once a choice is cleared. */
+  followed_channel_id: string | null;
   device_name: string | null;
   manufacturer: string | null;
   model: string | null;
