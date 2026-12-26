@@ -14,22 +14,16 @@ import { badRequest, conflict, notFound, tooManyRequests } from "../lib/errors";
 import { findBuild } from "../repositories/builds";
 import { findIntegration, integrationConfig } from "../repositories/integrations";
 import { readGithubLink, requireGithubLink } from "../github/repository-link";
-import {
-  cancelGithubRun,
-  dispatchGithubRun,
-  githubRefs,
-  rerunGithubRun,
-  syncGithubRun,
-} from "../github/runs";
+import { cancelGithubRun, dispatchGithubRun, githubRefs, rerunGithubRun } from "../github/runs";
 import {
   cancelGitlabPipeline,
   gitlabRefs,
   readGitlabLink,
   requireGitlabLink,
   retryGitlabPipeline,
-  syncGitlabPipeline,
   triggerGitlabPipeline,
 } from "../gitlab/runs";
+import { refreshRun } from "./run-refresh";
 
 const SYNC_INTERVAL_MS = 10_000;
 
@@ -187,7 +181,5 @@ export async function syncRun(deps: Deps, who: Principal, buildId: string): Prom
   if (!deps.ci.claim(`sync:${build.id}`, deps.now().getTime(), SYNC_INTERVAL_MS)) {
     throw tooManyRequests(Math.ceil(SYNC_INTERVAL_MS / 1000));
   }
-  return build.source === "github"
-    ? syncGithubRun(deps, await requireGithubLink(deps, build.app_id), build)
-    : syncGitlabPipeline(deps, await requireGitlabLink(deps, build.app_id), build);
+  return refreshRun(deps, build);
 }

@@ -186,6 +186,18 @@ export {
   type PipelineStep,
 } from "./pipeline.js";
 
+export { settleDeploy, settleJob, settledStatus, type RunState } from "./run-outcome.js";
+
+export {
+  DEPLOY_STEP_ORDER,
+  deploySteps,
+  type DeployEvent,
+  type DeployEventStatus,
+  type DeployStep,
+} from "./deploy-steps.js";
+
+export { latestAttempts, unreportedJobs } from "./run-jobs.js";
+
 export {
   CI_BUILD_TYPES,
   CI_RUN_ACTIONS,

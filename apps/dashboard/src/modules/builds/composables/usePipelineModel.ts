@@ -1,4 +1,3 @@
-import { isTerminalBuildStatus } from "@capuchoo/core";
 import { computed, type Ref } from "vue";
 import type { BuildDetail } from "@/shared/types/build";
 import {
@@ -25,7 +24,7 @@ export function usePipelineModel(detail: Ref<BuildDetail | undefined>) {
         plan: value.plan,
         jobs: value.jobs,
         children: value.children,
-        finished: isTerminalBuildStatus(value.status),
+        run: value,
       },
       previous,
     );

@@ -340,7 +340,7 @@ export interface BuildTable {
   /** JSON array of the channel names its deploys published to. */
   channels: string;
   child_count: number;
-  /** JSON of `{ jobs, events, children }` once its page fetched it. */
+  /** JSON of `{ jobs, events, children, plan }` once its page fetched it. */
   detail: string | null;
   started_at: string | null;
   finished_at: string | null;

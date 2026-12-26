@@ -19,7 +19,7 @@ const progress = computed(() => {
     plan: value.plan,
     jobs: value.jobs,
     children: value.children,
-    finished: false,
+    run: value,
   });
   return model.nodes.length ? pipelineProgress(model) : null;
 });

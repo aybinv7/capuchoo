@@ -78,7 +78,30 @@ unlinked from the repository.
 
 `POST /api/builds/:id/sync` reads the run and its jobs back from the provider. The dashboard calls
 it while a run is open and live updates have gone quiet, which also makes a local server with no
-public URL usable. Runs still unfinished after 24 hours are closed as failed.
+public URL usable. The phone app calls it every 15 seconds while a run is open, because GitHub
+announces when a job starts and ends but not which step it is on. Runs still unfinished after 24
+hours are closed as failed.
+
+### An end that was never reported
+
+A webhook can be lost, a runner can die, and a CLI can be killed, so a run may finish over a job or
+a deploy that never said how it ended. When a finished run holds such a job, the server reads the
+run back from the provider once, in the background, at most hourly. Until that answers, and when it
+cannot, what is read out is settled against the run (`settleJob`, `settleDeploy` and `deploySteps`
+in `@capuchoo/core`); what is stored stays as it was reported:
+
+| It was                 | The run succeeded | The run failed or was cancelled |
+| ---------------------- | ----------------- | ------------------------------- |
+| running                | `succeeded`       | `cancelled`                     |
+| queued, or not started | `skipped`         | `skipped`                       |
+| waiting for a person   | `waiting`         | `waiting`                       |
+
+A deploy whose bundle or APK the server holds reads as `succeeded` however its run ended, since that
+is proof. A deploy still open after two hours is closed by the same rules, and as failed when
+nothing is known of it.
+
+A deploy's events are a log: each step sends `running`, then how it ended. Draw them through
+`deploySteps`, never one row per event.
 
 ## GitLab
 

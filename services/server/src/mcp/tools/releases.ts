@@ -1,4 +1,4 @@
-import type { PipelineStep } from "@capuchoo/core";
+import { deploySteps, type PipelineStep } from "@capuchoo/core";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { listBundles, listNativeBuilds } from "../../repositories/artefacts";
@@ -180,10 +180,10 @@ export function registerReleaseTools(server: McpServer, ctx: ToolContext) {
           started_at: iso(detail.started_at),
           finished_at: iso(detail.finished_at),
         },
-        steps: detail.events.map((event) => ({
-          step: event.step,
-          status: event.status,
-          message: event.message,
+        steps: deploySteps(detail.events, detail.status).map(({ step, status, message }) => ({
+          step,
+          status,
+          message,
         })),
         jobs: detail.jobs.map((job) => ({
           id: job.id,

@@ -1,10 +1,10 @@
 <template>
   <ol class="m-0 flex list-none flex-col p-0">
-    <li v-for="(event, index) in props.events" :key="event.id" class="run-step flex gap-3">
+    <li v-for="(entry, index) in props.steps" :key="entry.step" class="run-step flex gap-3">
       <span class="flex flex-col items-center">
-        <RunStatusBadge :status="event.status" />
+        <RunStatusBadge :status="entry.status" />
         <span
-          v-if="index < props.events.length - 1"
+          v-if="index < props.steps.length - 1"
           class="w-0.5 flex-1 rounded-full bg-outline-variant"
           aria-hidden="true"
         />
@@ -12,18 +12,18 @@
       <span class="flex min-w-0 flex-1 flex-col gap-0.5 pb-3">
         <span class="flex items-baseline gap-2">
           <span class="mono type-label-large min-w-0 flex-1 truncate text-on-surface" dir="ltr">
-            {{ event.step }}
+            {{ entry.step }}
           </span>
-          <time class="type-label-small text-on-surface-variant" :datetime="event.created_at">
-            {{ formatTime(event.created_at) }}
+          <time class="type-label-small text-on-surface-variant" :datetime="entry.started_at">
+            {{ formatTime(entry.started_at) }}
           </time>
         </span>
         <span
-          v-if="event.message"
+          v-if="entry.message"
           class="type-body-small break-words"
-          :class="event.status === 'failed' ? 'text-rec' : 'text-on-surface-variant'"
+          :class="entry.status === 'failed' ? 'text-rec' : 'text-on-surface-variant'"
         >
-          {{ event.message }}
+          {{ entry.message }}
         </span>
       </span>
     </li>
@@ -31,11 +31,11 @@
 </template>
 
 <script setup lang="ts">
-import type { ServerBuildEvent } from "@/shared/api/builds.types";
+import type { DeployStep } from "@capuchoo/core";
 import RunStatusBadge from "./RunStatusBadge.vue";
 
-/** The steps a CLI deploy reported, as a timeline: what ran, in order, and what it said. */
-const props = defineProps<{ events: readonly ServerBuildEvent[] }>();
+/** The steps of a CLI deploy as a timeline, one row each: how it stands and what it said. */
+const props = defineProps<{ steps: readonly DeployStep[] }>();
 const { locale } = useI18n();
 
 function formatTime(iso: string): string {

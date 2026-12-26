@@ -95,7 +95,7 @@ export interface BuildStart {
 
 /** `POST /api/builds/:id/finish`. */
 export interface BuildFinish {
-  status: "succeeded" | "failed";
+  status: "succeeded" | "failed" | "cancelled";
   bundle_id?: string;
   native_id?: string;
   error?: string;

@@ -23,14 +23,20 @@
             @click="toggle(job.id)"
           >
             <RunStatusBadge :status="job.status" />
-            <span class="type-body-large min-w-0 flex-1 truncate text-on-surface">{{
-              job.name
-            }}</span>
+            <span class="flex min-w-0 flex-1 flex-col">
+              <span class="type-body-large truncate text-on-surface">{{ job.name }}</span>
+              <span v-if="job.current" class="type-label-medium flex gap-2 text-on-surface-variant">
+                <span class="mono shrink-0" dir="ltr">
+                  {{ job.current.position }}/{{ job.current.total }}
+                </span>
+                <bdi class="min-w-0 truncate">{{ job.current.name }}</bdi>
+              </span>
+            </span>
             <span v-if="job.attempt > 1" class="type-label-small text-on-surface-variant">
               {{ t("runs.attempt", { attempt: job.attempt }) }}
             </span>
             <span class="mono type-label-medium text-on-surface-variant" dir="ltr">
-              {{ duration(job.started_at, job.finished_at) }}
+              {{ duration(job.status, job.started_at, job.finished_at) }}
             </span>
             <i-ms-expand-more-rounded
               v-if="job.steps.length > 0"
@@ -40,16 +46,12 @@
           </button>
           <ol v-if="open.has(job.id)" class="m-0 flex list-none flex-col gap-1 px-4 pb-3 ps-13">
             <li v-for="step in job.steps" :key="step.number" class="flex items-center gap-2">
-              <span
-                class="size-1.5 shrink-0 rounded-full"
-                :class="dot(step.status)"
-                aria-hidden="true"
-              />
+              <RunStatusBadge :status="step.status" />
               <span class="type-body-small min-w-0 flex-1 truncate text-on-surface">{{
                 step.name
               }}</span>
               <span class="mono type-label-small text-on-surface-variant" dir="ltr">
-                {{ duration(step.started_at, step.completed_at) }}
+                {{ duration(step.status, step.started_at, step.completed_at) }}
               </span>
             </li>
           </ol>
@@ -61,58 +63,41 @@
 
 <script setup lang="ts">
 import { vRipple } from "@cavulsqa/m3e-vue";
+import { currentStep, type CurrentStep } from "@/domains/builds/runParts";
 import type { ServerBuildJob } from "@/shared/api/builds.types";
 import { formatDuration } from "@/shared/utils/format/format";
 import RunStatusBadge from "./RunStatusBadge.vue";
-import { elapsedMs, statusLook } from "./runStatus";
+import { useOpenRows } from "../composables/useOpenRows";
+import { partMs } from "./runStatus";
 
 /**
- * The run's CI jobs, grouped by stage in the order the provider reported them. A job opens to its
- * steps; a failed job starts open, since that is the one anyone came to read.
+ * The run's CI jobs, grouped by stage in the order the provider reported them. A running job names
+ * the step it is on. A job opens to its steps; a failed job starts open, since that is the one
+ * anyone came to read.
  */
 const props = defineProps<{ jobs: readonly ServerBuildJob[]; now: number }>();
 const { t } = useI18n();
-const open = ref(new Set<string>());
+const { open, toggle } = useOpenRows(() =>
+  props.jobs.filter((job) => job.status === "failed").map((job) => job.id),
+);
+
+interface JobRow extends ServerBuildJob {
+  current: CurrentStep | null;
+}
 
 const groups = computed(() => {
-  const byStage = new Map<string | null, ServerBuildJob[]>();
+  const byStage = new Map<string | null, JobRow[]>();
   for (const job of props.jobs) {
     const list = byStage.get(job.stage) ?? [];
-    list.push(job);
+    list.push({ ...job, current: currentStep(job) });
     byStage.set(job.stage, list);
   }
   return [...byStage.entries()].map(([stage, jobs]) => ({ stage, jobs }));
 });
 
-watch(
-  () => props.jobs.filter((job) => job.status === "failed").map((job) => job.id),
-  (failed) => {
-    if (failed.length === 0) return;
-    open.value = new Set([...open.value, ...failed]);
-  },
-  { immediate: true },
-);
-
-function toggle(id: string): void {
-  const next = new Set(open.value);
-  if (!next.delete(id)) next.add(id);
-  open.value = next;
-}
-
-function duration(start: string | null, end: string | null): string {
-  const ms = elapsedMs(start, end, props.now);
+function duration(status: string, start: string | null, end: string | null): string {
+  const ms = partMs({ status, start, end }, props.now);
   return ms === null ? "" : formatDuration(ms);
-}
-
-const DOTS = {
-  success: "bg-success",
-  rec: "bg-rec",
-  select: "bg-on-surface",
-  neutral: "bg-outline",
-} as const;
-
-function dot(status: string): string {
-  return DOTS[statusLook(status).tone];
 }
 </script>
 

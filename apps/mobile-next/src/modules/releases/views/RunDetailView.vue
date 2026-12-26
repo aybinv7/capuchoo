@@ -76,24 +76,24 @@
         </template>
       </M3ButtonGroup>
 
-      <section v-if="document && document.jobs.length > 0" class="flex flex-col gap-2">
+      <section v-if="parts && parts.jobs.length > 0" class="flex flex-col gap-2">
         <h2 class="type-title-small-emphasized m-0 px-2 text-primary">
-          {{ t("runs.jobs", { count: document.jobs.length }) }}
+          {{ t("runs.jobs", { count: parts.jobs.length }) }}
         </h2>
-        <RunJobs :jobs="document.jobs" :now="now" />
+        <RunJobs :jobs="parts.jobs" :now="now" />
       </section>
 
-      <section v-if="document && document.children.length > 0" class="flex flex-col gap-2">
+      <section v-if="parts && parts.deploys.length > 0" class="flex flex-col gap-2">
         <h2 class="type-title-small-emphasized m-0 px-2 text-primary">{{ t("runs.deploys") }}</h2>
-        <RunDeploys :children="document.children" />
+        <RunDeploys :deploys="parts.deploys" />
       </section>
 
-      <section v-if="document && document.events.length > 0" class="flex flex-col gap-2">
+      <section v-if="parts && parts.steps.length > 0" class="flex flex-col gap-2">
         <h2 class="type-title-small-emphasized m-0 px-2 text-primary">{{ t("runs.steps") }}</h2>
-        <RunSteps :events="document.events" />
+        <RunSteps :steps="parts.steps" />
       </section>
 
-      <ListSkeleton v-if="!document && detail.loading.value" :label="t('runs.loading')" :rows="3" />
+      <ListSkeleton v-if="!parts && detail.loading.value" :label="t('runs.loading')" :rows="3" />
 
       <M3List v-if="run.pipeline_url || run.bundle_id || run.native_id" variant="segmented">
         <M3ListItem
@@ -147,7 +147,7 @@ const { app } = useWorkspace();
 const reduced = useReducedMotion();
 const detail = useRunDetail(String(props.f7route.params.id));
 const run = detail.run;
-const document = detail.detail;
+const parts = detail.parts;
 const tick = useNow({ interval: 1000 });
 const now = computed(() => (detail.live.value ? tick.value.getTime() : Date.now()));
 
@@ -167,7 +167,7 @@ const duration = computed(() => {
   return ms === null ? "" : formatDuration(ms);
 });
 const hasFailedJob = computed(
-  () => document.value?.jobs.some((job) => job.status === "failed") ?? false,
+  () => parts.value?.jobs.some((job) => job.status === "failed") ?? false,
 );
 
 const facts = computed<Fact[]>(() => {

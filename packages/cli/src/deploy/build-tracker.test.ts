@@ -67,19 +67,84 @@ describe("BuildTracker", () => {
     expect(performance.now() - started).toBeLessThan(50);
   });
 
-  it("never throws into the deploy, and stops calling a failing server", async () => {
+  it("never throws into the deploy, and stops sending steps to a failing server", async () => {
     const buildEvent = vi.fn(async () => {
       throw new Error("502");
     });
     const { api } = recordingApi({ buildEvent });
     const tracker = BuildTracker.start(api, "app", START);
 
-    tracker.step("resolve", "running", "");
-    tracker.step("web", "running", "");
+    for (const step of ["resolve", "web", "sync", "bundle"]) tracker.step(step, "running", "");
     await expect(tracker.finish({ status: "failed", error: "boom" })).resolves.toBeUndefined();
 
-    expect(buildEvent).toHaveBeenCalledTimes(1);
-    expect(api.finishBuild).not.toHaveBeenCalled();
+    expect(buildEvent).toHaveBeenCalledTimes(2);
+  });
+
+  it("says how the deploy ended even when its steps could not be sent", async () => {
+    const { api, calls } = recordingApi({
+      buildEvent: async () => {
+        throw new Error("502");
+      },
+    });
+    const tracker = BuildTracker.start(api, "app", START);
+
+    for (const step of ["resolve", "web", "sync"]) tracker.step(step, "running", "");
+    await tracker.finish({ status: "succeeded", bundle_id: "b1" });
+
+    expect(calls).toEqual(["create", "finish:succeeded"]);
+  });
+
+  it("carries on after one step was lost", async () => {
+    let first = true;
+    const sent: string[] = [];
+    const { api } = recordingApi({
+      buildEvent: async (_id, input) => {
+        if (first) {
+          first = false;
+          throw new Error("socket hang up");
+        }
+        sent.push(`${input.step}:${input.status}`);
+      },
+    });
+    const tracker = BuildTracker.start(api, "app", START);
+
+    tracker.step("resolve", "running", "");
+    tracker.step("resolve", "succeeded", "");
+    tracker.step("web", "running", "");
+    await tracker.finish({ status: "succeeded" });
+
+    expect(sent).toEqual(["resolve:succeeded", "web:running"]);
+  });
+
+  it("sends the end again when it does not get through, a few times only", async () => {
+    const answers = [new Error("502"), new Error("timeout"), null];
+    const finishBuild = vi.fn(async () => {
+      const error = answers.shift();
+      if (error) throw error;
+    });
+    const { api } = recordingApi({ finishBuild });
+    const tracker = BuildTracker.start(api, "app", START, { retryDelayMs: 1 });
+    await tracker.finish({ status: "succeeded" });
+    expect(finishBuild).toHaveBeenCalledTimes(3);
+
+    const down = vi.fn(async () => {
+      throw new Error("502");
+    });
+    const lost = BuildTracker.start(recordingApi({ finishBuild: down }).api, "app", START, {
+      retryDelayMs: 1,
+    });
+    await expect(lost.finish({ status: "succeeded" })).resolves.toBeUndefined();
+    expect(down).toHaveBeenCalledTimes(3);
+  });
+
+  it("keeps the first end it was given", async () => {
+    const { api, calls } = recordingApi();
+    const tracker = BuildTracker.start(api, "app", START);
+    await Promise.all([
+      tracker.finish({ status: "cancelled", error: "Interrupted" }),
+      tracker.finish({ status: "failed", error: "gradle was killed" }),
+    ]);
+    expect(calls).toEqual(["create", "finish:cancelled"]);
   });
 
   it("reports nothing when the build could not be created", async () => {

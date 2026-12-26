@@ -16,6 +16,7 @@ import {
   touchIntegrations,
 } from "../repositories/integrations";
 import { publishBuild } from "../services/build-feed";
+import { refreshUnsettledRun } from "../services/run-refresh";
 import { asInstallation, requireGithubApp } from "./client";
 import { recordJob, recordRun, schedulePlan } from "./run-ingest";
 import { runOwners } from "./run-owners";
@@ -94,6 +95,7 @@ async function onWorkflowRun(deps: Deps, payload: Record<string, unknown>): Prom
   for (const target of await runOwners(deps, forWorkflow, run.runId)) {
     const build = await recordRun(deps, target.integration.app_id, run);
     schedulePlan(deps, build, target, run.path, run.headSha);
+    refreshUnsettledRun(deps, build);
     apps += 1;
   }
   await touchIntegrations(

@@ -1,7 +1,7 @@
+import type { DeployStep } from "@capuchoo/core";
 import { describe, expect, it } from "vite-plus/test";
 import { buildJob } from "@/shared/testing/fixtures";
-import type { BuildEvent } from "@/shared/types/build";
-import { currentDeployStep, deploySteps } from "./deploy-steps";
+import { currentDeployStep } from "./deploy-steps";
 import { durationSeconds, jobCaption } from "./job-status";
 
 const step = (
@@ -54,46 +54,24 @@ describe("durationSeconds", () => {
   });
 });
 
-describe("deploySteps", () => {
-  const event = (
-    id: number,
-    name: string,
-    status: BuildEvent["status"],
-    message: string | null = null,
-  ): BuildEvent => ({
-    id: String(id),
-    build_id: "d",
-    step: name,
-    status,
-    message,
-    created_at: `2026-09-01T00:00:0${id}.000Z`,
-  });
+describe("currentDeployStep", () => {
+  const steps = (...statuses: Array<[string, DeployStep["status"]]>): DeployStep[] =>
+    statuses.map(([name, status]) => ({
+      step: name,
+      status,
+      message: null,
+      started_at: "2026-09-01T00:00:00.000Z",
+      ended_at: null,
+    }));
 
-  it("keeps the latest status per step in the CLI's order", () => {
-    const steps = deploySteps([
-      event(1, "resolve", "running"),
-      event(2, "resolve", "succeeded"),
-      event(3, "upload", "running"),
-      event(4, "web", "succeeded"),
-      event(5, "custom", "succeeded"),
-    ]);
-    expect(steps.map((entry) => [entry.step, entry.status])).toEqual([
-      ["resolve", "succeeded"],
-      ["web", "succeeded"],
-      ["upload", "running"],
-      ["custom", "succeeded"],
-    ]);
-    expect(currentDeployStep(steps)?.step).toBe("upload");
-  });
-
-  it("lets an info event carry a message without changing the status", () => {
-    const steps = deploySteps([event(1, "sign", "running"), event(2, "sign", "info", "key a1b2")]);
-    expect(steps[0]).toMatchObject({ status: "running", message: "key a1b2" });
-  });
-
-  it("points at the failing step", () => {
-    const steps = deploySteps([event(1, "bundle", "failed"), event(2, "upload", "skipped")]);
-    expect(currentDeployStep(steps)?.step).toBe("bundle");
+  it("names the failing step, else the one running, else the last", () => {
+    expect(currentDeployStep(steps(["bundle", "failed"], ["upload", "skipped"]))?.step).toBe(
+      "bundle",
+    );
+    expect(currentDeployStep(steps(["web", "running"], ["custom", "succeeded"]))?.step).toBe("web");
+    expect(currentDeployStep(steps(["web", "succeeded"], ["upload", "succeeded"]))?.step).toBe(
+      "upload",
+    );
     expect(currentDeployStep([])).toBeNull();
   });
 });

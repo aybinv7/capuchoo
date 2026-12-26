@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { deploySteps } from "@capuchoo/core";
 import { ArrowUpRight, CircleAlert } from "@lucide/vue";
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
@@ -9,12 +10,13 @@ import { RouteName } from "@/shared/router/route-names";
 import type { BuildDetail } from "@/shared/types/build";
 import type { ReleaseCatalog } from "@/shared/types/release";
 import { deployTitle } from "@/shared/lib/run-meta";
-import BuildEventTimeline from "./BuildEventTimeline.vue";
 import BuildMeta from "./BuildMeta.vue";
+import DeployStepTimeline from "./DeployStepTimeline.vue";
 
 const props = defineProps<{ build: BuildDetail; catalog: ReleaseCatalog }>();
 
 const title = computed(() => deployTitle(props.build));
+const steps = computed(() => deploySteps(props.build.events, props.build.status));
 </script>
 
 <template>
@@ -48,15 +50,15 @@ const title = computed(() => deployTitle(props.build));
   <section class="bg-card rounded-lg border">
     <header class="flex items-center justify-between border-b px-4 py-2.5">
       <span class="text-muted-foreground text-xs font-medium uppercase">Steps</span>
-      <span class="text-muted-foreground text-xs">{{ props.build.events.length }} events</span>
+      <span class="text-muted-foreground text-xs"
+        >{{ steps.length }} {{ steps.length === 1 ? "step" : "steps" }}</span
+      >
     </header>
     <div class="p-4">
-      <p v-if="props.build.events.length === 0" class="text-muted-foreground text-sm">
-        No step reported yet.
-      </p>
-      <BuildEventTimeline
+      <p v-if="steps.length === 0" class="text-muted-foreground text-sm">No step reported yet.</p>
+      <DeployStepTimeline
         v-else
-        :events="props.build.events"
+        :steps="steps"
         :started-at="props.build.started_at ?? props.build.created_at"
       />
     </div>

@@ -13,6 +13,10 @@ export const buildsApi = {
   detail: (credentials: Credentials, buildId: string) =>
     request<ServerBuildDetail>(credentials, "GET", `/api/builds/${buildId}`),
 
+  /** Has the server read the run back from its CI provider, then answers with it. */
+  sync: (credentials: Credentials, buildId: string) =>
+    request<ServerBuildDetail>(credentials, "POST", `/api/builds/${buildId}/sync`, {}),
+
   cancel: (credentials: Credentials, buildId: string) =>
     request<{ build: ServerBuild | null }>(
       credentials,

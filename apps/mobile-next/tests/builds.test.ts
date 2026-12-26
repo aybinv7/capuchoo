@@ -85,6 +85,11 @@ describe("builds repository", () => {
   test("a stored detail that does not parse reads as none", () => {
     expect(parseBuildDetail(null)).toBeNull();
     expect(parseBuildDetail("{")).toBeNull();
-    expect(parseBuildDetail('{"jobs":3}')).toEqual({ jobs: [], events: [], children: [] });
+    expect(parseBuildDetail('{"jobs":3}')).toEqual({
+      jobs: [],
+      events: [],
+      children: [],
+      plan: null,
+    });
   });
 });

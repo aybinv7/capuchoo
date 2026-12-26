@@ -121,6 +121,17 @@ describe("matchPlanJob", () => {
     expect(matchPlanJob(plan, { name: "unrelated" })).toBeNull();
     expect(matchPlanJob(null, { name: "publish-ota" })).toBeNull();
   });
+
+  it("matches the jobs of a reusable workflow to the job that calls it", () => {
+    const plan: PipelinePlan = {
+      ...github,
+      jobs: [job("ci", [], { name: "CI" }), job("check")],
+    };
+    expect(matchPlanJob(plan, { name: "CI / Check" })).toBe("ci");
+    expect(matchPlanJob(plan, { name: "ci / Test 1/3" })).toBe("ci");
+    expect(matchPlanJob(plan, { name: "check" })).toBe("check");
+    expect(matchPlanJob(plan, { name: "CI Check" })).toBeNull();
+  });
 });
 
 describe("parsePipelinePlan", () => {

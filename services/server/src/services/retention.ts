@@ -1,6 +1,6 @@
 import { pruneNotifications } from "../repositories/notifications";
 import type { Deps } from "../http/context";
-import { expireStaleBuilds, expireStalePipelines } from "../repositories/builds";
+import { expireStalePipelines } from "../repositories/builds";
 import { purgeDeviceEvents } from "../repositories/device-events";
 import { purgeExpiredSessions } from "../repositories/sessions";
 import { deleteRecorderHealthBefore } from "../repositories/recorder-health";
@@ -8,6 +8,7 @@ import { purgeIssues } from "../repositories/recording-issues";
 import { purgeOrphanAssets } from "../repositories/recording-assets";
 import { purgeSessions as purgeRecordingSessions } from "../repositories/recording-sessions";
 import { purgeSourceMaps } from "../repositories/source-maps";
+import { closeStaleDeploys } from "./deploy-expiry";
 
 const STALE_BUILD_MS = 2 * 60 * 60 * 1000;
 const STALE_PIPELINE_MS = 24 * 60 * 60 * 1000;
@@ -48,7 +49,7 @@ export async function runRetention(deps: Deps): Promise<{
   const [sessions, events, builds, pipelines, recordings, notifications] = await Promise.all([
     purgeExpiredSessions(deps.db, now),
     purgeDeviceEvents(deps.db, cutoff),
-    expireStaleBuilds(deps.db, new Date(now.getTime() - STALE_BUILD_MS), now),
+    closeStaleDeploys(deps, new Date(now.getTime() - STALE_BUILD_MS)),
     expireStalePipelines(deps.db, new Date(now.getTime() - STALE_PIPELINE_MS), now),
     purgeRecordings(deps, recordingCutoff),
     pruneNotifications(deps.db, notificationCutoff),

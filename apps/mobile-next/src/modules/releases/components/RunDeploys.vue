@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col gap-2">
     <article
-      v-for="child in props.children"
+      v-for="child in props.deploys"
       :key="child.id"
       class="overflow-hidden rounded-xl bg-surface-container"
     >
@@ -35,7 +35,7 @@
         >
           {{ child.error }}
         </p>
-        <RunSteps v-if="child.events.length > 0" :events="child.events" />
+        <RunSteps v-if="child.steps.length > 0" :steps="child.steps" />
         <p v-else class="type-body-small m-0 text-on-surface-variant">{{ t("runs.noSteps") }}</p>
       </div>
     </article>
@@ -44,31 +44,22 @@
 
 <script setup lang="ts">
 import { vRipple } from "@cavulsqa/m3e-vue";
-import type { ServerBuildChild } from "@/shared/api/builds.types";
+import type { RunDeploy } from "@/domains/builds/runParts";
+import { useOpenRows } from "../composables/useOpenRows";
 import RunStatusBadge from "./RunStatusBadge.vue";
 import RunSteps from "./RunSteps.vue";
 
 /**
  * The deploys a pipeline ran - an OTA bundle to staging, an APK to production - each opening to
- * the steps it reported. One that failed starts open.
+ * its steps. One that failed or is under way starts open, since that is the one to read.
  */
-const props = defineProps<{ children: readonly ServerBuildChild[] }>();
+const props = defineProps<{ deploys: readonly RunDeploy[] }>();
 const { t } = useI18n();
-const open = ref(new Set<string>());
-
-watch(
-  () => props.children.filter((child) => child.status === "failed").map((child) => child.id),
-  (failed) => {
-    if (failed.length > 0) open.value = new Set([...open.value, ...failed]);
-  },
-  { immediate: true },
+const { open, toggle } = useOpenRows(() =>
+  props.deploys
+    .filter((child) => child.status === "failed" || child.status === "running")
+    .map((child) => child.id),
 );
-
-function toggle(id: string): void {
-  const next = new Set(open.value);
-  if (!next.delete(id)) next.add(id);
-  open.value = next;
-}
 </script>
 
 <style scoped>

@@ -1,13 +1,17 @@
 <script setup lang="ts">
+import { deploySteps } from "@capuchoo/core";
 import { ArrowUpRight } from "@lucide/vue";
+import { computed } from "vue";
 import { RouterLink } from "vue-router";
 import BuildStatusBadge from "@/shared/components/BuildStatusBadge.vue";
 import { RouteName } from "@/shared/router/route-names";
 import type { BuildChild } from "@/shared/types/build";
-import BuildEventTimeline from "../BuildEventTimeline.vue";
+import DeployStepTimeline from "../DeployStepTimeline.vue";
 import DeployStepTrack from "../pipeline/DeployStepTrack.vue";
 
 const props = defineProps<{ deploy: BuildChild }>();
+
+const steps = computed(() => deploySteps(props.deploy.events, props.deploy.status));
 </script>
 
 <template>
@@ -31,9 +35,9 @@ const props = defineProps<{ deploy: BuildChild }>();
     <p v-if="props.deploy.error" class="text-destructive font-mono text-xs whitespace-pre-wrap">
       {{ props.deploy.error }}
     </p>
-    <BuildEventTimeline
-      v-if="props.deploy.events.length"
-      :events="props.deploy.events"
+    <DeployStepTimeline
+      v-if="steps.length"
+      :steps="steps"
       :started-at="props.deploy.started_at ?? props.deploy.created_at"
     />
     <p v-else class="text-muted-foreground text-sm">The CLI has not reported a deploy step yet.</p>

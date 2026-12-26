@@ -1,14 +1,15 @@
 <script setup lang="ts">
+import type { DeployStep } from "@capuchoo/core";
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/shared/lib/format";
-import type { BuildEvent } from "@/shared/types/build";
 
-const props = defineProps<{ events: readonly BuildEvent[]; startedAt: string | null }>();
+const props = defineProps<{ steps: readonly DeployStep[]; startedAt: string | null }>();
 
-const TONE: Record<BuildEvent["status"], string> = {
+const TONE: Record<DeployStep["status"], string> = {
   running: "bg-info",
   succeeded: "bg-success",
   failed: "bg-destructive",
+  cancelled: "bg-muted-foreground",
   skipped: "bg-warning",
   info: "bg-muted-foreground/50",
 };
@@ -25,14 +26,14 @@ function offset(at: string): string {
 <template>
   <ol class="relative">
     <li
-      v-for="event in props.events"
-      :key="event.id"
+      v-for="entry in props.steps"
+      :key="entry.step"
       class="grid grid-cols-[4.5rem_1rem_1fr] gap-x-3 pb-3 last:pb-0"
     >
       <span
         class="text-muted-foreground pt-0.5 text-right font-mono text-[11px] tabular"
-        :title="formatDateTime(event.created_at)"
-        >{{ offset(event.created_at) }}</span
+        :title="formatDateTime(entry.started_at)"
+        >{{ offset(entry.started_at) }}</span
       >
       <span class="relative flex justify-center">
         <span class="bg-border absolute top-4 -bottom-3 w-px" />
@@ -40,22 +41,22 @@ function offset(at: string): string {
           :class="
             cn(
               'relative mt-1.5 size-2 rounded-full',
-              TONE[event.status],
-              event.status === 'running' && 'animate-pulse',
+              TONE[entry.status],
+              entry.status === 'running' && 'animate-pulse',
             )
           "
         />
       </span>
       <div class="min-w-0 text-sm">
         <div class="flex items-center gap-2">
-          <span class="font-mono font-medium">{{ event.step }}</span>
-          <span class="text-muted-foreground text-xs">{{ event.status }}</span>
+          <span class="font-mono font-medium">{{ entry.step }}</span>
+          <span class="text-muted-foreground text-xs">{{ entry.status }}</span>
         </div>
         <p
-          v-if="event.message"
+          v-if="entry.message"
           class="text-muted-foreground font-mono text-xs break-words whitespace-pre-wrap"
         >
-          {{ event.message }}
+          {{ entry.message }}
         </p>
       </div>
     </li>

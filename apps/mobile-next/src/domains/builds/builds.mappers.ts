@@ -1,3 +1,4 @@
+import { parsePipelinePlan, type PipelinePlan } from "@capuchoo/core";
 import type {
   ServerBuild,
   ServerBuildChild,
@@ -7,11 +8,12 @@ import type {
 } from "@/shared/api/builds.types";
 import type { BuildTable } from "@/shared/database/schema";
 
-/** What a build's page shows beyond its row: its CI jobs, its own steps and the deploys under it. */
+/** What a build's page shows beyond its row: its CI jobs, own events, deploys and planned jobs. */
 export interface BuildDetailDocument {
   jobs: ServerBuildJob[];
   events: ServerBuildEvent[];
   children: ServerBuildChild[];
+  plan: PipelinePlan | null;
 }
 
 function channelsOf(row: ServerBuild): string[] {
@@ -55,6 +57,7 @@ export function toBuildDetail(accountId: string, row: ServerBuildDetail): BuildT
     jobs: row.jobs ?? [],
     events: row.events ?? [],
     children: row.children ?? [],
+    plan: row.plan ?? null,
   };
   return toBuild(
     accountId,
@@ -72,6 +75,7 @@ export function parseBuildDetail(json: string | null): BuildDetailDocument | nul
       jobs: Array.isArray(value.jobs) ? value.jobs : [],
       events: Array.isArray(value.events) ? value.events : [],
       children: Array.isArray(value.children) ? value.children : [],
+      plan: parsePipelinePlan(value.plan),
     };
   } catch {
     return null;

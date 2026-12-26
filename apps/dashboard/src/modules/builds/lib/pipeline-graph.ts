@@ -1,10 +1,15 @@
 import {
+  isTerminalBuildStatus,
+  latestAttempts,
   matchPlanJob,
   planColumns,
   planEdges,
+  settleDeploy,
+  settleJob,
   type JobStatus,
   type PipelinePlan,
   type PipelinePlanJob,
+  type RunState,
 } from "@capuchoo/core";
 import type { BuildChild, BuildJob } from "@/shared/types/build";
 
@@ -47,8 +52,11 @@ export interface PipelineInput {
   plan: PipelinePlan | null;
   jobs: readonly BuildJob[];
   children: readonly BuildChild[];
-  /** A finished run draws planned jobs that never started as skipped rather than pending. */
-  finished: boolean;
+  /**
+   * How the run stands. Once it is over, planned jobs that never started are skipped rather than
+   * pending, and what never reported its end is settled by the rules of `settleJob`.
+   */
+  run: RunState;
 }
 
 /**
@@ -72,23 +80,6 @@ export function synthesizePlan(jobs: readonly BuildJob[]): PipelinePlan {
     });
   }
   return { provider: "gitlab", source: null, stages, jobs: [...planned.values()] };
-}
-
-/** One row per job: the highest attempt wins, then the most recently updated. */
-export function latestAttempts(jobs: readonly BuildJob[]): BuildJob[] {
-  const latest = new Map<string, BuildJob>();
-  for (const job of jobs) {
-    const id = `${job.plan_key ?? ""}\u0000${job.name}`;
-    const current = latest.get(id);
-    if (
-      !current ||
-      job.attempt > current.attempt ||
-      (job.attempt === current.attempt && job.updated_at > current.updated_at)
-    ) {
-      latest.set(id, job);
-    }
-  }
-  return [...latest.values()];
 }
 
 function edgeState(target: JobStatus): EdgeState {
@@ -135,7 +126,8 @@ export function buildPipelineModel(
   input: PipelineInput,
   previous?: ReadonlyMap<string, PipelineNodeModel>,
 ): PipelineModel {
-  const jobs = latestAttempts(input.jobs);
+  const finished = isTerminalBuildStatus(input.run.status);
+  const jobs = latestAttempts(input.jobs).map((job) => settleJob(job, input.run));
   const plan = input.plan && input.plan.jobs.length > 0 ? input.plan : synthesizePlan(jobs);
   const columns = planColumns(plan);
 
@@ -154,9 +146,9 @@ export function buildPipelineModel(
 
   const deploys = new Map<string, BuildChild>();
   const unattached: BuildChild[] = [];
-  for (const child of [...input.children].sort((a, b) =>
-    a.created_at.localeCompare(b.created_at),
-  )) {
+  for (const child of input.children
+    .map((deploy) => settleDeploy(deploy, input.run))
+    .sort((a, b) => a.created_at.localeCompare(b.created_at))) {
     const key = child.job_key
       ? matchPlanJob(plan, { name: child.job_key, key: child.job_key })
       : null;
@@ -182,7 +174,7 @@ export function buildPipelineModel(
         ...base,
         id: `plan:${planned.key}`,
         name: planned.name,
-        status: input.finished ? "skipped" : "pending",
+        status: finished ? "skipped" : "pending",
         job: null,
         deploy: deploys.get(planned.key) ?? null,
       });
