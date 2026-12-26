@@ -267,8 +267,10 @@ one), native and OTA sections, each build naming the channels serving it now. Ch
 environment, prod first; each has its own page with health, adoption, what it serves, pause or
 resume, roll back to the previous build, and history on an `M3Timeline`. The phone checks role, the
 app's prod role and the one-flavour-per-channel rule before it asks the server, so a refusal is
-explained rather than returned. One app sync (artefacts + stats) runs when the app in context
-changes and on return after thirty seconds; channel history loads when its page opens.
+explained rather than returned. It does not know yet that an app may build once for every channel,
+so it still refuses those moves: promote from the dashboard, the CLI or MCP. One app sync
+(artefacts + stats) runs when the app in context changes and on return after thirty seconds; channel
+history loads when its page opens.
 
 While the app is on screen it also follows the app in context live (`useLiveFeedHandler`): a long
 poll that the server answers the moment a CI run or deploy starts, moves or ends, a channel changes,

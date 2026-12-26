@@ -12,6 +12,8 @@ host (a static-site `/api` rewrite), list the dashboard origin in `ALLOWED_ORIGI
 - An **artefact** (OTA bundle or native build) belongs to an app and a flavour. It is uploaded once.
 - A **channel** is a pointer: `current_bundle_id` and `current_native_id`. Delivering means moving a
   pointer. Every pointer write goes through `canPoint` in `@capuchoo/core`.
+- A channel serves artefacts of its own flavour, unless the app builds once for every channel (see
+  below).
 - A channel's `environment` is fixed once it has pointed at anything.
 - `kind: "release"` channels (`dev`, `staging`, `prod`) take uploads. `kind: "client"` channels
   (`prod-acme`) have a `base_channel_id` and only point at artefacts their base has served.
@@ -19,6 +21,48 @@ host (a static-site `/api` rewrite), list the dashboard origin in `ALLOWED_ORIGI
   channel allows it), then the channel the build reports. One APK serves every client.
 - `paused` stops a channel serving anything. `allow_downgrade` is set by a rollback, so devices
   accept a lower version.
+
+### One build for every channel
+
+By default `canPoint` refuses another flavour's artefact (`flavour-mismatch`): the staging build may
+talk to another server, carry other keys or have another application id. An app whose flavours are
+the same program can turn that off with `PUT /api/apps/:id` `{ shared_builds: true }` (admin,
+audited), and what was tested on `dev` is then promoted to `staging` and `prod` by moving a pointer.
+An app with an identifier bound to one flavour is refused (`separate_apps`), and while the setting
+is on no such identifier can be added (`shared_builds`).
+
+**Numbering.** Native builds are normally counted per flavour, so dev and prod can each have a build
+40, two different files. Turning the setting on stores `apps.shared_builds_from`: one more than the
+highest build number the app has in any flavour. From there every native build takes one number for
+all flavours (`native_builds.shared_code`, unique per app and platform).
+
+- The migration (`0015_shared_builds`) renumbers nothing and changes no app: existing builds keep
+  their number and stay on their own channel (`before-shared-numbers`), so an old clash cannot get
+  in the way.
+- An upload below the first shared number is refused with `below_shared_numbers`, and one that takes
+  a used number with `version_exists`. Both name the next free number. Two uploads that race for a
+  number are settled by the app's row lock and the unique index: one gets it.
+- Turning the setting off keeps the numbers taken. Turning it on again starts above everything.
+
+**What still has to hold** when a channel takes another flavour's artefact:
+
+- A native build is signed with the certificate of the one the channel serves
+  (`signed-differently`), since Android refuses to install it over that one otherwise. Uploads are
+  held to production's certificate on every channel.
+- A bundle's minimum native build is one of the shared numbers, or none (`before-shared-numbers`),
+  and the channel's own native build satisfies it as always (`native-gate`). A bundle and the native
+  build it needs can move together in one call.
+- A rollback goes to something this channel has served (`never-served-here`).
+- Whoever moves it, or edits it once a channel serves it, has the delivery role of that channel.
+
+A promoted build keeps describing itself as what it was built as, `isProd: false` included. A
+channel with `allow_dev` off therefore still serves the phones that run a build it was promoted to
+it.
+
+**Not settled yet: the channel a phone follows.** The channel's name is compiled into the app, so a
+phone on `prod` that installs a build promoted from `dev` starts asking for `dev`, for its remote
+settings and recording rules too. Until the server resolves that, leave the setting off for an app
+with phones in production.
 
 ## Roles
 
@@ -90,7 +134,8 @@ starting runs, the setup pull request - is in [CI-PROVIDERS.md](./CI-PROVIDERS.m
 Uploads (`/api/admin/upload`, `/api/admin/native-upload`) are authorized before the body is read and
 streamed to storage while hashed. They accept `signature`, `build_id`, `flavour` (required) and, for
 native, `signing_cert_sha256`; the server refuses a native build whose certificate differs from the
-app's previous release unless `allow_cert_change=true` is sent by an admin.
+app's previous release unless `allow_cert_change=true` is sent by an admin. The previous release is
+the flavour's own, or any channel's when the app builds once for every channel.
 
 ## Session recording
 

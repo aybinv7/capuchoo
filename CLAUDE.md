@@ -69,10 +69,16 @@ believed.
   No other platform infers this - Expo keys updates to a project id, CodePush compiles a
   per-deployment key in. The invariant that replaces it is _every artefact on a channel came from
   one flavour_, enforced at upload where the flavour is known for certain.
+- **An app may say its flavours are the same program** (`apps.shared_builds_from`, off by default).
+  Only then does a channel take another flavour's artefact, and only by `checkPromotion`
+  (`packages/core/src/shared-builds.ts`): numbered in the app's shared count, signed like what the
+  channel serves, rolled back to only if the channel served it. Build numbers from before the
+  setting prove nothing across flavours - build 40 of dev and build 40 of prod are two files - so
+  nothing is renumbered and nothing older moves.
 - **A channel pointer moves only through `canPoint` (`packages/core/src/channel-pointer.ts`).** The
   server's `services/delivery.ts` is the single writer; uploads, the dashboard and
-  `capuchoo channel point` all call it. Artefacts belong to an app and a flavour; channels only
-  point at them.
+  `capuchoo channel point` and `promote` all call it. Artefacts belong to an app and a flavour;
+  channels only point at them.
 - **The update decision lives in `packages/core/src/update-decision.ts`, and nowhere else.**
   `decideUpdate` is pure and total over a closed set of outcomes; `renderUpdateResponse` is the only
   place a wire response is shaped. The backend gathers facts and calls them - it must never branch

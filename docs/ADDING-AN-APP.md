@@ -110,6 +110,13 @@ the package), and a signing key per id if devices update across flavours. Change
 editing the file and re-running `init`; a deploy refuses an id nobody registered and prints
 `capuchoo app identifiers add <id> --flavour <env>`.
 
+**One build for all three.** When the flavour files differ only in the environment's name and the
+channel - same id, same API, same keys - there is no reason to build three times. An admin turns on
+Settings, General, "One build for every channel", and `capuchoo channel promote dev` moves a tested
+build on. It is off by default because the opposite is common and silent: a staging build that talks
+to the staging server looks like any other file. See
+[SERVER.md](./SERVER.md#one-build-for-every-channel) for what it changes in the build numbers.
+
 ## 4b. Android build prerequisites
 
 Two things Gradle needs that no tool here can write for you:
