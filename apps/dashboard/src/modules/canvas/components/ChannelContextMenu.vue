@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { CirclePause, CirclePlay, ExternalLink, History, Play, Rocket } from "@lucide/vue";
+import {
+  ChevronsUp,
+  CirclePause,
+  CirclePlay,
+  ExternalLink,
+  History,
+  Play,
+  Rocket,
+} from "@lucide/vue";
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 import {
@@ -11,6 +19,7 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { useAppPermissions } from "@/shared/composables/useAppPermissions";
+import { useChannelPromotions } from "@/shared/delivery/composables/useChannelPromotions";
 import { RouteName } from "@/shared/router/route-names";
 import type { Channel } from "@/shared/types/release";
 import { useCanvasContext } from "../composables/useCanvasContext";
@@ -18,10 +27,11 @@ import { useCanvasContext } from "../composables/useCanvasContext";
 const props = defineProps<{ channel: Channel }>();
 
 const router = useRouter();
-const { dialogs, pipeline } = useCanvasContext();
+const { catalog, dialogs, pipeline } = useCanvasContext();
 const permissions = useAppPermissions();
 const gate = computed(() => permissions.deliver(props.channel.environment));
 const isClient = computed(() => props.channel.kind === "client");
+const promotions = useChannelPromotions(() => props.channel, catalog);
 
 function publish() {
   pipeline.run(
@@ -48,6 +58,16 @@ function publish() {
       <ContextMenuItem :disabled="!gate.ok" @select="dialogs.deliver(props.channel)">
         <Rocket class="size-4" />
         Deliver…
+      </ContextMenuItem>
+      <ContextMenuItem
+        v-for="{ target, gate: promoteGate } in promotions"
+        :key="target.id"
+        :disabled="!promoteGate.ok"
+        :title="promoteGate.ok ? undefined : promoteGate.reason"
+        @select="dialogs.promote(props.channel, target)"
+      >
+        <ChevronsUp class="size-4" />
+        <span class="truncate">Promote to {{ target.name }}…</span>
       </ContextMenuItem>
       <ContextMenuItem :disabled="!gate.ok" @select="dialogs.rollback(props.channel)">
         <History class="size-4" />

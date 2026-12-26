@@ -1,5 +1,14 @@
 <script setup lang="ts">
-import { CirclePause, CirclePlay, Ellipsis, History, Rocket, Settings2, Trash2 } from "@lucide/vue";
+import {
+  ChevronsUp,
+  CirclePause,
+  CirclePlay,
+  Ellipsis,
+  History,
+  Rocket,
+  Settings2,
+  Trash2,
+} from "@lucide/vue";
 import { computed } from "vue";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,11 +20,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAppPermissions } from "@/shared/composables/useAppPermissions";
+import { useChannelPromotions } from "@/shared/delivery/composables/useChannelPromotions";
 import type { DeliveryDialogController } from "@/shared/delivery/composables/useDeliveryDialogs";
-import type { Channel } from "@/shared/types/release";
+import type { Channel, ReleaseCatalog } from "@/shared/types/release";
 
 const props = defineProps<{
   channel: Channel;
+  catalog: ReleaseCatalog;
   dialogs: DeliveryDialogController;
   /** Offer the settings sheet, on a page that hosts it. */
   withSettings?: boolean;
@@ -26,6 +37,10 @@ const emit = defineEmits<{ delete: [channel: Channel]; settings: [] }>();
 const permissions = useAppPermissions();
 const deliverGate = computed(() => permissions.deliver(props.channel.environment));
 const manageGate = computed(() => permissions.manageChannels.value);
+const promotions = useChannelPromotions(
+  () => props.channel,
+  () => props.catalog,
+);
 </script>
 
 <template>
@@ -49,6 +64,16 @@ const manageGate = computed(() => permissions.manageChannels.value);
       <DropdownMenuItem :disabled="!deliverGate.ok" @select="props.dialogs.deliver(props.channel)">
         <Rocket class="size-4" />
         Deliver
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        v-for="{ target, gate } in promotions"
+        :key="target.id"
+        :disabled="!gate.ok"
+        :title="gate.ok ? undefined : gate.reason"
+        @select="props.dialogs.promote(props.channel, target)"
+      >
+        <ChevronsUp class="size-4" />
+        <span class="truncate">Promote to {{ target.name }}</span>
       </DropdownMenuItem>
       <DropdownMenuItem :disabled="!deliverGate.ok" @select="props.dialogs.rollback(props.channel)">
         <History class="size-4" />

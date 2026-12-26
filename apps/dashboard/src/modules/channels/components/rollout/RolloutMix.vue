@@ -76,7 +76,7 @@ const devicesWord = (count: number) => (count === 1 ? "device" : "devices");
           <span class="text-muted-foreground">
             of {{ formatCount(props.devices, true) }} {{ devicesWord(props.devices) }} on</span
           >
-          <span class="font-mono"> {{ props.version }}</span>
+          <span class="ms-1 font-mono">{{ props.version }}</span>
         </p>
         <p v-if="behind > 0" class="text-warning text-xs tabular">
           {{ formatCount(behind, true) }} still behind

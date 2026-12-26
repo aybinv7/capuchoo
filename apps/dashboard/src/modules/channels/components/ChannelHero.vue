@@ -1,14 +1,23 @@
 <script setup lang="ts">
 import type { Environment } from "@capuchoo/core";
-import { CirclePause, CirclePlay, History, RadioTower, Rocket, Settings2 } from "@lucide/vue";
+import {
+  ChevronsUp,
+  CirclePause,
+  CirclePlay,
+  History,
+  RadioTower,
+  Rocket,
+  Settings2,
+} from "@lucide/vue";
 import { computed } from "vue";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import EnvBadge from "@/shared/components/EnvBadge.vue";
 import GateButton from "@/shared/components/GateButton.vue";
 import { useAppPermissions } from "@/shared/composables/useAppPermissions";
+import { useChannelPromotions } from "@/shared/delivery/composables/useChannelPromotions";
 import type { DeliveryDialogController } from "@/shared/delivery/composables/useDeliveryDialogs";
-import type { Channel } from "@/shared/types/release";
+import type { Channel, ReleaseCatalog } from "@/shared/types/release";
 import ChannelActionsMenu from "./ChannelActionsMenu.vue";
 import ChannelMetaLine from "./ChannelMetaLine.vue";
 import ChannelStatePills from "./ChannelStatePills.vue";
@@ -16,6 +25,7 @@ import ChannelStatePills from "./ChannelStatePills.vue";
 const props = defineProps<{
   channel: Channel;
   base: Channel | null;
+  catalog: ReleaseCatalog;
   dialogs: DeliveryDialogController;
   version: string | null;
   since: { at: string | null; by: string | null } | null;
@@ -33,6 +43,10 @@ const TILE: Record<Environment, string> = {
 
 const permissions = useAppPermissions();
 const deliverGate = computed(() => permissions.deliver(props.channel.environment));
+const promotions = useChannelPromotions(
+  () => props.channel,
+  () => props.catalog,
+);
 </script>
 
 <template>
@@ -79,6 +93,17 @@ const deliverGate = computed(() => permissions.deliver(props.channel.environment
           Deliver
         </GateButton>
         <GateButton
+          v-for="{ target, gate } in promotions"
+          :key="target.id"
+          variant="outline"
+          size="sm"
+          :gate="gate"
+          @click="props.dialogs.promote(props.channel, target)"
+        >
+          <ChevronsUp />
+          Promote to {{ target.name }}
+        </GateButton>
+        <GateButton
           variant="outline"
           size="sm"
           :gate="deliverGate"
@@ -108,6 +133,7 @@ const deliverGate = computed(() => permissions.deliver(props.channel.environment
         </Button>
         <ChannelActionsMenu
           :channel="props.channel"
+          :catalog="props.catalog"
           :dialogs="props.dialogs"
           trigger="outline"
           with-settings

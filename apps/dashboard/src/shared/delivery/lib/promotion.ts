@@ -42,6 +42,17 @@ export function promotedArtefacts(
 }
 
 /**
+ * The channels that what `source` serves may go on to, less those already serving the same. Empty
+ * unless the app builds once for every channel.
+ */
+export function channelTargets(source: Channel, catalog: ReleaseCatalog): Channel[] {
+  if (catalog.shared_builds_from === null || source.kind !== "release") return [];
+  return promotionTargets(source.environment, catalog.channels).filter(
+    (target) => promotedArtefacts(source, target, catalog).length > 0,
+  );
+}
+
+/**
  * The verdict for each artefact when they move together. The native build counts first, as on the
  * server, so a bundle that needs it is judged against the build it will run on.
  */

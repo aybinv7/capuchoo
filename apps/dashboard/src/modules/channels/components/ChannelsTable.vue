@@ -147,6 +147,7 @@ function open(row: ChannelTableRow) {
         >
         <ChannelActionsMenu
           :channel="row.channel"
+          :catalog="props.catalog"
           :dialogs="props.dialogs"
           @delete="emit('delete', $event)"
         />

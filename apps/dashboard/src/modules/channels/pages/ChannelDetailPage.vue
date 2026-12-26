@@ -131,6 +131,7 @@ function deliver(kind?: "ota" | "native") {
       <ChannelHero
         :channel="channel"
         :base="base"
+        :catalog="catalog"
         :dialogs="dialogs"
         :version="bundle?.version_name ?? null"
         :since="since"

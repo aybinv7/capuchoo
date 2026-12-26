@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { bundle, catalog, channel, native } from "../../testing/fixtures";
-import { previewPromotion, promotedArtefacts, promotionRoute } from "./promotion";
+import { channelTargets, previewPromotion, promotedArtefacts, promotionRoute } from "./promotion";
 
 const tested = bundle({ id: "b-d", version_name: "1.4.0", flavour: "dev", min_native_version: 41 });
 const build = native({ id: "n-d", version_code: 41, flavour: "dev", shared_code: true });
@@ -55,6 +55,30 @@ describe("promotedArtefacts", () => {
     expect(promotedArtefacts(dev, prod, releases).map((entry) => entry.id)).toEqual(["n-d", "b-d"]);
     const upToDate = { ...prod, current_native_id: "n-d" };
     expect(promotedArtefacts(dev, upToDate, releases).map((entry) => entry.id)).toEqual(["b-d"]);
+  });
+});
+
+describe("channelTargets", () => {
+  const names = (source: typeof dev, over: Partial<typeof releases> = {}) =>
+    channelTargets(source, { ...releases, ...over }).map((target) => target.name);
+
+  it("offers the next release channel", () => {
+    expect(names(dev)).toEqual(["staging"]);
+  });
+
+  it("offers nothing once the next channel serves the same", () => {
+    const same = { ...staging, current_bundle_id: "b-d", current_native_id: "n-d" };
+    expect(names(dev, { channels: [dev, same, prod] })).toEqual([]);
+  });
+
+  it("offers nothing from an empty channel, a client channel or prod", () => {
+    expect(names(staging)).toEqual([]);
+    expect(names(client)).toEqual([]);
+    expect(names(prod)).toEqual([]);
+  });
+
+  it("offers nothing to an app that builds per channel", () => {
+    expect(names(dev, { shared_builds_from: null })).toEqual([]);
   });
 });
 
