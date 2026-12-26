@@ -60,7 +60,11 @@ const artefact = computed(() => {
           >→ {{ build.channel_name }}</span
         >
       </div>
-      <BuildStepStrip v-if="active && !isRun" :events="detail.data.value?.events ?? []" />
+      <BuildStepStrip
+        v-if="active && !isRun"
+        :events="detail.data.value?.events ?? []"
+        :status="build.status"
+      />
       <p
         v-else-if="build.error"
         class="text-destructive line-clamp-2 text-[11px]"

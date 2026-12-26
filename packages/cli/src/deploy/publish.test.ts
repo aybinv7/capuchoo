@@ -4,6 +4,7 @@ import type { AppArtefacts } from "../services/wire.js";
 import { UploadTimeoutError } from "../utils/http.js";
 import { publishRelease, UnconfirmedUploadError } from "./publish.js";
 import { confirmAfterTimeout, findPublished } from "./upload-recovery.js";
+import { InterruptedError } from "./interruption.js";
 import type { UploadInput } from "./upload.js";
 
 const EMPTY: AppArtefacts = { bundles: [], native_builds: [] };
@@ -182,6 +183,33 @@ describe("publishRelease", () => {
         noSleep,
       ),
     ).rejects.toThrow("413");
+    expect(artefacts).not.toHaveBeenCalled();
+  });
+
+  it("sends nothing once the deploy was interrupted", async () => {
+    const uploadBundle = vi.fn(async () => ({ status: 201, body: { id: "b-new" } }));
+    await expect(
+      publishRelease({
+        ...input({ uploadBundle }),
+        signal: AbortSignal.abort(new InterruptedError()),
+      }),
+    ).rejects.toBeInstanceOf(InterruptedError);
+    expect(uploadBundle).not.toHaveBeenCalled();
+  });
+
+  it("does not claim either way when it was interrupted while sending", async () => {
+    const artefacts = vi.fn(async () => EMPTY);
+    const failure = await publishRelease(
+      input({
+        uploadBundle: async () => {
+          throw new InterruptedError();
+        },
+        artefacts,
+      }),
+      noSleep,
+    ).catch((error: unknown) => error as Error);
+    expect(failure).toBeInstanceOf(UnconfirmedUploadError);
+    expect(failure.message).toContain("Bundle 1.2.0 may or may not have arrived");
     expect(artefacts).not.toHaveBeenCalled();
   });
 

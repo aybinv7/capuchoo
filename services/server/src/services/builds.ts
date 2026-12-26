@@ -42,7 +42,7 @@ async function parentRun(
   appId: string,
   value: unknown,
   facts: { commit: string | null; ref: string | null; pipelineUrl: string | null },
-): Promise<{ build: Build; job: string } | null> {
+): Promise<{ build: Build; job: string; attempt: number | null } | null> {
   if (!value || typeof value !== "object") return null;
   const ci = value as Record<string, unknown>;
   const source = ci.provider === "github" || ci.provider === "gitlab" ? ci.provider : null;
@@ -66,7 +66,7 @@ async function parentRun(
     started_at: deps.now(),
   });
   if (changed) publishBuild(deps, build);
-  return { build, job };
+  return { build, job, attempt: attempt ?? build.run_attempt };
 }
 
 /** Opens a build record the CLI reports progress into. */
@@ -101,6 +101,7 @@ export async function openBuild(
 
   const build = await createBuild(deps.db, {
     parent_id: parent?.build.id ?? null,
+    run_attempt: parent?.attempt ?? null,
     job_key: parent?.job ?? null,
     app_id: access.app.id,
     channel_id: channel?.id ?? null,

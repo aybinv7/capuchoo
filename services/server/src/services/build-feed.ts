@@ -1,4 +1,4 @@
-import { parsePipelinePlan } from "@capuchoo/core";
+import { parsePipelinePlan, type PipelineStep } from "@capuchoo/core";
 import type { Build, BuildEvent, BuildJob } from "../db/schema";
 import type { Deps } from "../http/context";
 
@@ -12,7 +12,7 @@ export function serializeBuild(
 }
 
 export function serializeJob(job: BuildJob) {
-  return { ...job, steps: Array.isArray(job.steps) ? job.steps : [] };
+  return { ...job, steps: Array.isArray(job.steps) ? (job.steps as PipelineStep[]) : [] };
 }
 
 export function publishBuild(deps: Deps, build: Build, options: { withPlan?: boolean } = {}): void {

@@ -464,7 +464,7 @@ export class CloudClient {
         ...(input.flavour ? { flavour: input.flavour } : {}),
         ...provenanceFields(input),
       },
-      { ...this.options, fileField: "bundle", ...uploadTimeout(input) },
+      { ...this.options, fileField: "bundle", ...uploadLimits(input) },
     );
   }
 
@@ -503,7 +503,7 @@ export class CloudClient {
         ...(input.allowCertChange ? { allow_cert_change: "true" } : {}),
         ...provenanceFields(input),
       },
-      { ...this.options, fileField: "bundle", ...uploadTimeout(input) },
+      { ...this.options, fileField: "bundle", ...uploadLimits(input) },
     );
   }
 }
@@ -515,10 +515,15 @@ export interface ReleaseProvenance {
   buildId?: string | undefined;
   /** Upload timeout override, for tests. */
   timeoutMs?: number | undefined;
+  /** Stops the upload; the request then fails with the signal's reason. */
+  signal?: AbortSignal | undefined;
 }
 
-function uploadTimeout(input: ReleaseProvenance): { timeoutMs?: number } {
-  return input.timeoutMs === undefined ? {} : { timeoutMs: input.timeoutMs };
+function uploadLimits(input: ReleaseProvenance): { timeoutMs?: number; signal?: AbortSignal } {
+  return {
+    ...(input.timeoutMs === undefined ? {} : { timeoutMs: input.timeoutMs }),
+    ...(input.signal ? { signal: input.signal } : {}),
+  };
 }
 
 function provenanceFields(input: ReleaseProvenance): Record<string, string> {

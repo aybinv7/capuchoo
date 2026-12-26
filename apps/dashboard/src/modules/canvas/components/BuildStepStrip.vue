@@ -1,26 +1,25 @@
 <script setup lang="ts">
+import { deploySteps, type DeployStep } from "@capuchoo/core";
 import { computed } from "vue";
 import { cn } from "@/lib/utils";
-import type { BuildEvent } from "@/shared/types/build";
+import type { BuildEvent, BuildStatus } from "@/shared/types/build";
 
-const props = withDefaults(defineProps<{ events: readonly BuildEvent[]; limit?: number }>(), {
-  limit: 4,
-});
+const props = withDefaults(
+  defineProps<{ events: readonly BuildEvent[]; status: BuildStatus; limit?: number }>(),
+  { limit: 4 },
+);
 
-/** The latest status of each step, in the order steps first appeared. */
-const steps = computed(() => {
-  const latest = new Map<string, BuildEvent>();
-  for (const event of props.events) {
-    if (event.status === "info") continue;
-    latest.set(event.step, event);
-  }
-  return [...latest.values()].slice(-props.limit);
-});
+const steps = computed(() =>
+  deploySteps(props.events, props.status)
+    .filter((step) => step.status !== "info")
+    .slice(-props.limit),
+);
 
-const TONE: Record<BuildEvent["status"], string> = {
+const TONE: Record<DeployStep["status"], string> = {
   running: "bg-info animate-pulse",
   succeeded: "bg-success",
   failed: "bg-destructive",
+  cancelled: "bg-muted-foreground",
   skipped: "bg-muted-foreground/40",
   info: "bg-muted-foreground/40",
 };

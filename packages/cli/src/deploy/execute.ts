@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { ReleaseKey } from "../signing/release-key.js";
 import { BuildTracker } from "./build-tracker.js";
+import { onInterruption } from "./interruption.js";
 import { detectCiContext } from "./ci-context.js";
 import { loadArtefacts } from "./artefact-index.js";
 import { describePrebuiltProblems } from "./prebuilt-apk.js";
@@ -55,6 +56,9 @@ import {
 } from "./app-icon-sync.js";
 import { restoreVersionFiles, snapshotVersionFiles } from "./version-guard.js";
 import { runnable } from "../cli/invocation.js";
+
+/** A cancelled CI job is killed a few seconds after it is told to stop. */
+const INTERRUPTED_FLUSH_MS = 4_000;
 
 /**
  * Shared implementation for `deploy ota` and `deploy native`.
@@ -605,6 +609,16 @@ export async function executeDeploy(options: DeployCommandOptions): Promise<void
       ...detectCiContext(),
     });
   }
+  const publishedAs = () =>
+    publishedId ? { [kind === "ota" ? "bundle_id" : "native_id"]: publishedId } : {};
+  const interruption = onInterruption(() =>
+    tracker.finish(
+      uploaded
+        ? { status: "succeeded", ...publishedAs() }
+        : { status: "cancelled", error: "Interrupted" },
+      INTERRUPTED_FLUSH_MS,
+    ),
+  );
 
   try {
     const outcome = prebuilt
@@ -666,6 +680,7 @@ export async function executeDeploy(options: DeployCommandOptions): Promise<void
         minNative: flags["min-native"],
         allowCertChange: flags["allow-cert-change"] ?? false,
         buildId: await tracker.buildId(),
+        signal: interruption.signal,
       });
 
       uploaded = true;
@@ -705,10 +720,7 @@ export async function executeDeploy(options: DeployCommandOptions): Promise<void
         ? `Dry run complete - v${outcome.version} was built but not uploaded`
         : `v${outcome.version} published to "${channel.name}"`,
     );
-    await tracker.finish({
-      status: "succeeded",
-      ...(publishedId ? { [kind === "ota" ? "bundle_id" : "native_id"]: publishedId } : {}),
-    });
+    await tracker.finish({ status: "succeeded", ...publishedAs() });
 
     for (const warning of outcome.warnings) {
       process.stderr.write(`${chalk.yellow("!")} ${warning}\n`);
@@ -791,5 +803,7 @@ export async function executeDeploy(options: DeployCommandOptions): Promise<void
     }
 
     command.error(message);
+  } finally {
+    interruption.release();
   }
 }

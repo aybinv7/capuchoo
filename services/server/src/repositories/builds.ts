@@ -39,6 +39,8 @@ export const BUILD_LIST_COLUMNS = [
 
 export type BuildSummary = Omit<Build, "plan">;
 
+const OPEN_DEPLOY_BATCH = 200;
+
 export interface RunReport {
   app_id: string;
   source: Build["source"];
@@ -203,18 +205,31 @@ export function addBuildEvent(
     .executeTakeFirstOrThrow();
 }
 
-export async function setBuildStatus(
+interface BuildStatusPatch {
+  status: BuildStatus;
+  error?: string | null;
+  bundle_id?: string | null;
+  native_id?: string | null;
+  started_at?: Date;
+  finished_at?: Date;
+}
+
+/** Ends a build that is still open. Undefined when it reported its own end first, which stands. */
+export function closeOpenBuild(
   db: Db,
   id: string,
-  patch: {
-    status: BuildStatus;
-    error?: string | null;
-    bundle_id?: string | null;
-    native_id?: string | null;
-    started_at?: Date;
-    finished_at?: Date;
-  },
-): Promise<Build> {
+  patch: BuildStatusPatch,
+): Promise<Build | undefined> {
+  return db
+    .updateTable("builds")
+    .set({ ...patch, updated_at: new Date() })
+    .where("id", "=", id)
+    .where("status", "in", ["queued", "running"])
+    .returningAll()
+    .executeTakeFirst();
+}
+
+export async function setBuildStatus(db: Db, id: string, patch: BuildStatusPatch): Promise<Build> {
   return db
     .updateTable("builds")
     .set({ ...patch, updated_at: new Date() })
@@ -302,25 +317,65 @@ export function listBuildEvents(db: Db, buildId: string) {
     .execute();
 }
 
-/**
- * Deploys left running by a crashed CLI are closed after the timeout. Every deploy counts, not
- * only local ones: a deploy inside a CI job reports `source = github | gitlab` and used to stay
- * open forever when its runner died.
- */
-export async function expireStaleBuilds(db: Db, olderThan: Date, now: Date): Promise<number> {
-  const result = await db
-    .updateTable("builds")
-    .set({
-      status: "failed",
-      error: "No progress reported before the timeout",
-      finished_at: now,
-      updated_at: now,
-    })
+/** Deploys still open that were opened before `openedBefore`, oldest first. */
+export function listOpenDeploys(db: Db, openedBefore: Date): Promise<BuildSummary[]> {
+  return db
+    .selectFrom("builds")
+    .select(BUILD_LIST_COLUMNS)
     .where("status", "in", ["queued", "running"])
     .where("kind", "in", ["ota", "native"])
-    .where("created_at", "<", olderThan)
-    .executeTakeFirst();
-  return Number(result.numUpdatedRows);
+    .where("created_at", "<", openedBefore)
+    .orderBy("created_at")
+    .limit(OPEN_DEPLOY_BATCH)
+    .execute();
+}
+
+export type RunStateRow = Pick<Build, "id" | "status" | "finished_at" | "run_attempt">;
+
+export async function findRunStates(
+  db: Db,
+  ids: readonly string[],
+): Promise<Map<string, RunStateRow>> {
+  if (ids.length === 0) return new Map();
+  const rows = await db
+    .selectFrom("builds")
+    .select(["id", "status", "finished_at", "run_attempt"])
+    .where("id", "in", [...ids])
+    .execute();
+  return new Map(rows.map((row) => [row.id, row]));
+}
+
+/** The artefact a deploy published, as the upload that named the deploy recorded it. */
+export interface PublishedRelease {
+  bundle_id: string | null;
+  native_id: string | null;
+  created_at: Date;
+}
+
+export async function listPublishedReleases(
+  db: Db,
+  buildIds: readonly string[],
+): Promise<Map<string, PublishedRelease>> {
+  if (buildIds.length === 0) return new Map();
+  const ids = [...buildIds];
+  const [bundles, natives] = await Promise.all([
+    db
+      .selectFrom("bundles")
+      .select(["id", "build_id", "created_at"])
+      .where("build_id", "in", ids)
+      .execute(),
+    db
+      .selectFrom("native_builds")
+      .select(["id", "build_id", "created_at"])
+      .where("build_id", "in", ids)
+      .execute(),
+  ]);
+  const releases = new Map<string, PublishedRelease>();
+  for (const { id, build_id, created_at } of bundles)
+    if (build_id) releases.set(build_id, { bundle_id: id, native_id: null, created_at });
+  for (const { id, build_id, created_at } of natives)
+    if (build_id) releases.set(build_id, { bundle_id: null, native_id: id, created_at });
+  return releases;
 }
 
 /** Runs no provider has reported on for a day are closed, so a missed webhook cannot pin one open. */

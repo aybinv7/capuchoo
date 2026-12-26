@@ -1,4 +1,4 @@
-import { isTerminalJobStatus, type PipelineStep } from "@capuchoo/core";
+import { isTerminalJobStatus, settleJob, type PipelineStep } from "@capuchoo/core";
 import { requireApp } from "../access/app-access";
 import type { Principal } from "../auth/principal";
 import type { Build, BuildJob } from "../db/schema";
@@ -11,6 +11,7 @@ import { GitlabApiError, gitlabCall } from "../gitlab/client";
 import { requireGitlabLink } from "../gitlab/runs";
 import { findBuild } from "../repositories/builds";
 import { archiveJobLog, findJob, findJobLog } from "../repositories/job-logs";
+import { serializeJob } from "./build-feed";
 import { parseGithubLog, parseGitlabTrace, type LogStep } from "./job-log-parser";
 
 const MAX_LOG_CHARS = 2 * 1024 * 1024;
@@ -101,7 +102,7 @@ export async function jobLogs(
   if (build.source !== "github" && build.source !== "gitlab") {
     return { available: false, reason: "unsupported", html_url: job.url };
   }
-  if (!isTerminalJobStatus(job.status))
+  if (!isTerminalJobStatus(settleJob(serializeJob(job), build).status))
     return { available: false, reason: "running", html_url: job.url };
 
   const fetched = await fetchFromProvider(deps, build, job);

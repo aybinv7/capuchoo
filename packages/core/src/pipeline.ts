@@ -184,9 +184,10 @@ function stripExpressions(name: string): string {
 
 /**
  * Which planned job a running job is. Providers report the display name, which for a matrix job is
- * `name (a, b)` and for a templated name has its expressions resolved, so an exact match is tried
- * first, then the planned name with its expressions removed as a prefix. Null when nothing fits,
- * and the job is drawn on its own rather than attached to the wrong node.
+ * `name (a, b)`, for a job of a reusable workflow is `name / job`, and for a templated name has its
+ * expressions resolved, so an exact match is tried first, then the planned name with its
+ * expressions removed as a prefix. Null when nothing fits, and the job is drawn on its own rather
+ * than attached to the wrong node.
  */
 export function matchPlanJob(
   plan: PipelinePlan | null,
@@ -203,7 +204,11 @@ export function matchPlanJob(
   for (const job of plan.jobs) {
     for (const candidate of [stripExpressions(job.name), job.key]) {
       if (!candidate || candidate.length < 2) continue;
-      if (reported.name === candidate || reported.name.startsWith(`${candidate} (`)) {
+      if (
+        reported.name === candidate ||
+        reported.name.startsWith(`${candidate} (`) ||
+        reported.name.startsWith(`${candidate} / `)
+      ) {
         if (!best || candidate.length > best.length)
           best = { key: job.key, length: candidate.length };
       }

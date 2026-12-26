@@ -252,7 +252,7 @@ export async function uploadArtifact(
   pathname: string,
   filePath: string,
   fields: Record<string, string>,
-  options: HttpOptions & { fileField?: string; timeoutMs?: number },
+  options: HttpOptions & { fileField?: string; timeoutMs?: number; signal?: AbortSignal },
 ): Promise<UploadResult> {
   if (!fs.existsSync(filePath)) {
     throw new Error(`Nothing to upload: ${filePath} does not exist`);
@@ -277,7 +277,9 @@ export async function uploadArtifact(
       // multipart boundary, and providing it by hand breaks the boundary.
       headers: { Authorization: `Bearer ${options.apiKey}` },
       body: form,
-      signal: controller.signal,
+      signal: options.signal
+        ? AbortSignal.any([controller.signal, options.signal])
+        : controller.signal,
     });
 
     const body = await readBody(response);
@@ -293,6 +295,7 @@ export async function uploadArtifact(
     return { status: response.status, body };
   } catch (error) {
     if (error instanceof HttpError) throw error;
+    if (options.signal?.aborted) throw options.signal.reason;
     if (error instanceof Error && error.name === "AbortError") {
       throw new UploadTimeoutError(timeoutMs);
     }

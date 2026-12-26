@@ -1,4 +1,4 @@
-import type { PipelinePlan, PipelinePlanJob } from "@capuchoo/core";
+import type { BuildStatus, PipelinePlan, PipelinePlanJob } from "@capuchoo/core";
 import { describe, expect, it } from "vite-plus/test";
 import { build, buildJob } from "@/shared/testing/fixtures";
 import {
@@ -8,12 +8,7 @@ import {
   toFlowNodes,
   type FlowNode,
 } from "./pipeline-flow";
-import {
-  buildPipelineModel,
-  latestAttempts,
-  pipelineProgress,
-  type PipelineInput,
-} from "./pipeline-graph";
+import { buildPipelineModel, pipelineProgress, type PipelineInput } from "./pipeline-graph";
 import { PIPELINE_LAYOUT, layoutPipeline } from "./pipeline-layout";
 
 const planned = (key: string, overrides: Partial<PipelinePlanJob> = {}): PipelinePlanJob => ({
@@ -38,11 +33,17 @@ const GITHUB_PLAN: PipelinePlan = {
   ],
 };
 
+const run = (status: BuildStatus, attempt = 1) => ({
+  status,
+  finished_at: status === "running" ? null : "2026-09-01T01:00:00.000Z",
+  run_attempt: attempt,
+});
+
 const input = (overrides: Partial<PipelineInput> = {}): PipelineInput => ({
   plan: GITHUB_PLAN,
   jobs: [],
   children: [],
-  finished: false,
+  run: run("running"),
   ...overrides,
 });
 
@@ -68,7 +69,7 @@ describe("buildPipelineModel", () => {
   });
 
   it("draws planned jobs that never started as skipped once the run is over", () => {
-    const model = buildPipelineModel(input({ finished: true }));
+    const model = buildPipelineModel(input({ run: run("succeeded") }));
     expect(model.nodes.every((node) => node.status === "skipped")).toBe(true);
   });
 
@@ -128,8 +129,41 @@ describe("buildPipelineModel", () => {
       buildJob({ id: "a", name: "check", attempt: 1, status: "failed" }),
       buildJob({ id: "b", name: "check", attempt: 2, status: "running" }),
     ];
-    expect(latestAttempts(jobs).map((job) => job.id)).toEqual(["b"]);
-    expect(byId(buildPipelineModel(input({ jobs }))).get("plan:check")?.status).toBe("running");
+    const check = byId(buildPipelineModel(input({ jobs, run: run("running", 2) }))).get(
+      "plan:check",
+    );
+    expect(check).toMatchObject({ status: "running", job: { id: "b" } });
+  });
+
+  it("leaves nothing running in a run that is over, and claims no success it did not have", () => {
+    const deploy = {
+      ...build({ id: "d1", parent_id: "run", job_key: "publish", status: "running" }),
+      events: [],
+    };
+    const jobs = [
+      buildJob({ id: "1", name: "build", status: "succeeded" }),
+      buildJob({ id: "2", name: "check", status: "queued", started_at: null }),
+      buildJob({ id: "3", name: "publish", status: "running" }),
+    ];
+    const ended = (status: BuildStatus) => {
+      const nodes = byId(buildPipelineModel(input({ jobs, children: [deploy], run: run(status) })));
+      const publish = nodes.get("plan:publish");
+      return [nodes.get("plan:check")?.status, publish?.status, publish?.deploy?.status];
+    };
+    expect(ended("failed")).toEqual(["skipped", "cancelled", "cancelled"]);
+    expect(ended("succeeded")).toEqual(["skipped", "succeeded", "succeeded"]);
+    expect(ended("running")).toEqual(["queued", "running", "running"]);
+  });
+
+  it("draws the jobs of a reusable workflow at the job that calls it", () => {
+    const model = buildPipelineModel(
+      input({ jobs: [buildJob({ id: "1", name: "check / Lint", status: "running" })] }),
+    );
+    expect(byId(model).get("plan:check")).toMatchObject({
+      name: "check / Lint",
+      status: "running",
+      column: 1,
+    });
   });
 
   it("attaches each deploy to the job it ran in, and keeps the rest aside", () => {

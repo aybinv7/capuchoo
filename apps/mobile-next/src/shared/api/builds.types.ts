@@ -1,4 +1,4 @@
-import type { JobStatus, PipelineStep } from "@capuchoo/core";
+import type { JobStatus, PipelinePlan, PipelineStep } from "@capuchoo/core";
 import type { BuildKind, BuildStatus, Environment } from "@/shared/database/schema";
 
 /** One row of `GET /api/apps/:id/builds`. */
@@ -40,6 +40,7 @@ export interface ServerBuildEvent {
 export interface ServerBuildJob {
   id: string;
   name: string;
+  plan_key: string | null;
   stage: string | null;
   status: JobStatus;
   attempt: number;
@@ -47,9 +48,11 @@ export interface ServerBuildJob {
   steps: PipelineStep[];
   started_at: string | null;
   finished_at: string | null;
+  updated_at: string;
 }
 
 export interface ServerBuildChild extends ServerBuild {
+  run_attempt?: number | null;
   events: ServerBuildEvent[];
 }
 
@@ -58,4 +61,5 @@ export interface ServerBuildDetail extends ServerBuild {
   events: ServerBuildEvent[];
   jobs: ServerBuildJob[];
   children: ServerBuildChild[];
+  plan?: PipelinePlan | null;
 }

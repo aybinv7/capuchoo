@@ -52,6 +52,14 @@ export function isFinished(status: string): boolean {
   return TERMINAL.has(status);
 }
 
+/** How long a part of a run took, or has taken so far; null when it ended and nobody said when. */
+export function partMs(
+  part: { status: string; start: string | null; end: string | null },
+  now = Date.now(),
+): number | null {
+  return !part.end && isFinished(part.status) ? null : elapsedMs(part.start, part.end, now);
+}
+
 /** Elapsed time between two instants, or until now while still running; null before it started. */
 export function elapsedMs(
   start: string | null,

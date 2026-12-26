@@ -1,18 +1,20 @@
 <script setup lang="ts">
+import { deploySteps, type DeployStep } from "@capuchoo/core";
 import { computed } from "vue";
 import { cn } from "@/lib/utils";
-import type { BuildChild, BuildStepStatus } from "@/shared/types/build";
-import { currentDeployStep, deploySteps } from "../../lib/deploy-steps";
+import type { BuildChild } from "@/shared/types/build";
+import { currentDeployStep } from "../../lib/deploy-steps";
 
 const props = defineProps<{ deploy: BuildChild }>();
 
-const steps = computed(() => deploySteps(props.deploy.events));
+const steps = computed(() => deploySteps(props.deploy.events, props.deploy.status));
 const current = computed(() => currentDeployStep(steps.value));
 
-const SEGMENT: Record<BuildStepStatus, string> = {
+const SEGMENT: Record<DeployStep["status"], string> = {
   running: "bg-info animate-pulse motion-reduce:animate-none",
   succeeded: "bg-success/80",
   failed: "bg-destructive",
+  cancelled: "bg-muted-foreground/60",
   skipped: "bg-muted-foreground/25",
   info: "bg-muted-foreground/25",
 };
