@@ -38,6 +38,7 @@ import {
 } from "../utils/config.js";
 import { Reporter } from "../utils/reporter.js";
 import {
+  autoVersionChoice,
   describeTakenVersion,
   describeVersionRequestProblem,
   nextPublishedCode,
@@ -80,7 +81,7 @@ export const commonDeployFlags = {
   version: Flags.string({
     char: "v",
     description:
-      "major, minor or patch bumps package.json; auto publishes a prerelease of the next patch on dev and staging and package.json as-is on prod; 1.2.3 or v1.2.3 publishes exactly that",
+      "major, minor or patch bumps package.json; auto publishes a prerelease of the next patch on dev and staging and package.json as-is on prod, or the next plain version on every channel when the app builds once for all of them; 1.2.3 or v1.2.3 publishes exactly that",
   }),
   active: Flags.boolean({
     char: "a",
@@ -396,9 +397,7 @@ export async function executeDeploy(options: DeployCommandOptions): Promise<void
         { value: "patch", label: "patch" },
         { value: "minor", label: "minor" },
         { value: "major", label: "major" },
-        ...(environment === "prod"
-          ? []
-          : [{ value: "auto", label: "auto", hint: `next ${environment} prerelease` }]),
+        ...autoVersionChoice(environment, channel.sharedBuilds),
       ],
       "--version",
     );
@@ -430,6 +429,7 @@ export async function executeDeploy(options: DeployCommandOptions): Promise<void
               .filter((build) => build.platform === platform)
               .map((build) => build.version_name)
           : publishedWebVersions(artefacts, platform),
+        sharedBuilds: channel.sharedBuilds,
       });
   const version = resolution.version;
   const bump = requested !== undefined && requested !== "auto" && !gradleOnly;

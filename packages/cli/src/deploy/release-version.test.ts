@@ -2,10 +2,12 @@ import { compareVersions } from "@capuchoo/core";
 import { describe, expect, it } from "vite-plus/test";
 import type { AppArtefacts } from "../services/wire.js";
 import {
+  autoVersionChoice,
   describeTakenVersion,
   describeVersionRequestProblem,
   nextPrerelease,
   nextPublishedCode,
+  nextSharedVersion,
   publishedBundleVersions,
   publishedWebVersions,
   resolveReleaseVersion,
@@ -76,6 +78,47 @@ describe("resolveReleaseVersion", () => {
       version: "0.1.11-dev.4",
       origin: "next dev build after 0.1.10",
     });
+  });
+});
+
+describe("an app that builds once for every channel", () => {
+  it("takes package.json's version while nothing published reaches it", () => {
+    expect(nextSharedVersion("0.2.0", android)).toBe("0.2.0");
+    expect(nextSharedVersion("0.1.0", [])).toBe("0.1.0");
+  });
+
+  it("follows the highest published version with a patch", () => {
+    expect(nextSharedVersion("0.1.10", ["0.1.10", "0.1.9"])).toBe("0.1.11");
+    expect(nextSharedVersion("0.1.10", ["0.1.12", "0.1.11"])).toBe("0.1.13");
+  });
+
+  it("finishes the version its old prereleases were numbered for", () => {
+    expect(nextSharedVersion("0.1.10", android)).toBe("0.1.11");
+    expect(compareVersions("0.1.11", "0.1.11-dev.3")).toBeGreaterThan(0);
+  });
+
+  it("never names a build after a channel, not even from package.json", () => {
+    expect(nextSharedVersion("1.5.0-dev.3", ["1.4.0"])).toBe("1.5.0");
+    expect(nextSharedVersion("1.5.0-dev.3", ["1.5.0"])).toBe("1.5.1");
+  });
+
+  it("gives every channel the same next version under auto", () => {
+    const next = (environment: "dev" | "staging" | "prod") =>
+      resolveReleaseVersion({
+        current: "0.1.10",
+        published: ["0.1.10"],
+        request: "auto",
+        environment,
+        sharedBuilds: true,
+      });
+    expect(next("dev")).toEqual({ version: "0.1.11", origin: "next version, for every channel" });
+    expect(next("prod")).toEqual(next("dev"));
+  });
+
+  it("offers auto on prod too", () => {
+    expect(autoVersionChoice("prod", false)).toEqual([]);
+    expect(autoVersionChoice("prod", true)).toHaveLength(1);
+    expect(autoVersionChoice("dev", false)[0]?.hint).toBe("next dev prerelease");
   });
 });
 

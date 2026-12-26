@@ -751,7 +751,8 @@ FLAGS
   -t, --type=<option>      Gradle variant to assemble. Defaults to release; debug is refused on prod and client channels
                            <options: debug|release>
   -v, --version=<value>    major, minor or patch bumps package.json; auto publishes a prerelease of the next patch on
-                           dev and staging and package.json as-is on prod; 1.2.3 or v1.2.3 publishes exactly that
+                           dev and staging and package.json as-is on prod, or the next plain version on every
+                           channel when the app builds once for all of them; 1.2.3 or v1.2.3 publishes exactly that
   -y, --yes                Accept every prompt - required in CI
       --allow-cert-change  Publish an APK signed with a different certificate than the previous release. Installed
                            devices cannot upgrade to it.
@@ -799,7 +800,8 @@ FLAGS
   -n, --note=<value>        Release notes shown to users
   -r, --[no-]required       Users cannot postpone this release
   -v, --version=<value>     major, minor or patch bumps package.json; auto publishes a prerelease of the next patch on
-                            dev and staging and package.json as-is on prod; 1.2.3 or v1.2.3 publishes exactly that
+                            dev and staging and package.json as-is on prod, or the next plain version on every
+                            channel when the app builds once for all of them; 1.2.3 or v1.2.3 publishes exactly that
   -y, --yes                 Accept every prompt - required in CI
       --allow-local-env     Build prod even when .env / .env.local define VITE_* keys the flavour file does not,
                             shipping this machine's values

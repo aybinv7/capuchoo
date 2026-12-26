@@ -1,5 +1,7 @@
 import {
   bumpVersion,
+  compareVersions,
+  formatVersion,
   nextBuildNumber,
   parseVersion,
   type BumpType,
@@ -41,6 +43,31 @@ export function nextPrerelease(
   return `${prefix}${highest + 1}`;
 }
 
+/** `1.5.0-dev.3` becomes `1.5.0`. */
+function releaseOf(version: string): string {
+  const parsed = parseVersion(version);
+  return parsed
+    ? formatVersion({ major: parsed.major, minor: parsed.minor, patch: parsed.patch })
+    : version;
+}
+
+/**
+ * The next version of an app that builds once for every channel. The file tested on `dev` is the one
+ * prod gets, name included, so it is named as a release from the start: package.json's version
+ * while nothing published reaches it, else the patch after the highest one published.
+ */
+export function nextSharedVersion(current: string, published: readonly string[]): string {
+  const wanted = releaseOf(current);
+  const highest = published
+    .filter((version) => parseVersion(version) !== null)
+    .reduce<string | null>(
+      (max, version) => (max === null || compareVersions(version, max) > 0 ? version : max),
+      null,
+    );
+  if (highest === null || compareVersions(wanted, highest) > 0) return wanted;
+  return parseVersion(highest)?.prerelease ? releaseOf(highest) : bumpVersion(highest, "patch");
+}
+
 export interface VersionResolution {
   version: string;
   /** Shown beside the version, e.g. "patch from 0.1.10". */
@@ -49,24 +76,41 @@ export interface VersionResolution {
 
 /**
  * `auto` publishes prod exactly as package.json says - a prod version is a decision, made in a
- * commit - and gives dev and staging a prerelease that needs no commit at all.
+ * commit - and gives dev and staging a prerelease that needs no commit at all. An app that builds
+ * once for every channel has one line of plain versions instead, whichever channel it publishes to.
  */
 export function resolveReleaseVersion(input: {
   current: string;
   request: VersionRequest | undefined;
   environment: Environment;
   published: readonly string[];
+  /** The app builds once for every channel. */
+  sharedBuilds?: boolean;
 }): VersionResolution {
   const { current, request, environment } = input;
   if (!request) return { version: current, origin: null };
   if (isBump(request))
     return { version: bumpVersion(current, request), origin: `${request} from ${current}` };
   if (request !== "auto") return { version: request.replace(/^v/, ""), origin: "given" };
+  if (input.sharedBuilds) {
+    const version = nextSharedVersion(current, input.published);
+    return {
+      version,
+      origin: version === current ? "package.json" : "next version, for every channel",
+    };
+  }
   if (environment === "prod") return { version: current, origin: "package.json" };
   return {
     version: nextPrerelease(current, environment, input.published),
     origin: `next ${environment} build after ${current}`,
   };
+}
+
+/** The `auto` answer to "Bump the version?", where it means something other than "No bump". */
+export function autoVersionChoice(environment: Environment, sharedBuilds: boolean) {
+  if (sharedBuilds) return [{ value: "auto", label: "auto", hint: "next free version" }];
+  if (environment === "prod") return [];
+  return [{ value: "auto", label: "auto", hint: `next ${environment} prerelease` }];
 }
 
 /** Bundle versions the server already holds for this platform; they are unique per app. */
@@ -123,6 +167,6 @@ export function describeTakenVersion(input: {
   const hint =
     input.environment === "prod"
       ? "Raise the version in package.json, or pass -v patch"
-      : "Pass -v auto to publish the next prerelease, or raise the version in package.json";
+      : "Pass -v auto to publish the next free version, or raise the version in package.json";
   return `Version ${input.version} is already published for ${input.platform}. ${hint}.`;
 }

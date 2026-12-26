@@ -44,6 +44,12 @@ all flavours (`native_builds.shared_code`, unique per app and platform).
   number are settled by the app's row lock and the unique index: one gets it.
 - Turning the setting off keeps the numbers taken. Turning it on again starts above everything.
 
+**Names.** A build keeps its name when it is promoted: the version is inside the file. So the CLI
+stops naming builds after a channel for such an app: `-v auto` gives `1.5.1`, not `1.5.1-dev.3`, on
+every channel. It takes package.json's version while nothing published reaches it, else the patch
+after the highest one published. A build named `-dev.N` before that, or by hand, keeps its name on
+`prod`; the dashboard says so before it is promoted.
+
 **What still has to hold** when a channel takes another flavour's artefact:
 
 - A native build is signed with the certificate of the one the channel serves
