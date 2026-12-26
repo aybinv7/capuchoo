@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { onInterruption } from "./interruption.js";
+import { InterruptedError, onInterruption } from "./interruption.js";
 
 function fakeProcess() {
   const host = Object.assign(new EventEmitter(), { exit: vi.fn() });
@@ -43,9 +43,20 @@ describe("onInterruption", () => {
     expect(host.listenerCount("SIGINT") + host.listenerCount("SIGTERM")).toBe(0);
   });
 
+  it("tells the work under way before it reports", async () => {
+    const { host, settled } = fakeProcess();
+    const { signal } = onInterruption(async () => {
+      expect(signal.reason).toBeInstanceOf(InterruptedError);
+    }, host);
+    expect(signal.aborted).toBe(false);
+    host.emit("SIGTERM");
+    await settled();
+    expect(signal.aborted).toBe(true);
+  });
+
   it("leaves nothing behind once released", () => {
     const { host } = fakeProcess();
-    onInterruption(async () => {}, host)();
+    onInterruption(async () => {}, host).release();
     expect(host.listenerCount("SIGINT") + host.listenerCount("SIGTERM")).toBe(0);
   });
 });

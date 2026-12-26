@@ -20,6 +20,8 @@ export interface UploadInput {
   minNative?: number | undefined;
   allowCertChange: boolean;
   buildId?: string | undefined;
+  /** Stops the upload when the deploy is interrupted. */
+  signal?: AbortSignal | undefined;
 }
 
 export interface Uploaded {
@@ -48,6 +50,7 @@ export async function uploadRelease(input: UploadInput): Promise<Uploaded> {
     flavour: input.outcome.environment,
     signature: input.seal.signature,
     buildId: input.buildId,
+    signal: input.signal,
   };
 
   const result =

@@ -596,7 +596,7 @@ export async function executeDeploy(options: DeployCommandOptions): Promise<void
   }
   const publishedAs = () =>
     publishedId ? { [kind === "ota" ? "bundle_id" : "native_id"]: publishedId } : {};
-  const releaseSignals = onInterruption(() =>
+  const interruption = onInterruption(() =>
     tracker.finish(
       uploaded
         ? { status: "succeeded", ...publishedAs() }
@@ -664,6 +664,7 @@ export async function executeDeploy(options: DeployCommandOptions): Promise<void
         minNative: flags["min-native"],
         allowCertChange: flags["allow-cert-change"] ?? false,
         buildId: await tracker.buildId(),
+        signal: interruption.signal,
       });
 
       uploaded = true;
@@ -787,6 +788,6 @@ export async function executeDeploy(options: DeployCommandOptions): Promise<void
 
     command.error(message);
   } finally {
-    releaseSignals();
+    interruption.release();
   }
 }
