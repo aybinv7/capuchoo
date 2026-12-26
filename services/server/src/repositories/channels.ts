@@ -165,7 +165,7 @@ export async function servedArtefactIds(db: Db, channelId: string): Promise<stri
 export function channelsServing(db: Db, artefactId: string) {
   return db
     .selectFrom("channels")
-    .select(["id", "name"])
+    .select(["id", "name", "environment"])
     .where((eb) =>
       eb.or([eb("current_bundle_id", "=", artefactId), eb("current_native_id", "=", artefactId)]),
     )

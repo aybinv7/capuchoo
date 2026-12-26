@@ -56,6 +56,7 @@ import {
 import { findUserByEmail } from "../repositories/users";
 import type { App } from "../db/schema";
 import { parseExternalIconUrl, replaceAppIconWithUrl, storeAppIcon } from "../services/app-icons";
+import { requireSeparateBuilds, setSharedBuilds } from "../services/shared-builds";
 
 function audit(
   c: AppContext,
@@ -215,13 +216,24 @@ export function appRoutes(): Hono<AppEnv> {
         throw badRequest("prod_role must be admin or developer");
       patch.prod_role = body.prod_role;
     }
+    if (body.shared_builds !== undefined && typeof body.shared_builds !== "boolean")
+      throw badRequest("shared_builds must be true or false");
+    const sharedBuilds = body.shared_builds;
+    const numbering =
+      sharedBuilds === undefined
+        ? undefined
+        : await setSharedBuilds(deps.db, access.app.id, sharedBuilds);
     let app = await updateApp(deps.db, access.app.id, patch);
     if (iconUrl !== undefined) app = await replaceAppIconWithUrl(deps, app.id, iconUrl);
     await audit(c, app, "app.update", "app", app.id, {
       ...patch,
       ...(iconUrl !== undefined ? { icon_url: iconUrl } : {}),
+      ...(numbering
+        ? { shared_builds: sharedBuilds, shared_builds_from: numbering.shared_builds_from }
+        : {}),
     });
     deps.cache.invalidate("identity");
+    if (numbering) deps.cache.invalidate(`app:${app.id}`);
     return c.json(serializeApp(app, access.role, baseUrl(c)));
   });
 
@@ -386,6 +398,7 @@ export function appRoutes(): Hono<AppEnv> {
     const flavour = body.flavour === undefined || body.flavour === null ? null : body.flavour;
     if (flavour !== null && !isFlavour(flavour))
       throw badRequest("flavour must be prod, staging, dev, or omitted");
+    if (flavour !== null) requireSeparateBuilds(access.app, bundleId);
     const platform = body.platform === "android" || body.platform === "ios" ? body.platform : "all";
     try {
       const row = await addIdentifier(deps.db, {
@@ -460,6 +473,7 @@ export function appRoutes(): Hono<AppEnv> {
       channels: servedBy(row.id),
     }));
     return c.json({
+      shared_builds_from: access.app.shared_builds_from,
       bundles: bundles.map((row) => ({
         ...serializeBundle(row),
         sha256: row.checksum,

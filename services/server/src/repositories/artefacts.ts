@@ -38,6 +38,7 @@ export function findBundleByVersion(db: Db, appId: string, platform: string, ver
     .executeTakeFirst();
 }
 
+/** The build a number names for a flavour: its own, or one counted for every flavour. */
 export function findNativeByCode(
   db: Db,
   appId: string,
@@ -50,9 +51,12 @@ export function findNativeByCode(
     .selectAll()
     .where("app_id", "=", appId)
     .where("platform", "=", platform as NativeBuild["platform"])
-    .where("flavour", "=", flavour as NativeBuild["flavour"])
+    .where((eb) =>
+      eb.or([eb("flavour", "=", flavour as NativeBuild["flavour"]), eb("shared_code", "=", true)]),
+    )
     .where("version_code", "=", versionCode)
     .where("deleted_at", "is", null)
+    .orderBy("shared_code")
     .executeTakeFirst();
 }
 
@@ -86,7 +90,7 @@ export function listNativeBuilds(db: Db, appId: string, limit = 200) {
 export async function latestSigningCert(db: Db, appId: string, platform: string, flavour: string) {
   const row = await db
     .selectFrom("native_builds")
-    .select(["signing_cert_sha256", "version_code"])
+    .select(["signing_cert_sha256", "version_code", "flavour"])
     .where("app_id", "=", appId)
     .where("platform", "=", platform as NativeBuild["platform"])
     .where("flavour", "=", flavour as NativeBuild["flavour"])

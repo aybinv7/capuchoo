@@ -149,6 +149,27 @@ export {
 } from "./channel-pointer.js";
 
 export {
+  checkPromotion,
+  nextBuildNumber,
+  type NumberedBuild,
+  type PromotedArtefact,
+  type PromotionFacts,
+  type PromotionRefusal,
+  type PromotionVerdict,
+} from "./shared-builds.js";
+
+export {
+  PROMOTION_ORDER,
+  furthestChannel,
+  promotedPointers,
+  promotionRank,
+  promotionTargets,
+  type ChannelPointers,
+  type PromotedPointers,
+  type PromotionChannel,
+} from "./promotion-path.js";
+
+export {
   generateReleaseKeyPair,
   pemBody,
   publicKeyFingerprint,

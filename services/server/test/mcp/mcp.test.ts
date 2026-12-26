@@ -176,6 +176,7 @@ describe("the MCP endpoint", () => {
       "set_recording_rule",
       "go_live",
       "deliver_release",
+      "promote_release",
       "rollback_channel",
       "pause_channel",
       "resume_channel",
@@ -324,6 +325,76 @@ describe("delivering through MCP", () => {
       reason: "investigating",
     });
     expect(paused.done).toMatchObject({ done: true, paused: true, changed: true });
+  });
+});
+
+describe("promoting through MCP", () => {
+  const promotion = { app: "com.acme.app", from: "dev", to: "prod", reason: "tested for two days" };
+
+  beforeEach(async () => {
+    await publish({ channel: "dev", flavour: "dev", version_name: "1.2.0-dev.1" });
+  });
+
+  const share = () =>
+    ctx.request(`/api/apps/${app.id}`, {
+      method: "PUT",
+      token: owner.token,
+      json: { shared_builds: true },
+    });
+
+  it("is refused for an app that builds per channel", async () => {
+    const refused = await call("promote_release", promotion);
+    expect(refused.data).toMatchObject({ refused: true, reason: "flavour-mismatch" });
+    expect(refused.data.confirmation).toBeUndefined();
+  });
+
+  it("goes to the next channel unless one is named", async () => {
+    await share();
+    const { to: _to, ...next } = promotion;
+    const preview = await call("promote_release", next);
+    expect(preview.data.preview).toMatchObject({
+      action: "promote",
+      from_channel: "dev",
+      channel: "staging",
+      needs_channel_name: false,
+    });
+    const nothing = await call("promote_release", { ...promotion, from: "staging" });
+    expect(nothing.data).toMatchObject({ done: true, changed: false });
+    const end = await call("promote_release", { ...next, from: "prod" });
+    expect(end.data.error).toContain("No release channel comes after");
+  });
+
+  it("asks for the token and production's name, and a new preview once dev has moved on", async () => {
+    await share();
+    const preview = await call("promote_release", promotion);
+    expect(preview.data.preview).toMatchObject({
+      from: { ota: null },
+      to: { ota: { version: "1.2.0-dev.1" }, native: null },
+      needs_channel_name: true,
+    });
+    const confirmation = preview.data.confirmation as string;
+    const unnamed = await call("promote_release", { ...promotion, confirmation });
+    expect(unnamed.data.reason).toBe("confirm_channel_name");
+
+    await publish({ channel: "dev", flavour: "dev", version_name: "1.2.0-dev.2" });
+    const stale = await call("promote_release", {
+      ...promotion,
+      confirmation,
+      confirm_channel_name: "prod",
+    });
+    expect(stale.data.reason).toBe("confirmation_mismatch");
+
+    const again = await call("promote_release", promotion);
+    const done = await call("promote_release", {
+      ...promotion,
+      confirmation: again.data.confirmation,
+      confirm_channel_name: "prod",
+    });
+    expect(done.data).toMatchObject({
+      done: true,
+      channel: "prod",
+      now_serving: { ota: "1.2.0-dev.2" },
+    });
   });
 });
 

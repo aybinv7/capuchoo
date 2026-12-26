@@ -83,6 +83,8 @@ export interface AppsTable {
   public_key: string | null;
   require_signature: Generated<boolean>;
   prod_role: Generated<"admin" | "developer">;
+  /** First build number counted over all flavours; null when each channel serves its own flavour. */
+  shared_builds_from: number | null;
   created_at: CreatedAt;
   updated_at: Timestamp;
 }
@@ -170,6 +172,8 @@ export interface NativeBuildsTable {
   checksum: string;
   signature: string | null;
   signing_cert_sha256: string | null;
+  /** Numbered while the app shared its builds: unique across flavours. */
+  shared_code: Generated<boolean>;
   required: Generated<boolean>;
   release_notes: string | null;
   min_sdk: number | null;

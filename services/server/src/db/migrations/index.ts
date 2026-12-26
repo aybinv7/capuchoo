@@ -13,6 +13,7 @@ import * as appSettings from "./0011_app_settings";
 import * as shareLinks from "./0012_share_links";
 import * as deviceStableKey from "./0013_device_stable_key";
 import * as deviceModels from "./0014_device_models";
+import * as sharedBuilds from "./0015_shared_builds";
 
 /** Every migration, in order. Names are permanent once applied anywhere. */
 export const migrations: Record<string, Migration> = {
@@ -30,4 +31,5 @@ export const migrations: Record<string, Migration> = {
   "0012_share_links": shareLinks,
   "0013_device_stable_key": deviceStableKey,
   "0014_device_models": deviceModels,
+  "0015_shared_builds": sharedBuilds,
 };

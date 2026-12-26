@@ -4,6 +4,7 @@
  */
 
 import { checkNativeGate, type NativeGate } from "./native-gate.js";
+import { checkPromotion, type PromotionRefusal } from "./shared-builds.js";
 import type { Environment, Platform } from "./update-contract.js";
 import { compareVersions } from "./version.js";
 
@@ -21,6 +22,8 @@ export interface PointerChannel {
   androidEnabled?: boolean | undefined;
   /** Build number of the native release the channel serves now, or null. */
   currentNativeCode: number | null;
+  /** SHA-256 of the certificate that signed that native release, when known. */
+  currentSigningCert?: string | null | undefined;
   /** `min_native_version` of the bundle the channel serves now, or null. */
   currentBundleGate: NativeGate;
   /** Version the channel serves now for the artefact kind being pointed, or null. */
@@ -37,6 +40,8 @@ export interface PointerArtefact {
   versionCode?: number | null | undefined;
   /** OTA only: the native build a device needs before it may run this bundle. */
   minNativeVersion?: NativeGate;
+  /** Native only: SHA-256 of the certificate that signed it, when known. */
+  signingCert?: string | null | undefined;
 }
 
 export interface PointerFacts {
@@ -46,6 +51,13 @@ export interface PointerFacts {
   servedByBase?: boolean | undefined;
   /** An explicit rollback: the only way a pointer may move to a lower version. */
   rollback?: boolean | undefined;
+  /**
+   * The app's first build number counted over all flavours, when it builds once for every channel.
+   * Absent or null: a channel serves its own flavour only.
+   */
+  sharedBuildsFrom?: number | null | undefined;
+  /** For another flavour's artefact: whether this channel has ever served it. */
+  servedHere?: boolean | undefined;
 }
 
 export type PointerRefusal =
@@ -57,7 +69,8 @@ export type PointerRefusal =
   | "native-gate"
   | "strands-bundle"
   | "downgrade-needs-rollback"
-  | "rollback-not-lower";
+  | "rollback-not-lower"
+  | PromotionRefusal;
 
 export type PointerVerdict =
   | { ok: true; direction: "forward" | "same" | "downgrade" }
@@ -93,10 +106,22 @@ export function canPoint(facts: PointerFacts): PointerVerdict {
   }
 
   if (artefact.flavour !== channel.environment) {
-    return refuse(
-      "flavour-mismatch",
-      `${label} was built from the ${artefact.flavour} flavour; "${channel.name}" serves ${channel.environment}.`,
-    );
+    if (!facts.sharedBuildsFrom) {
+      return refuse(
+        "flavour-mismatch",
+        `${label} was built from the ${artefact.flavour} flavour; "${channel.name}" serves ${channel.environment}.`,
+      );
+    }
+    const promotion = checkPromotion({
+      artefact,
+      label,
+      channelName: channel.name,
+      currentSigningCert: channel.currentSigningCert,
+      sharedFrom: facts.sharedBuildsFrom,
+      rollback: facts.rollback,
+      servedHere: facts.servedHere,
+    });
+    if (!promotion.ok) return refuse(promotion.reason, promotion.message);
   }
 
   const platformOff =

@@ -6,6 +6,7 @@ import type { Deps } from "../http/context";
 import { badRequest, conflict, notFound } from "../lib/errors";
 import { findBundle, findNativeBuild } from "../repositories/artefacts";
 import { writeAudit } from "../repositories/audit";
+import { sharedBuildsFrom } from "../repositories/shared-builds";
 import { publishChannel } from "./live-events";
 import { notify } from "./notifications/notify";
 import {
@@ -42,6 +43,10 @@ export async function evaluatePointer(
   artefact: Artefact,
   rollback: boolean,
 ): Promise<PointerVerdict> {
+  const promoted = artefact.row.flavour !== channel.environment;
+  const sharedFrom = promoted ? await sharedBuildsFrom(deps.db, channel.app_id) : null;
+  const servedHere =
+    promoted && rollback ? await servedByChannel(deps.db, channel.id, artefact.row.id) : undefined;
   const servedByBase =
     channel.kind === "client" && channel.base_channel_id
       ? await servedByChannel(deps.db, channel.base_channel_id, artefact.row.id)
@@ -64,6 +69,7 @@ export async function evaluatePointer(
       iosEnabled: channel.ios_enabled,
       androidEnabled: channel.android_enabled,
       currentNativeCode: state.native?.version_code ?? null,
+      currentSigningCert: state.native?.signing_cert_sha256 ?? null,
       currentBundleGate: state.bundle?.min_native_version ?? null,
       currentVersion: current,
     },
@@ -75,9 +81,12 @@ export async function evaluatePointer(
       versionName: artefact.row.version_name,
       versionCode: artefact.kind === "native" ? artefact.row.version_code : null,
       minNativeVersion: artefact.kind === "ota" ? artefact.row.min_native_version : null,
+      signingCert: artefact.kind === "native" ? artefact.row.signing_cert_sha256 : null,
     },
     servedByBase,
     rollback,
+    sharedBuildsFrom: sharedFrom,
+    servedHere,
   });
 }
 

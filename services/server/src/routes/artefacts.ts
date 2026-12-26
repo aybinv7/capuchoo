@@ -148,7 +148,12 @@ export function artefactRoutes(): Hono<AppEnv> {
         "developer",
         "Editing a release",
       );
-      requireDeliverRole(access, row.flavour, "Editing a release");
+      const serving = await channelsServing(deps.db, row.id);
+      for (const environment of new Set([
+        row.flavour,
+        ...serving.map((channel) => channel.environment),
+      ]))
+        requireDeliverRole(access, environment, "Editing a release");
       const body = await readJson(c, 16 * 1024);
       const patch: { required?: boolean; release_notes?: string | null } = {};
       if (typeof body.required === "boolean") patch.required = body.required;

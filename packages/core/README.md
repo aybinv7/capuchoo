@@ -48,6 +48,12 @@ in one place: a staging build may only see staging channels, while a production 
 a staging channel (deliberately, for beta testing). The server enforces the same rule with the same
 function.
 
+**Channel pointers** — `canPoint()` decides whether a channel may serve an artefact. A channel takes
+its own flavour only, unless the app builds once for every channel (`sharedBuildsFrom`); then
+`checkPromotion()` adds what must hold: shared build numbers, the same signing certificate, and
+rollbacks only to what the channel served. `promotionTargets()` and `promotedPointers()` say where a
+release goes next and what moves, and `nextBuildNumber()` numbers native builds.
+
 **Versioning** — `bumpVersion()`, `compareVersions()`, `parseVersion()`, `nextVersionCode()`. Used
 by the CLI instead of `npm version`, which resolves the nearest `package.json` from the process
 directory and would bump the wrong one inside a workspace.

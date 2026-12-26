@@ -20,6 +20,7 @@ import {
   NO_INSTALLS,
 } from "../repositories/device-installs";
 import { upsertDevice } from "../repositories/devices";
+import { wasPromotedTo } from "../repositories/promoted-releases";
 import { artefactUrl } from "./artefact-links";
 import { cachedIdentity } from "./cached-app";
 import { resolveDeviceChannel, type ChannelSource } from "./channel-resolution";
@@ -90,6 +91,19 @@ async function otaRelease(
 }
 
 /**
+ * Whether the phone runs a production build. A build promoted from another flavour still says it is
+ * not one; the channel that served it knows better, and must not refuse its own release.
+ */
+async function runsProduction(
+  deps: Deps,
+  request: DeviceRequest,
+  channel: Channel | null,
+): Promise<boolean | undefined> {
+  if (request.isProd !== false || !channel || channel.allow_dev) return request.isProd;
+  return wasPromotedTo(deps.db, channel, request);
+}
+
+/**
  * Answers one device check. Gathers facts, lets `decideUpdate` decide, and records the device and
  * the check alongside the answer; telemetry failures never change the answer.
  */
@@ -130,9 +144,10 @@ export async function checkForUpdate(
       : Promise.resolve({}),
   ]);
 
-  const [nativeFact, otaFact] = await Promise.all([
+  const [nativeFact, otaFact, isProduction] = await Promise.all([
     native ? nativeRelease(deps, baseUrl, native) : Promise.resolve(null),
     app && bundle ? otaRelease(deps, baseUrl, app, bundle) : Promise.resolve(null),
+    runsProduction(deps, request, channel),
   ]);
 
   const deviceFacts = {
@@ -141,7 +156,7 @@ export async function checkForUpdate(
     versionCode: request.versionCode,
     versionName: request.versionName,
     builtinVersion: request.versionBuiltin ?? request.versionBuild,
-    isProduction: request.isProd,
+    isProduction,
     isEmulator: request.isEmulator,
   };
   const channelFacts = channel

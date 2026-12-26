@@ -23,6 +23,11 @@ export interface CloudApp {
   icon_sha256?: string | null;
   /** Who uploaded the icon: an admin in the dashboard, or a deploy. */
   icon_source?: AppIconSource | null;
+  /**
+   * The first native build number counted over all flavours, when the app builds once for every
+   * channel; null when each channel serves its own flavour. Absent from older servers.
+   */
+  shared_builds_from?: number | null;
 }
 
 export interface CloudChannel {

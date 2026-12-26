@@ -7,18 +7,14 @@ import type { Deps } from "../http/context";
 import { ZIP_MAGIC, streamMultipart, type MeasuredStream } from "../http/multipart";
 import { badRequest, conflict, forbidden, isUniqueViolation, notFound } from "../lib/errors";
 import { findApp } from "../repositories/apps";
-import {
-  findBundleByVersion,
-  findNativeByCode,
-  insertBundle,
-  insertNativeBuild,
-  latestSigningCert,
-} from "../repositories/artefacts";
+import { findBundleByVersion, insertBundle } from "../repositories/artefacts";
 import { writeAudit } from "../repositories/audit";
 import { findBuild } from "../repositories/builds";
 import { findChannelByName } from "../repositories/channels";
+import { claimBuildNumber, insertNumberedBuild } from "./build-numbers";
 import { pointChannel } from "./delivery";
 import { notify } from "./notifications/notify";
+import { certificateToKeep } from "./signing-continuity";
 
 const SHA256 = /^[0-9a-f]{64}$/;
 const PLATFORMS = new Set(["android", "ios", "web"]);
@@ -289,22 +285,22 @@ export async function uploadNative(
       const versionCode = Number(fields.version_code);
       if (!Number.isInteger(versionCode) || versionCode <= 0)
         throw badRequest("version_code must be a positive integer");
-      if (await findNativeByCode(deps.db, app.id, context.platform, context.flavour, versionCode)) {
-        throw conflict(
-          `Build ${versionCode} is already published for ${context.flavour}.`,
-          "version_exists",
-        );
-      }
+      await claimBuildNumber(deps.db, {
+        appId: app.id,
+        platform: context.platform,
+        flavour: context.flavour,
+        versionCode,
+      });
 
       const cert = fields.signing_cert_sha256?.trim().toLowerCase().replace(/:/g, "") || null;
       if (cert && !SHA256.test(cert))
         throw badRequest("signing_cert_sha256 must be a SHA-256 hex digest");
-      const previous = await latestSigningCert(deps.db, app.id, context.platform, context.flavour);
+      const previous = await certificateToKeep(deps.db, app.id, context.platform, context.flavour);
       if (cert && previous?.signing_cert_sha256 && previous.signing_cert_sha256 !== cert) {
         const allowed = truthy(fields.allow_cert_change, false) && context.access.role === "admin";
         if (!allowed) {
           throw conflict(
-            `This build is signed with a different certificate than build ${previous.version_code}. Android will refuse to install it over existing installs.`,
+            `This build is signed with a different certificate than build ${previous.version_code}${previous.flavour === context.flavour ? "" : ` (${previous.flavour})`}. Android will refuse to install it over existing installs.`,
             "certificate_changed",
           );
         }
@@ -321,7 +317,7 @@ export async function uploadNative(
 
       let row: NativeBuild;
       try {
-        row = await insertNativeBuild(deps.db, {
+        row = await insertNumberedBuild(deps.db, {
           app_id: app.id,
           platform: context.platform,
           version_name: context.version,
